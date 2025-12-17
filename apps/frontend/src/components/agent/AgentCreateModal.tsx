@@ -40,7 +40,7 @@ export const AgentCreateModal = ({ open, onCancel, onSuccess }: AgentCreateModal
       if (error && typeof error === 'object' && 'errorFields' in error) {
         return;
       }
-      console.error('Failed to create agent:', error);
+      // Error is handled by useAgents hook
     }
   };
 

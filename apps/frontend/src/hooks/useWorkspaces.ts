@@ -7,6 +7,8 @@ import {
 } from '../api/management/workspaces/workspaces';
 import type { WorkspaceCreate, WorkspaceUpdate } from '../api/management/types';
 import { message } from 'antd';
+import { createMutationErrorHandler } from '../utils/errorHandler';
+import { QUERY_KEYS } from '../constants';
 
 export const useWorkspaces = () => {
   const queryClient = useQueryClient();
@@ -16,50 +18,30 @@ export const useWorkspaces = () => {
   const createMutation = useCreateWorkspaceApiWorkspacesPost({
     mutation: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/api/workspaces/'] });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.workspaces });
         message.success('工作空间创建成功');
       },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.detail || error?.message || '创建工作空间失败';
-        message.error(errorMessage);
-      },
+      onError: createMutationErrorHandler('创建工作空间失败'),
     },
   });
 
   const updateMutation = useUpdateWorkspaceApiWorkspacesWorkspaceIdPut({
     mutation: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/api/workspaces/'] });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.workspaces });
         message.success('工作空间更新成功');
       },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.detail || error?.message || '更新工作空间失败';
-        if (error?.response?.status === 403) {
-          message.error('您没有权限执行此操作');
-        } else {
-          message.error(errorMessage);
-        }
-      },
+      onError: createMutationErrorHandler('更新工作空间失败'),
     },
   });
 
   const deleteMutation = useDeleteWorkspaceApiWorkspacesWorkspaceIdDelete({
     mutation: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/api/workspaces/'] });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.workspaces });
         message.success('工作空间删除成功');
       },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.detail || error?.message || '删除工作空间失败';
-        if (error?.response?.status === 403) {
-          message.error('您没有权限执行此操作');
-        } else {
-          message.error(errorMessage);
-        }
-      },
+      onError: createMutationErrorHandler('删除工作空间失败'),
     },
   });
 

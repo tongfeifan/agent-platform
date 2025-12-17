@@ -2,6 +2,7 @@ import { Card, Typography, Descriptions, Tag, Space } from 'antd';
 import { CalendarOutlined } from '@ant-design/icons';
 import type { AgentResponse } from '../../api/management/types';
 import { AgentStatus } from '../../api/management/types/agentStatus';
+import { AGENT_STATUS_CONFIG } from '../../constants';
 
 const { Title, Text } = Typography;
 
@@ -9,23 +10,8 @@ interface AgentDetailProps {
   agent: AgentResponse;
 }
 
-const STATUS_CONFIG: Record<AgentStatus, { color: string; text: string }> = {
-  draft: {
-    color: 'default',
-    text: '草稿',
-  },
-  published: {
-    color: 'green',
-    text: '已发布',
-  },
-  archived: {
-    color: 'orange',
-    text: '已归档',
-  },
-};
-
 export const AgentDetail = ({ agent }: AgentDetailProps) => {
-  const statusConfig = STATUS_CONFIG[agent.status];
+  const statusConfig = AGENT_STATUS_CONFIG[agent.status];
 
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>

@@ -14,6 +14,8 @@ import type {
   AgentPublish,
 } from '../api/management/types';
 import { message } from 'antd';
+import { createMutationErrorHandler, isPermissionError, extractErrorMessage } from '../utils/errorHandler';
+import { QUERY_KEYS } from '../constants';
 
 export const useAgents = (workspaceId: number | null) => {
   const queryClient = useQueryClient();
@@ -30,93 +32,50 @@ export const useAgents = (workspaceId: number | null) => {
   const createMutation = useCreateAgentApiAgentsPost({
     mutation: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/api/agents/'] });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
         message.success('智能体创建成功');
       },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.detail || error?.message || '创建智能体失败';
-        if (error?.response?.status === 403) {
-          message.error('您没有权限执行此操作');
-        } else {
-          message.error(errorMessage);
-        }
-      },
+      onError: createMutationErrorHandler('创建智能体失败'),
     },
   });
 
   const updateMutation = useUpdateAgentApiAgentsAgentIdPut({
     mutation: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/api/agents/'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/agents'] });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
         message.success('智能体更新成功');
       },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.detail || error?.message || '更新智能体失败';
-        if (error?.response?.status === 403) {
-          message.error('您没有权限执行此操作');
-        } else {
-          message.error(errorMessage);
-        }
-      },
+      onError: createMutationErrorHandler('更新智能体失败'),
     },
   });
 
   const deleteMutation = useDeleteAgentApiAgentsAgentIdDelete({
     mutation: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/api/agents/'] });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
         message.success('智能体删除成功');
       },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.detail || error?.message || '删除智能体失败';
-        if (error?.response?.status === 403) {
-          message.error('您没有权限执行此操作');
-        } else {
-          message.error(errorMessage);
-        }
-      },
+      onError: createMutationErrorHandler('删除智能体失败'),
     },
   });
 
   const publishMutation = usePublishAgentApiAgentsAgentIdPublishPost({
     mutation: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/api/agents/'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/agents'] });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
         message.success('智能体发布成功');
       },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.detail || error?.message || '发布智能体失败';
-        if (error?.response?.status === 403) {
-          message.error('您没有权限执行此操作');
-        } else {
-          message.error(errorMessage);
-        }
-      },
+      onError: createMutationErrorHandler('发布智能体失败'),
     },
   });
 
   const unpublishMutation = useUnpublishAgentApiAgentsAgentIdUnpublishPost({
     mutation: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/api/agents/'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/agents'] });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
         message.success('智能体取消发布成功');
       },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.detail || error?.message || '取消发布智能体失败';
-        if (error?.response?.status === 403) {
-          message.error('您没有权限执行此操作');
-        } else {
-          message.error(errorMessage);
-        }
-      },
+      onError: createMutationErrorHandler('取消发布智能体失败'),
     },
   });
 

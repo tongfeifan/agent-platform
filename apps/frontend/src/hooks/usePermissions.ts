@@ -1,13 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useGetWorkspaceMembersApiWorkspacesWorkspaceIdMembersGet } from '../api/management/permissions/permissions';
 import type { WorkspaceRole } from '../api/management/types';
-
-const ROLE_HIERARCHY: Record<WorkspaceRole, number> = {
-  owner: 3,
-  developer: 2,
-  viewer: 1,
-};
+import { ROLE_HIERARCHY } from '../constants';
 
 export const usePermissions = (workspaceId: number | null) => {
   const { user } = useAuth();
@@ -27,16 +22,19 @@ export const usePermissions = (workspaceId: number | null) => {
     return member?.role ?? null;
   }, [members, user, workspaceId]);
 
-  const hasRole = (requiredRole: WorkspaceRole): boolean => {
-    if (!currentUserRole) return false;
-    const userLevel = ROLE_HIERARCHY[currentUserRole];
-    const requiredLevel = ROLE_HIERARCHY[requiredRole];
-    return userLevel >= requiredLevel;
-  };
+  const hasRole = useCallback(
+    (requiredRole: WorkspaceRole): boolean => {
+      if (!currentUserRole) return false;
+      const userLevel = ROLE_HIERARCHY[currentUserRole];
+      const requiredLevel = ROLE_HIERARCHY[requiredRole];
+      return userLevel >= requiredLevel;
+    },
+    [currentUserRole]
+  );
 
-  const canEdit = useMemo(() => hasRole('developer'), [currentUserRole, members]);
-  const canDelete = useMemo(() => hasRole('owner'), [currentUserRole, members]);
-  const canPublish = useMemo(() => hasRole('developer'), [currentUserRole, members]);
+  const canEdit = useMemo(() => hasRole('developer'), [hasRole]);
+  const canDelete = useMemo(() => hasRole('owner'), [hasRole]);
+  const canPublish = useMemo(() => hasRole('developer'), [hasRole]);
 
   return {
     currentUserRole,

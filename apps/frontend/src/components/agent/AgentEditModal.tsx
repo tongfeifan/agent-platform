@@ -45,7 +45,7 @@ export const AgentEditModal = ({ open, agent, onCancel, onSuccess }: AgentEditMo
       if (error && typeof error === 'object' && 'errorFields' in error) {
         return;
       }
-      console.error('Failed to update agent:', error);
+      // Error is handled by useAgents hook
     }
   };
 

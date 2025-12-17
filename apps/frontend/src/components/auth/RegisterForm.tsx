@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useRegisterApiUsersRegisterPost } from '../../api/management/users/users';
 import { useAuth } from '../../hooks/useAuth';
 import type { UserRegister } from '../../api/management/types';
+import { handleError } from '../../utils/errorHandler';
 
 export const RegisterForm = () => {
   const navigate = useNavigate();
@@ -21,9 +22,8 @@ export const RegisterForm = () => {
           // 或者可以自动调用登录 API（如果后端支持）
           navigate('/login', { state: { username: user.username } });
         },
-        onError: (error: any) => {
-          const errorMessage = error?.response?.data?.detail || '注册失败，请重试';
-          message.error(errorMessage);
+        onError: (error: unknown) => {
+          handleError(error, '注册失败，请重试');
         },
       }
     );

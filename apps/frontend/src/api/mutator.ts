@@ -1,5 +1,6 @@
 import axios, { AxiosError, type AxiosRequestConfig } from 'axios';
 import { tokenStorage } from '../utils/storage';
+import { isAuthError } from '../utils/errorHandler';
 
 // 创建 axios 实例
 // baseURL 设置为空字符串，因为生成的 API 代码已经包含了 /api 前缀
@@ -26,11 +27,14 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
-    if (error.response?.status === 401) {
+    if (isAuthError(error)) {
       // 清除 Token
       tokenStorage.remove();
       // 跳转到登录页（如果不在登录页）
-      if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
+      // 注意：在 axios 拦截器中无法使用 React Router，所以使用 window.location
+      // 这是合理的，因为 401 错误通常需要完全重新加载应用状态
+      const currentPath = window.location.pathname;
+      if (currentPath !== '/login' && currentPath !== '/register') {
         window.location.href = '/login';
       }
     }
@@ -38,18 +42,22 @@ axiosInstance.interceptors.response.use(
   }
 );
 
+// 扩展 Promise 类型以支持 cancel 方法
+interface CancellablePromise<T> extends Promise<T> {
+  cancel?: () => void;
+}
+
 export const customInstance = <T>(
   config: AxiosRequestConfig,
   options?: AxiosRequestConfig,
-): Promise<T> => {
+): CancellablePromise<T> => {
   const source = axios.CancelToken.source();
   const promise = axiosInstance({
     ...config,
     ...options,
     cancelToken: source.token,
-  }).then(({ data }) => data);
+  }).then(({ data }) => data) as CancellablePromise<T>;
 
-  // @ts-expect-error - Adding cancel method to promise for React Query cancellation
   promise.cancel = () => {
     source.cancel('Query was cancelled');
   };

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLoginApiUsersLoginPost } from '../../api/management/users/users';
 import { useAuth } from '../../hooks/useAuth';
 import type { UserLogin } from '../../api/management/types';
+import { handleError } from '../../utils/errorHandler';
 
 export const LoginForm = () => {
   const navigate = useNavigate();
@@ -21,9 +22,8 @@ export const LoginForm = () => {
             navigate('/management');
           }
         },
-        onError: (error: any) => {
-          const errorMessage = error?.response?.data?.detail || '登录失败，请检查用户名和密码';
-          message.error(errorMessage);
+        onError: (error: unknown) => {
+          handleError(error, '登录失败，请检查用户名和密码');
         },
       }
     );

@@ -3,6 +3,7 @@ import type { WorkspaceResponse } from '../api/management/types';
 import { workspaceStorage } from '../utils/storage';
 import { useGetWorkspacesApiWorkspacesGet } from '../api/management/workspaces/workspaces';
 import { useAuth } from './AuthContext';
+import { QUERY_KEYS } from '../constants';
 
 interface WorkspaceContextType {
   currentWorkspace: WorkspaceResponse | null;
