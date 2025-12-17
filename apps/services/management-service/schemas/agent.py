@@ -1,0 +1,58 @@
+from datetime import datetime
+from typing import Optional
+
+from packages.common.models.agent import AgentStatus
+from packages.common.schemas.agent_config import AgentConfig
+from packages.common.schemas.base import BaseSchema
+
+
+class AgentBase(BaseSchema):
+    """智能体基础 Schema"""
+
+    name: str
+    description: Optional[str] = None
+    workspace_id: int
+
+
+class AgentCreate(BaseSchema):
+    """创建智能体请求 Schema"""
+
+    name: str
+    description: Optional[str] = None
+    workspace_id: int
+    config: Optional[AgentConfig] = None
+
+
+class AgentUpdate(BaseSchema):
+    """更新智能体请求 Schema"""
+
+    name: Optional[str] = None
+    description: Optional[str] = None
+    config: Optional[AgentConfig] = None
+
+
+class AgentPublish(BaseSchema):
+    """发布智能体请求 Schema"""
+
+    version: str
+
+
+class AgentConfigUpdate(BaseSchema):
+    """更新智能体配置请求 Schema"""
+
+    config: AgentConfig
+
+
+class AgentResponse(AgentBase):
+    """智能体响应 Schema"""
+
+    id: int
+    status: AgentStatus
+    version: Optional[str] = None
+    published_at: Optional[datetime] = None
+    config: Optional[AgentConfig] = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+

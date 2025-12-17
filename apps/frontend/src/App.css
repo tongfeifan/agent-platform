@@ -1,0 +1,23 @@
+/* App 特定样式 */
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* 移除侧边栏折叠内容内边距，使选中项背景撑满宽度 */
+.sidebar-collapse .ant-collapse-content-box {
+  padding: 0;
+}
+
+.sidebar-collapse .ant-collapse-body {
+  padding: 0 !important;
+}
+
+/* 隐藏折叠箭头并调整 header 样式 */
+.sidebar-collapse .ant-collapse-header {
+  padding: 8px 12px !important;
+}
+
+.sidebar-collapse .ant-collapse-expand-icon {
+  display: none !important;
+}

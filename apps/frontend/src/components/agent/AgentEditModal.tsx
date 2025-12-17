@@ -1,0 +1,82 @@
+import { Modal, Form, Input, message } from 'antd';
+import { useEffect } from 'react';
+import { useAgents } from '../../hooks/useAgents';
+import type { AgentResponse, AgentUpdate } from '../../api/management/types';
+
+interface AgentEditModalProps {
+  open: boolean;
+  agent: AgentResponse | null;
+  onCancel: () => void;
+  onSuccess?: () => void;
+}
+
+export const AgentEditModal = ({ open, agent, onCancel, onSuccess }: AgentEditModalProps) => {
+  const [form] = Form.useForm();
+  const { updateAgent, isUpdating } = useAgents(agent?.workspace_id ?? null);
+
+  useEffect(() => {
+    if (open && agent) {
+      form.setFieldsValue({
+        name: agent.name,
+        description: agent.description || '',
+      });
+    }
+  }, [open, agent, form]);
+
+  const handleSubmit = async () => {
+    try {
+      const values = await form.validateFields();
+      if (!agent) {
+        message.error('智能体信息不存在');
+        return;
+      }
+
+      const updateData: AgentUpdate = {
+        name: values.name,
+        description: values.description || undefined,
+      };
+
+      await updateAgent(agent.id, updateData);
+      form.resetFields();
+      onCancel();
+      onSuccess?.();
+    } catch (error) {
+      // Form validation errors are handled by Ant Design
+      if (error && typeof error === 'object' && 'errorFields' in error) {
+        return;
+      }
+      console.error('Failed to update agent:', error);
+    }
+  };
+
+  return (
+    <Modal
+      title="编辑智能体"
+      open={open}
+      onOk={handleSubmit}
+      onCancel={onCancel}
+      confirmLoading={isUpdating}
+      okText="保存"
+      cancelText="取消"
+    >
+      <Form form={form} layout="vertical">
+        <Form.Item
+          name="name"
+          label="智能体名称"
+          rules={[{ required: true, message: '请输入智能体名称' }]}
+        >
+          <Input placeholder="请输入智能体名称" />
+        </Form.Item>
+        <Form.Item name="description" label="描述">
+          <Input.TextArea
+            placeholder="请输入智能体描述（可选）"
+            rows={4}
+            showCount
+            maxLength={500}
+          />
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+};
+

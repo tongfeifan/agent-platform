@@ -1,0 +1,77 @@
+import { Modal, Form, Input, message } from 'antd';
+import { useWorkspace } from '../../contexts/WorkspaceContext';
+import { useAgents } from '../../hooks/useAgents';
+import { useNavigate } from 'react-router-dom';
+import type { AgentCreate } from '../../api/management/types';
+
+interface AgentCreateModalProps {
+  open: boolean;
+  onCancel: () => void;
+  onSuccess?: () => void;
+}
+
+export const AgentCreateModal = ({ open, onCancel, onSuccess }: AgentCreateModalProps) => {
+  const [form] = Form.useForm();
+  const { currentWorkspace } = useWorkspace();
+  const { createAgent, isCreating } = useAgents(currentWorkspace?.id ?? null);
+  const navigate = useNavigate();
+
+  const handleSubmit = async () => {
+    try {
+      const values = await form.validateFields();
+      if (!currentWorkspace) {
+        message.error('请先选择工作空间');
+        return;
+      }
+
+      const agentData: AgentCreate = {
+        name: values.name,
+        description: values.description || undefined,
+        workspace_id: currentWorkspace.id,
+      };
+
+      const newAgent = await createAgent(agentData);
+      form.resetFields();
+      onCancel();
+      onSuccess?.();
+      navigate(`/management/agents/${newAgent.id}`);
+    } catch (error) {
+      // Form validation errors are handled by Ant Design
+      if (error && typeof error === 'object' && 'errorFields' in error) {
+        return;
+      }
+      console.error('Failed to create agent:', error);
+    }
+  };
+
+  return (
+    <Modal
+      title="创建智能体"
+      open={open}
+      onOk={handleSubmit}
+      onCancel={onCancel}
+      confirmLoading={isCreating}
+      okText="创建"
+      cancelText="取消"
+    >
+      <Form form={form} layout="vertical">
+        <Form.Item
+          name="name"
+          label="智能体名称"
+          rules={[{ required: true, message: '请输入智能体名称' }]}
+        >
+          <Input placeholder="请输入智能体名称" />
+        </Form.Item>
+        <Form.Item name="description" label="描述">
+          <Input.TextArea
+            placeholder="请输入智能体描述（可选）"
+            rows={4}
+            showCount
+            maxLength={500}
+          />
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+};
+

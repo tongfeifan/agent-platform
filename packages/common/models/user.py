@@ -1,0 +1,19 @@
+from sqlalchemy import Column, String
+from sqlalchemy.orm import relationship
+
+from packages.common.models.base import BaseModel
+
+
+class User(BaseModel):
+    """用户模型"""
+
+    __tablename__ = "users"
+
+    username = Column(String(100), unique=True, index=True, nullable=False)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    full_name = Column(String(255), nullable=True)
+    hashed_password = Column(String(255), nullable=False)
+
+    # 关系
+    workspace_memberships = relationship("WorkspaceMember", back_populates="user", cascade="all, delete-orphan")
+

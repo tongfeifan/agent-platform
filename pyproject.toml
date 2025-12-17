@@ -1,0 +1,13 @@
+[project]
+name = "agent-platform"
+version = "0.1.0"
+description = "Agent Platform Monorepo"
+requires-python = ">=3.12"
+
+[tool.uv.workspace]
+members = [
+    "packages/common",
+    "apps/services/management-service",
+    "apps/services/runtime-service",
+]
+
