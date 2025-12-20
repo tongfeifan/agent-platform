@@ -20,7 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  GetWorkspacesApiWorkspacesGetParams,
+  GetWorkspacesApiManagementWorkspacesGetParams,
   HTTPValidationError,
   WorkspaceCreate,
   WorkspaceResponse,
@@ -43,14 +43,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  * 创建工作空间（创建者自动成为OWNER）
  * @summary Create Workspace
  */
-export const createWorkspaceApiWorkspacesPost = (
+export const createWorkspaceApiManagementWorkspacesPost = (
     workspaceCreate: WorkspaceCreate,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<WorkspaceResponse>(
-      {url: `/api/workspaces/`, method: 'POST',
+      {url: `/api/management/workspaces/`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: workspaceCreate, signal
     },
@@ -59,11 +59,11 @@ export const createWorkspaceApiWorkspacesPost = (
   
 
 
-export const getCreateWorkspaceApiWorkspacesPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceApiWorkspacesPost>>, TError,{data: WorkspaceCreate}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceApiWorkspacesPost>>, TError,{data: WorkspaceCreate}, TContext> => {
+export const getCreateWorkspaceApiManagementWorkspacesPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceApiManagementWorkspacesPost>>, TError,{data: WorkspaceCreate}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceApiManagementWorkspacesPost>>, TError,{data: WorkspaceCreate}, TContext> => {
 
-const mutationKey = ['createWorkspaceApiWorkspacesPost'];
+const mutationKey = ['createWorkspaceApiManagementWorkspacesPost'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -73,10 +73,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWorkspaceApiWorkspacesPost>>, {data: WorkspaceCreate}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWorkspaceApiManagementWorkspacesPost>>, {data: WorkspaceCreate}> = (props) => {
           const {data} = props ?? {};
 
-          return  createWorkspaceApiWorkspacesPost(data,requestOptions)
+          return  createWorkspaceApiManagementWorkspacesPost(data,requestOptions)
         }
 
         
@@ -84,23 +84,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CreateWorkspaceApiWorkspacesPostMutationResult = NonNullable<Awaited<ReturnType<typeof createWorkspaceApiWorkspacesPost>>>
-    export type CreateWorkspaceApiWorkspacesPostMutationBody = WorkspaceCreate
-    export type CreateWorkspaceApiWorkspacesPostMutationError = ErrorType<HTTPValidationError>
+    export type CreateWorkspaceApiManagementWorkspacesPostMutationResult = NonNullable<Awaited<ReturnType<typeof createWorkspaceApiManagementWorkspacesPost>>>
+    export type CreateWorkspaceApiManagementWorkspacesPostMutationBody = WorkspaceCreate
+    export type CreateWorkspaceApiManagementWorkspacesPostMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Create Workspace
  */
-export const useCreateWorkspaceApiWorkspacesPost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceApiWorkspacesPost>>, TError,{data: WorkspaceCreate}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useCreateWorkspaceApiManagementWorkspacesPost = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceApiManagementWorkspacesPost>>, TError,{data: WorkspaceCreate}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof createWorkspaceApiWorkspacesPost>>,
+        Awaited<ReturnType<typeof createWorkspaceApiManagementWorkspacesPost>>,
         TError,
         {data: WorkspaceCreate},
         TContext
       > => {
 
-      const mutationOptions = getCreateWorkspaceApiWorkspacesPostMutationOptions(options);
+      const mutationOptions = getCreateWorkspaceApiManagementWorkspacesPostMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -108,14 +108,14 @@ export const useCreateWorkspaceApiWorkspacesPost = <TError = ErrorType<HTTPValid
  * 获取工作空间列表（只能看到自己有权限的工作空间）
  * @summary Get Workspaces
  */
-export const getWorkspacesApiWorkspacesGet = (
-    params?: GetWorkspacesApiWorkspacesGetParams,
+export const getWorkspacesApiManagementWorkspacesGet = (
+    params?: GetWorkspacesApiManagementWorkspacesGetParams,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<WorkspaceResponse[]>(
-      {url: `/api/workspaces/`, method: 'GET',
+      {url: `/api/management/workspaces/`, method: 'GET',
         params, signal
     },
       options);
@@ -124,45 +124,45 @@ export const getWorkspacesApiWorkspacesGet = (
 
 
 
-export const getGetWorkspacesApiWorkspacesGetQueryKey = (params?: GetWorkspacesApiWorkspacesGetParams,) => {
+export const getGetWorkspacesApiManagementWorkspacesGetQueryKey = (params?: GetWorkspacesApiManagementWorkspacesGetParams,) => {
     return [
-    `/api/workspaces/`, ...(params ? [params]: [])
+    `/api/management/workspaces/`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getGetWorkspacesApiWorkspacesGetQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspacesApiWorkspacesGet>>, TError = ErrorType<HTTPValidationError>>(params?: GetWorkspacesApiWorkspacesGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspacesApiWorkspacesGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export const getGetWorkspacesApiManagementWorkspacesGetQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspacesApiManagementWorkspacesGet>>, TError = ErrorType<HTTPValidationError>>(params?: GetWorkspacesApiManagementWorkspacesGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspacesApiManagementWorkspacesGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWorkspacesApiWorkspacesGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkspacesApiManagementWorkspacesGetQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspacesApiWorkspacesGet>>> = ({ signal }) => getWorkspacesApiWorkspacesGet(params, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspacesApiManagementWorkspacesGet>>> = ({ signal }) => getWorkspacesApiManagementWorkspacesGet(params, requestOptions, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspacesApiWorkspacesGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspacesApiManagementWorkspacesGet>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetWorkspacesApiWorkspacesGetQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspacesApiWorkspacesGet>>>
-export type GetWorkspacesApiWorkspacesGetQueryError = ErrorType<HTTPValidationError>
+export type GetWorkspacesApiManagementWorkspacesGetQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspacesApiManagementWorkspacesGet>>>
+export type GetWorkspacesApiManagementWorkspacesGetQueryError = ErrorType<HTTPValidationError>
 
 
 /**
  * @summary Get Workspaces
  */
 
-export function useGetWorkspacesApiWorkspacesGet<TData = Awaited<ReturnType<typeof getWorkspacesApiWorkspacesGet>>, TError = ErrorType<HTTPValidationError>>(
- params?: GetWorkspacesApiWorkspacesGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspacesApiWorkspacesGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export function useGetWorkspacesApiManagementWorkspacesGet<TData = Awaited<ReturnType<typeof getWorkspacesApiManagementWorkspacesGet>>, TError = ErrorType<HTTPValidationError>>(
+ params?: GetWorkspacesApiManagementWorkspacesGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspacesApiManagementWorkspacesGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetWorkspacesApiWorkspacesGetQueryOptions(params,options)
+  const queryOptions = getGetWorkspacesApiManagementWorkspacesGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -177,14 +177,14 @@ export function useGetWorkspacesApiWorkspacesGet<TData = Awaited<ReturnType<type
  * 获取工作空间（需要VIEWER权限）
  * @summary Get Workspace
  */
-export const getWorkspaceApiWorkspacesWorkspaceIdGet = (
+export const getWorkspaceApiManagementWorkspacesWorkspaceIdGet = (
     workspaceId: number,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<WorkspaceResponse>(
-      {url: `/api/workspaces/${workspaceId}`, method: 'GET', signal
+      {url: `/api/management/workspaces/${workspaceId}`, method: 'GET', signal
     },
       options);
     }
@@ -192,45 +192,45 @@ export const getWorkspaceApiWorkspacesWorkspaceIdGet = (
 
 
 
-export const getGetWorkspaceApiWorkspacesWorkspaceIdGetQueryKey = (workspaceId?: number,) => {
+export const getGetWorkspaceApiManagementWorkspacesWorkspaceIdGetQueryKey = (workspaceId?: number,) => {
     return [
-    `/api/workspaces/${workspaceId}`
+    `/api/management/workspaces/${workspaceId}`
     ] as const;
     }
 
     
-export const getGetWorkspaceApiWorkspacesWorkspaceIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspaceApiWorkspacesWorkspaceIdGet>>, TError = ErrorType<HTTPValidationError>>(workspaceId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceApiWorkspacesWorkspaceIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export const getGetWorkspaceApiManagementWorkspacesWorkspaceIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspaceApiManagementWorkspacesWorkspaceIdGet>>, TError = ErrorType<HTTPValidationError>>(workspaceId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceApiManagementWorkspacesWorkspaceIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWorkspaceApiWorkspacesWorkspaceIdGetQueryKey(workspaceId);
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkspaceApiManagementWorkspacesWorkspaceIdGetQueryKey(workspaceId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspaceApiWorkspacesWorkspaceIdGet>>> = ({ signal }) => getWorkspaceApiWorkspacesWorkspaceIdGet(workspaceId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspaceApiManagementWorkspacesWorkspaceIdGet>>> = ({ signal }) => getWorkspaceApiManagementWorkspacesWorkspaceIdGet(workspaceId, requestOptions, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, enabled: !!(workspaceId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceApiWorkspacesWorkspaceIdGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: !!(workspaceId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceApiManagementWorkspacesWorkspaceIdGet>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetWorkspaceApiWorkspacesWorkspaceIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspaceApiWorkspacesWorkspaceIdGet>>>
-export type GetWorkspaceApiWorkspacesWorkspaceIdGetQueryError = ErrorType<HTTPValidationError>
+export type GetWorkspaceApiManagementWorkspacesWorkspaceIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspaceApiManagementWorkspacesWorkspaceIdGet>>>
+export type GetWorkspaceApiManagementWorkspacesWorkspaceIdGetQueryError = ErrorType<HTTPValidationError>
 
 
 /**
  * @summary Get Workspace
  */
 
-export function useGetWorkspaceApiWorkspacesWorkspaceIdGet<TData = Awaited<ReturnType<typeof getWorkspaceApiWorkspacesWorkspaceIdGet>>, TError = ErrorType<HTTPValidationError>>(
- workspaceId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceApiWorkspacesWorkspaceIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export function useGetWorkspaceApiManagementWorkspacesWorkspaceIdGet<TData = Awaited<ReturnType<typeof getWorkspaceApiManagementWorkspacesWorkspaceIdGet>>, TError = ErrorType<HTTPValidationError>>(
+ workspaceId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceApiManagementWorkspacesWorkspaceIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetWorkspaceApiWorkspacesWorkspaceIdGetQueryOptions(workspaceId,options)
+  const queryOptions = getGetWorkspaceApiManagementWorkspacesWorkspaceIdGetQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -245,14 +245,14 @@ export function useGetWorkspaceApiWorkspacesWorkspaceIdGet<TData = Awaited<Retur
  * 更新工作空间（需要DEVELOPER权限）
  * @summary Update Workspace
  */
-export const updateWorkspaceApiWorkspacesWorkspaceIdPut = (
+export const updateWorkspaceApiManagementWorkspacesWorkspaceIdPut = (
     workspaceId: number,
     workspaceUpdate: WorkspaceUpdate,
  options?: SecondParameter<typeof customInstance>,) => {
       
       
       return customInstance<WorkspaceResponse>(
-      {url: `/api/workspaces/${workspaceId}`, method: 'PUT',
+      {url: `/api/management/workspaces/${workspaceId}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: workspaceUpdate
     },
@@ -261,11 +261,11 @@ export const updateWorkspaceApiWorkspacesWorkspaceIdPut = (
   
 
 
-export const getUpdateWorkspaceApiWorkspacesWorkspaceIdPutMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceApiWorkspacesWorkspaceIdPut>>, TError,{workspaceId: number;data: WorkspaceUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceApiWorkspacesWorkspaceIdPut>>, TError,{workspaceId: number;data: WorkspaceUpdate}, TContext> => {
+export const getUpdateWorkspaceApiManagementWorkspacesWorkspaceIdPutMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceApiManagementWorkspacesWorkspaceIdPut>>, TError,{workspaceId: number;data: WorkspaceUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceApiManagementWorkspacesWorkspaceIdPut>>, TError,{workspaceId: number;data: WorkspaceUpdate}, TContext> => {
 
-const mutationKey = ['updateWorkspaceApiWorkspacesWorkspaceIdPut'];
+const mutationKey = ['updateWorkspaceApiManagementWorkspacesWorkspaceIdPut'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -275,10 +275,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWorkspaceApiWorkspacesWorkspaceIdPut>>, {workspaceId: number;data: WorkspaceUpdate}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWorkspaceApiManagementWorkspacesWorkspaceIdPut>>, {workspaceId: number;data: WorkspaceUpdate}> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  updateWorkspaceApiWorkspacesWorkspaceIdPut(workspaceId,data,requestOptions)
+          return  updateWorkspaceApiManagementWorkspacesWorkspaceIdPut(workspaceId,data,requestOptions)
         }
 
         
@@ -286,23 +286,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UpdateWorkspaceApiWorkspacesWorkspaceIdPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateWorkspaceApiWorkspacesWorkspaceIdPut>>>
-    export type UpdateWorkspaceApiWorkspacesWorkspaceIdPutMutationBody = WorkspaceUpdate
-    export type UpdateWorkspaceApiWorkspacesWorkspaceIdPutMutationError = ErrorType<HTTPValidationError>
+    export type UpdateWorkspaceApiManagementWorkspacesWorkspaceIdPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateWorkspaceApiManagementWorkspacesWorkspaceIdPut>>>
+    export type UpdateWorkspaceApiManagementWorkspacesWorkspaceIdPutMutationBody = WorkspaceUpdate
+    export type UpdateWorkspaceApiManagementWorkspacesWorkspaceIdPutMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Update Workspace
  */
-export const useUpdateWorkspaceApiWorkspacesWorkspaceIdPut = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceApiWorkspacesWorkspaceIdPut>>, TError,{workspaceId: number;data: WorkspaceUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useUpdateWorkspaceApiManagementWorkspacesWorkspaceIdPut = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceApiManagementWorkspacesWorkspaceIdPut>>, TError,{workspaceId: number;data: WorkspaceUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof updateWorkspaceApiWorkspacesWorkspaceIdPut>>,
+        Awaited<ReturnType<typeof updateWorkspaceApiManagementWorkspacesWorkspaceIdPut>>,
         TError,
         {workspaceId: number;data: WorkspaceUpdate},
         TContext
       > => {
 
-      const mutationOptions = getUpdateWorkspaceApiWorkspacesWorkspaceIdPutMutationOptions(options);
+      const mutationOptions = getUpdateWorkspaceApiManagementWorkspacesWorkspaceIdPutMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -310,24 +310,24 @@ export const useUpdateWorkspaceApiWorkspacesWorkspaceIdPut = <TError = ErrorType
  * 删除工作空间（需要OWNER权限）
  * @summary Delete Workspace
  */
-export const deleteWorkspaceApiWorkspacesWorkspaceIdDelete = (
+export const deleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete = (
     workspaceId: number,
  options?: SecondParameter<typeof customInstance>,) => {
       
       
       return customInstance<void>(
-      {url: `/api/workspaces/${workspaceId}`, method: 'DELETE'
+      {url: `/api/management/workspaces/${workspaceId}`, method: 'DELETE'
     },
       options);
     }
   
 
 
-export const getDeleteWorkspaceApiWorkspacesWorkspaceIdDeleteMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceApiWorkspacesWorkspaceIdDelete>>, TError,{workspaceId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceApiWorkspacesWorkspaceIdDelete>>, TError,{workspaceId: number}, TContext> => {
+export const getDeleteWorkspaceApiManagementWorkspacesWorkspaceIdDeleteMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete>>, TError,{workspaceId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete>>, TError,{workspaceId: number}, TContext> => {
 
-const mutationKey = ['deleteWorkspaceApiWorkspacesWorkspaceIdDelete'];
+const mutationKey = ['deleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -337,10 +337,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWorkspaceApiWorkspacesWorkspaceIdDelete>>, {workspaceId: number}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete>>, {workspaceId: number}> = (props) => {
           const {workspaceId} = props ?? {};
 
-          return  deleteWorkspaceApiWorkspacesWorkspaceIdDelete(workspaceId,requestOptions)
+          return  deleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete(workspaceId,requestOptions)
         }
 
         
@@ -348,23 +348,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type DeleteWorkspaceApiWorkspacesWorkspaceIdDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWorkspaceApiWorkspacesWorkspaceIdDelete>>>
+    export type DeleteWorkspaceApiManagementWorkspacesWorkspaceIdDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete>>>
     
-    export type DeleteWorkspaceApiWorkspacesWorkspaceIdDeleteMutationError = ErrorType<HTTPValidationError>
+    export type DeleteWorkspaceApiManagementWorkspacesWorkspaceIdDeleteMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Delete Workspace
  */
-export const useDeleteWorkspaceApiWorkspacesWorkspaceIdDelete = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceApiWorkspacesWorkspaceIdDelete>>, TError,{workspaceId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useDeleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete>>, TError,{workspaceId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof deleteWorkspaceApiWorkspacesWorkspaceIdDelete>>,
+        Awaited<ReturnType<typeof deleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete>>,
         TError,
         {workspaceId: number},
         TContext
       > => {
 
-      const mutationOptions = getDeleteWorkspaceApiWorkspacesWorkspaceIdDeleteMutationOptions(options);
+      const mutationOptions = getDeleteWorkspaceApiManagementWorkspacesWorkspaceIdDeleteMutationOptions(options);
 
       return useMutation(mutationOptions);
     }

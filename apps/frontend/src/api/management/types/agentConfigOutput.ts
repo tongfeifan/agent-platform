@@ -5,19 +5,14 @@
  * Agent Platform API
  * OpenAPI spec version: 0.1.0
  */
-import type { LLMConfig } from './lLMConfig';
 import type { ToolConfig } from './toolConfig';
 import type { SubagentConfig } from './subagentConfig';
-import type { AgentConfigOutputMetadata } from './agentConfigOutputMetadata';
 
 /**
  * 智能体配置（仅用户可配置部分）
  */
 export interface AgentConfigOutput {
-  llm: LLMConfig;
   tools?: ToolConfig[];
   instructions: string;
   subagents?: SubagentConfig[];
-  enable_file_system?: boolean;
-  metadata?: AgentConfigOutputMetadata;
 }

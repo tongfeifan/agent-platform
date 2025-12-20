@@ -10,7 +10,6 @@ from packages.common.repositories.workspace_member_repository import WorkspaceMe
 from packages.common.repositories.workspace_repository import WorkspaceRepository
 from schemas.workspace import WorkspaceCreate, WorkspaceUpdate
 from services.base import BaseService
-from services.user_service import UserService
 
 
 class WorkspaceService(BaseService[WorkspaceRepository]):

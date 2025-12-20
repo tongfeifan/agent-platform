@@ -1,5 +1,4 @@
-from schemas.agent import AgentResponse
-from schemas.runtime import AgentRunRequest, AgentRunResponse
+from schemas.runtime import ChatRequest, ChatChunk
 
-__all__ = ["AgentResponse", "AgentRunRequest", "AgentRunResponse"]
+__all__ = ["ChatRequest", "ChatChunk"]
 

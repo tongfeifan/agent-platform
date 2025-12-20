@@ -233,9 +233,12 @@ class TestPermissionService:
         # 获取成员列表
         members = service.get_workspace_members(test_workspace, test_user)
 
-        assert len(members) == 1
-        assert members[0].user_id == test_user2
-        assert members[0].role == WorkspaceRole.DEVELOPER
+        # 应该包含OWNER（test_user）和新添加的成员（test_user2）
+        assert len(members) == 2
+        # 找到新添加的成员
+        developer_member = next((m for m in members if m.user_id == test_user2), None)
+        assert developer_member is not None
+        assert developer_member.role == WorkspaceRole.DEVELOPER
 
     def test_get_workspace_members_no_permission(self, db_session: Session, test_user2: int, test_workspace: int):
         """测试没有权限的用户获取成员列表"""
@@ -245,4 +248,44 @@ class TestPermissionService:
             service.get_workspace_members(test_workspace, test_user2)
 
         assert exc_info.value.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_grant_permission_personal_workspace(self, db_session: Session, test_user: int, test_user2: int):
+        """测试个人工作空间不能添加成员"""
+        service = PermissionService(db_session)
+        workspace_service = WorkspaceService(db_session)
+        
+        # 获取注册时自动创建的个人工作空间
+        # test_user 注册时会自动创建一个个人工作空间
+        workspaces = workspace_service.get_workspaces(user_id=test_user)
+        personal_workspace = next((w for w in workspaces if w.is_personal), None)
+        
+        assert personal_workspace is not None, "Personal workspace should be created on registration"
+        assert personal_workspace.is_personal is True, "Workspace should be marked as personal"
+
+        # 尝试添加成员到个人工作空间（应该失败）
+        with pytest.raises(HTTPException) as exc_info:
+            service.grant_permission(personal_workspace.id, test_user2, WorkspaceRole.DEVELOPER, test_user)
+
+        assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+        assert "Cannot add members to personal workspace" in exc_info.value.detail
+
+    def test_revoke_permission_personal_workspace(self, db_session: Session, test_user: int):
+        """测试个人工作空间不能移除成员"""
+        service = PermissionService(db_session)
+        workspace_service = WorkspaceService(db_session)
+        
+        # 获取注册时自动创建的个人工作空间
+        workspaces = workspace_service.get_workspaces(user_id=test_user)
+        personal_workspace = next((w for w in workspaces if w.is_personal), None)
+        
+        assert personal_workspace is not None, "Personal workspace should be created on registration"
+
+        # 尝试移除成员（虽然个人工作空间不应该有其他成员，但测试应该失败）
+        # 由于个人工作空间只有OWNER，我们尝试移除一个不存在的用户
+        # 但首先应该检查是否是个人工作空间
+        with pytest.raises(HTTPException) as exc_info:
+            service.revoke_permission(personal_workspace.id, 999, test_user)
+
+        assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+        assert "Cannot revoke members from personal workspace" in exc_info.value.detail
 

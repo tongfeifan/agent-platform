@@ -26,9 +26,9 @@ import type {
   AgentPublish,
   AgentResponse,
   AgentUpdate,
-  GetAgentsApiAgentsGetParams,
+  GetAgentsApiManagementAgentsGetParams,
   HTTPValidationError,
-  ValidateAgentConfigApiAgentsAgentIdConfigValidatePost200
+  ValidateAgentConfigApiManagementAgentsAgentIdConfigValidatePost200
 } from '.././types';
 
 import { customInstance } from '../../mutator';
@@ -47,14 +47,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  * 创建智能体（需要工作空间的DEVELOPER权限）
  * @summary Create Agent
  */
-export const createAgentApiAgentsPost = (
+export const createAgentApiManagementAgentsPost = (
     agentCreate: AgentCreate,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<AgentResponse>(
-      {url: `/api/agents/`, method: 'POST',
+      {url: `/api/management/agents/`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: agentCreate, signal
     },
@@ -63,11 +63,11 @@ export const createAgentApiAgentsPost = (
   
 
 
-export const getCreateAgentApiAgentsPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAgentApiAgentsPost>>, TError,{data: AgentCreate}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof createAgentApiAgentsPost>>, TError,{data: AgentCreate}, TContext> => {
+export const getCreateAgentApiManagementAgentsPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAgentApiManagementAgentsPost>>, TError,{data: AgentCreate}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAgentApiManagementAgentsPost>>, TError,{data: AgentCreate}, TContext> => {
 
-const mutationKey = ['createAgentApiAgentsPost'];
+const mutationKey = ['createAgentApiManagementAgentsPost'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -77,10 +77,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAgentApiAgentsPost>>, {data: AgentCreate}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAgentApiManagementAgentsPost>>, {data: AgentCreate}> = (props) => {
           const {data} = props ?? {};
 
-          return  createAgentApiAgentsPost(data,requestOptions)
+          return  createAgentApiManagementAgentsPost(data,requestOptions)
         }
 
         
@@ -88,23 +88,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CreateAgentApiAgentsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createAgentApiAgentsPost>>>
-    export type CreateAgentApiAgentsPostMutationBody = AgentCreate
-    export type CreateAgentApiAgentsPostMutationError = ErrorType<HTTPValidationError>
+    export type CreateAgentApiManagementAgentsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createAgentApiManagementAgentsPost>>>
+    export type CreateAgentApiManagementAgentsPostMutationBody = AgentCreate
+    export type CreateAgentApiManagementAgentsPostMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Create Agent
  */
-export const useCreateAgentApiAgentsPost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAgentApiAgentsPost>>, TError,{data: AgentCreate}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useCreateAgentApiManagementAgentsPost = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAgentApiManagementAgentsPost>>, TError,{data: AgentCreate}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof createAgentApiAgentsPost>>,
+        Awaited<ReturnType<typeof createAgentApiManagementAgentsPost>>,
         TError,
         {data: AgentCreate},
         TContext
       > => {
 
-      const mutationOptions = getCreateAgentApiAgentsPostMutationOptions(options);
+      const mutationOptions = getCreateAgentApiManagementAgentsPostMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -112,14 +112,14 @@ export const useCreateAgentApiAgentsPost = <TError = ErrorType<HTTPValidationErr
  * 获取智能体列表（如果指定workspace_id，需要VIEWER权限）
  * @summary Get Agents
  */
-export const getAgentsApiAgentsGet = (
-    params?: GetAgentsApiAgentsGetParams,
+export const getAgentsApiManagementAgentsGet = (
+    params?: GetAgentsApiManagementAgentsGetParams,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<AgentResponse[]>(
-      {url: `/api/agents/`, method: 'GET',
+      {url: `/api/management/agents/`, method: 'GET',
         params, signal
     },
       options);
@@ -128,45 +128,45 @@ export const getAgentsApiAgentsGet = (
 
 
 
-export const getGetAgentsApiAgentsGetQueryKey = (params?: GetAgentsApiAgentsGetParams,) => {
+export const getGetAgentsApiManagementAgentsGetQueryKey = (params?: GetAgentsApiManagementAgentsGetParams,) => {
     return [
-    `/api/agents/`, ...(params ? [params]: [])
+    `/api/management/agents/`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getGetAgentsApiAgentsGetQueryOptions = <TData = Awaited<ReturnType<typeof getAgentsApiAgentsGet>>, TError = ErrorType<HTTPValidationError>>(params?: GetAgentsApiAgentsGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentsApiAgentsGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export const getGetAgentsApiManagementAgentsGetQueryOptions = <TData = Awaited<ReturnType<typeof getAgentsApiManagementAgentsGet>>, TError = ErrorType<HTTPValidationError>>(params?: GetAgentsApiManagementAgentsGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentsApiManagementAgentsGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAgentsApiAgentsGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetAgentsApiManagementAgentsGetQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentsApiAgentsGet>>> = ({ signal }) => getAgentsApiAgentsGet(params, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentsApiManagementAgentsGet>>> = ({ signal }) => getAgentsApiManagementAgentsGet(params, requestOptions, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentsApiAgentsGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentsApiManagementAgentsGet>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetAgentsApiAgentsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentsApiAgentsGet>>>
-export type GetAgentsApiAgentsGetQueryError = ErrorType<HTTPValidationError>
+export type GetAgentsApiManagementAgentsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentsApiManagementAgentsGet>>>
+export type GetAgentsApiManagementAgentsGetQueryError = ErrorType<HTTPValidationError>
 
 
 /**
  * @summary Get Agents
  */
 
-export function useGetAgentsApiAgentsGet<TData = Awaited<ReturnType<typeof getAgentsApiAgentsGet>>, TError = ErrorType<HTTPValidationError>>(
- params?: GetAgentsApiAgentsGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentsApiAgentsGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export function useGetAgentsApiManagementAgentsGet<TData = Awaited<ReturnType<typeof getAgentsApiManagementAgentsGet>>, TError = ErrorType<HTTPValidationError>>(
+ params?: GetAgentsApiManagementAgentsGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentsApiManagementAgentsGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetAgentsApiAgentsGetQueryOptions(params,options)
+  const queryOptions = getGetAgentsApiManagementAgentsGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -181,14 +181,14 @@ export function useGetAgentsApiAgentsGet<TData = Awaited<ReturnType<typeof getAg
  * 获取智能体（需要VIEWER权限，继承自workspace）
  * @summary Get Agent
  */
-export const getAgentApiAgentsAgentIdGet = (
+export const getAgentApiManagementAgentsAgentIdGet = (
     agentId: number,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<AgentResponse>(
-      {url: `/api/agents/${agentId}`, method: 'GET', signal
+      {url: `/api/management/agents/${agentId}`, method: 'GET', signal
     },
       options);
     }
@@ -196,45 +196,45 @@ export const getAgentApiAgentsAgentIdGet = (
 
 
 
-export const getGetAgentApiAgentsAgentIdGetQueryKey = (agentId?: number,) => {
+export const getGetAgentApiManagementAgentsAgentIdGetQueryKey = (agentId?: number,) => {
     return [
-    `/api/agents/${agentId}`
+    `/api/management/agents/${agentId}`
     ] as const;
     }
 
     
-export const getGetAgentApiAgentsAgentIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getAgentApiAgentsAgentIdGet>>, TError = ErrorType<HTTPValidationError>>(agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentApiAgentsAgentIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export const getGetAgentApiManagementAgentsAgentIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getAgentApiManagementAgentsAgentIdGet>>, TError = ErrorType<HTTPValidationError>>(agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentApiManagementAgentsAgentIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAgentApiAgentsAgentIdGetQueryKey(agentId);
+  const queryKey =  queryOptions?.queryKey ?? getGetAgentApiManagementAgentsAgentIdGetQueryKey(agentId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentApiAgentsAgentIdGet>>> = ({ signal }) => getAgentApiAgentsAgentIdGet(agentId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentApiManagementAgentsAgentIdGet>>> = ({ signal }) => getAgentApiManagementAgentsAgentIdGet(agentId, requestOptions, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, enabled: !!(agentId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentApiAgentsAgentIdGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: !!(agentId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentApiManagementAgentsAgentIdGet>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetAgentApiAgentsAgentIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentApiAgentsAgentIdGet>>>
-export type GetAgentApiAgentsAgentIdGetQueryError = ErrorType<HTTPValidationError>
+export type GetAgentApiManagementAgentsAgentIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentApiManagementAgentsAgentIdGet>>>
+export type GetAgentApiManagementAgentsAgentIdGetQueryError = ErrorType<HTTPValidationError>
 
 
 /**
  * @summary Get Agent
  */
 
-export function useGetAgentApiAgentsAgentIdGet<TData = Awaited<ReturnType<typeof getAgentApiAgentsAgentIdGet>>, TError = ErrorType<HTTPValidationError>>(
- agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentApiAgentsAgentIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export function useGetAgentApiManagementAgentsAgentIdGet<TData = Awaited<ReturnType<typeof getAgentApiManagementAgentsAgentIdGet>>, TError = ErrorType<HTTPValidationError>>(
+ agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentApiManagementAgentsAgentIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetAgentApiAgentsAgentIdGetQueryOptions(agentId,options)
+  const queryOptions = getGetAgentApiManagementAgentsAgentIdGetQueryOptions(agentId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -249,14 +249,14 @@ export function useGetAgentApiAgentsAgentIdGet<TData = Awaited<ReturnType<typeof
  * 更新智能体（需要DEVELOPER权限，继承自workspace）
  * @summary Update Agent
  */
-export const updateAgentApiAgentsAgentIdPut = (
+export const updateAgentApiManagementAgentsAgentIdPut = (
     agentId: number,
     agentUpdate: AgentUpdate,
  options?: SecondParameter<typeof customInstance>,) => {
       
       
       return customInstance<AgentResponse>(
-      {url: `/api/agents/${agentId}`, method: 'PUT',
+      {url: `/api/management/agents/${agentId}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: agentUpdate
     },
@@ -265,11 +265,11 @@ export const updateAgentApiAgentsAgentIdPut = (
   
 
 
-export const getUpdateAgentApiAgentsAgentIdPutMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAgentApiAgentsAgentIdPut>>, TError,{agentId: number;data: AgentUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateAgentApiAgentsAgentIdPut>>, TError,{agentId: number;data: AgentUpdate}, TContext> => {
+export const getUpdateAgentApiManagementAgentsAgentIdPutMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAgentApiManagementAgentsAgentIdPut>>, TError,{agentId: number;data: AgentUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAgentApiManagementAgentsAgentIdPut>>, TError,{agentId: number;data: AgentUpdate}, TContext> => {
 
-const mutationKey = ['updateAgentApiAgentsAgentIdPut'];
+const mutationKey = ['updateAgentApiManagementAgentsAgentIdPut'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -279,10 +279,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAgentApiAgentsAgentIdPut>>, {agentId: number;data: AgentUpdate}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAgentApiManagementAgentsAgentIdPut>>, {agentId: number;data: AgentUpdate}> = (props) => {
           const {agentId,data} = props ?? {};
 
-          return  updateAgentApiAgentsAgentIdPut(agentId,data,requestOptions)
+          return  updateAgentApiManagementAgentsAgentIdPut(agentId,data,requestOptions)
         }
 
         
@@ -290,23 +290,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UpdateAgentApiAgentsAgentIdPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateAgentApiAgentsAgentIdPut>>>
-    export type UpdateAgentApiAgentsAgentIdPutMutationBody = AgentUpdate
-    export type UpdateAgentApiAgentsAgentIdPutMutationError = ErrorType<HTTPValidationError>
+    export type UpdateAgentApiManagementAgentsAgentIdPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateAgentApiManagementAgentsAgentIdPut>>>
+    export type UpdateAgentApiManagementAgentsAgentIdPutMutationBody = AgentUpdate
+    export type UpdateAgentApiManagementAgentsAgentIdPutMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Update Agent
  */
-export const useUpdateAgentApiAgentsAgentIdPut = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAgentApiAgentsAgentIdPut>>, TError,{agentId: number;data: AgentUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useUpdateAgentApiManagementAgentsAgentIdPut = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAgentApiManagementAgentsAgentIdPut>>, TError,{agentId: number;data: AgentUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof updateAgentApiAgentsAgentIdPut>>,
+        Awaited<ReturnType<typeof updateAgentApiManagementAgentsAgentIdPut>>,
         TError,
         {agentId: number;data: AgentUpdate},
         TContext
       > => {
 
-      const mutationOptions = getUpdateAgentApiAgentsAgentIdPutMutationOptions(options);
+      const mutationOptions = getUpdateAgentApiManagementAgentsAgentIdPutMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -314,24 +314,24 @@ export const useUpdateAgentApiAgentsAgentIdPut = <TError = ErrorType<HTTPValidat
  * 删除智能体（需要OWNER权限，继承自workspace）
  * @summary Delete Agent
  */
-export const deleteAgentApiAgentsAgentIdDelete = (
+export const deleteAgentApiManagementAgentsAgentIdDelete = (
     agentId: number,
  options?: SecondParameter<typeof customInstance>,) => {
       
       
       return customInstance<void>(
-      {url: `/api/agents/${agentId}`, method: 'DELETE'
+      {url: `/api/management/agents/${agentId}`, method: 'DELETE'
     },
       options);
     }
   
 
 
-export const getDeleteAgentApiAgentsAgentIdDeleteMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAgentApiAgentsAgentIdDelete>>, TError,{agentId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteAgentApiAgentsAgentIdDelete>>, TError,{agentId: number}, TContext> => {
+export const getDeleteAgentApiManagementAgentsAgentIdDeleteMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAgentApiManagementAgentsAgentIdDelete>>, TError,{agentId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAgentApiManagementAgentsAgentIdDelete>>, TError,{agentId: number}, TContext> => {
 
-const mutationKey = ['deleteAgentApiAgentsAgentIdDelete'];
+const mutationKey = ['deleteAgentApiManagementAgentsAgentIdDelete'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -341,10 +341,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAgentApiAgentsAgentIdDelete>>, {agentId: number}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAgentApiManagementAgentsAgentIdDelete>>, {agentId: number}> = (props) => {
           const {agentId} = props ?? {};
 
-          return  deleteAgentApiAgentsAgentIdDelete(agentId,requestOptions)
+          return  deleteAgentApiManagementAgentsAgentIdDelete(agentId,requestOptions)
         }
 
         
@@ -352,23 +352,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type DeleteAgentApiAgentsAgentIdDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAgentApiAgentsAgentIdDelete>>>
+    export type DeleteAgentApiManagementAgentsAgentIdDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAgentApiManagementAgentsAgentIdDelete>>>
     
-    export type DeleteAgentApiAgentsAgentIdDeleteMutationError = ErrorType<HTTPValidationError>
+    export type DeleteAgentApiManagementAgentsAgentIdDeleteMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Delete Agent
  */
-export const useDeleteAgentApiAgentsAgentIdDelete = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAgentApiAgentsAgentIdDelete>>, TError,{agentId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useDeleteAgentApiManagementAgentsAgentIdDelete = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAgentApiManagementAgentsAgentIdDelete>>, TError,{agentId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof deleteAgentApiAgentsAgentIdDelete>>,
+        Awaited<ReturnType<typeof deleteAgentApiManagementAgentsAgentIdDelete>>,
         TError,
         {agentId: number},
         TContext
       > => {
 
-      const mutationOptions = getDeleteAgentApiAgentsAgentIdDeleteMutationOptions(options);
+      const mutationOptions = getDeleteAgentApiManagementAgentsAgentIdDeleteMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -376,7 +376,7 @@ export const useDeleteAgentApiAgentsAgentIdDelete = <TError = ErrorType<HTTPVali
  * 发布智能体（需要DEVELOPER权限）
  * @summary Publish Agent
  */
-export const publishAgentApiAgentsAgentIdPublishPost = (
+export const publishAgentApiManagementAgentsAgentIdPublishPost = (
     agentId: number,
     agentPublish: AgentPublish,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
@@ -384,7 +384,7 @@ export const publishAgentApiAgentsAgentIdPublishPost = (
       
       
       return customInstance<AgentResponse>(
-      {url: `/api/agents/${agentId}/publish`, method: 'POST',
+      {url: `/api/management/agents/${agentId}/publish`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: agentPublish, signal
     },
@@ -393,11 +393,11 @@ export const publishAgentApiAgentsAgentIdPublishPost = (
   
 
 
-export const getPublishAgentApiAgentsAgentIdPublishPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishAgentApiAgentsAgentIdPublishPost>>, TError,{agentId: number;data: AgentPublish}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof publishAgentApiAgentsAgentIdPublishPost>>, TError,{agentId: number;data: AgentPublish}, TContext> => {
+export const getPublishAgentApiManagementAgentsAgentIdPublishPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishAgentApiManagementAgentsAgentIdPublishPost>>, TError,{agentId: number;data: AgentPublish}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishAgentApiManagementAgentsAgentIdPublishPost>>, TError,{agentId: number;data: AgentPublish}, TContext> => {
 
-const mutationKey = ['publishAgentApiAgentsAgentIdPublishPost'];
+const mutationKey = ['publishAgentApiManagementAgentsAgentIdPublishPost'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -407,10 +407,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishAgentApiAgentsAgentIdPublishPost>>, {agentId: number;data: AgentPublish}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishAgentApiManagementAgentsAgentIdPublishPost>>, {agentId: number;data: AgentPublish}> = (props) => {
           const {agentId,data} = props ?? {};
 
-          return  publishAgentApiAgentsAgentIdPublishPost(agentId,data,requestOptions)
+          return  publishAgentApiManagementAgentsAgentIdPublishPost(agentId,data,requestOptions)
         }
 
         
@@ -418,23 +418,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PublishAgentApiAgentsAgentIdPublishPostMutationResult = NonNullable<Awaited<ReturnType<typeof publishAgentApiAgentsAgentIdPublishPost>>>
-    export type PublishAgentApiAgentsAgentIdPublishPostMutationBody = AgentPublish
-    export type PublishAgentApiAgentsAgentIdPublishPostMutationError = ErrorType<HTTPValidationError>
+    export type PublishAgentApiManagementAgentsAgentIdPublishPostMutationResult = NonNullable<Awaited<ReturnType<typeof publishAgentApiManagementAgentsAgentIdPublishPost>>>
+    export type PublishAgentApiManagementAgentsAgentIdPublishPostMutationBody = AgentPublish
+    export type PublishAgentApiManagementAgentsAgentIdPublishPostMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Publish Agent
  */
-export const usePublishAgentApiAgentsAgentIdPublishPost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishAgentApiAgentsAgentIdPublishPost>>, TError,{agentId: number;data: AgentPublish}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const usePublishAgentApiManagementAgentsAgentIdPublishPost = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishAgentApiManagementAgentsAgentIdPublishPost>>, TError,{agentId: number;data: AgentPublish}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof publishAgentApiAgentsAgentIdPublishPost>>,
+        Awaited<ReturnType<typeof publishAgentApiManagementAgentsAgentIdPublishPost>>,
         TError,
         {agentId: number;data: AgentPublish},
         TContext
       > => {
 
-      const mutationOptions = getPublishAgentApiAgentsAgentIdPublishPostMutationOptions(options);
+      const mutationOptions = getPublishAgentApiManagementAgentsAgentIdPublishPostMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -442,25 +442,25 @@ export const usePublishAgentApiAgentsAgentIdPublishPost = <TError = ErrorType<HT
  * 取消发布智能体（需要DEVELOPER权限）
  * @summary Unpublish Agent
  */
-export const unpublishAgentApiAgentsAgentIdUnpublishPost = (
+export const unpublishAgentApiManagementAgentsAgentIdUnpublishPost = (
     agentId: number,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<AgentResponse>(
-      {url: `/api/agents/${agentId}/unpublish`, method: 'POST', signal
+      {url: `/api/management/agents/${agentId}/unpublish`, method: 'POST', signal
     },
       options);
     }
   
 
 
-export const getUnpublishAgentApiAgentsAgentIdUnpublishPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpublishAgentApiAgentsAgentIdUnpublishPost>>, TError,{agentId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof unpublishAgentApiAgentsAgentIdUnpublishPost>>, TError,{agentId: number}, TContext> => {
+export const getUnpublishAgentApiManagementAgentsAgentIdUnpublishPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpublishAgentApiManagementAgentsAgentIdUnpublishPost>>, TError,{agentId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof unpublishAgentApiManagementAgentsAgentIdUnpublishPost>>, TError,{agentId: number}, TContext> => {
 
-const mutationKey = ['unpublishAgentApiAgentsAgentIdUnpublishPost'];
+const mutationKey = ['unpublishAgentApiManagementAgentsAgentIdUnpublishPost'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -470,10 +470,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unpublishAgentApiAgentsAgentIdUnpublishPost>>, {agentId: number}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unpublishAgentApiManagementAgentsAgentIdUnpublishPost>>, {agentId: number}> = (props) => {
           const {agentId} = props ?? {};
 
-          return  unpublishAgentApiAgentsAgentIdUnpublishPost(agentId,requestOptions)
+          return  unpublishAgentApiManagementAgentsAgentIdUnpublishPost(agentId,requestOptions)
         }
 
         
@@ -481,23 +481,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UnpublishAgentApiAgentsAgentIdUnpublishPostMutationResult = NonNullable<Awaited<ReturnType<typeof unpublishAgentApiAgentsAgentIdUnpublishPost>>>
+    export type UnpublishAgentApiManagementAgentsAgentIdUnpublishPostMutationResult = NonNullable<Awaited<ReturnType<typeof unpublishAgentApiManagementAgentsAgentIdUnpublishPost>>>
     
-    export type UnpublishAgentApiAgentsAgentIdUnpublishPostMutationError = ErrorType<HTTPValidationError>
+    export type UnpublishAgentApiManagementAgentsAgentIdUnpublishPostMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Unpublish Agent
  */
-export const useUnpublishAgentApiAgentsAgentIdUnpublishPost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpublishAgentApiAgentsAgentIdUnpublishPost>>, TError,{agentId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useUnpublishAgentApiManagementAgentsAgentIdUnpublishPost = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpublishAgentApiManagementAgentsAgentIdUnpublishPost>>, TError,{agentId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof unpublishAgentApiAgentsAgentIdUnpublishPost>>,
+        Awaited<ReturnType<typeof unpublishAgentApiManagementAgentsAgentIdUnpublishPost>>,
         TError,
         {agentId: number},
         TContext
       > => {
 
-      const mutationOptions = getUnpublishAgentApiAgentsAgentIdUnpublishPostMutationOptions(options);
+      const mutationOptions = getUnpublishAgentApiManagementAgentsAgentIdUnpublishPostMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -505,14 +505,14 @@ export const useUnpublishAgentApiAgentsAgentIdUnpublishPost = <TError = ErrorTyp
  * 获取智能体配置（需要VIEWER权限）
  * @summary Get Agent Config
  */
-export const getAgentConfigApiAgentsAgentIdConfigGet = (
+export const getAgentConfigApiManagementAgentsAgentIdConfigGet = (
     agentId: number,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<AgentConfigOutput>(
-      {url: `/api/agents/${agentId}/config`, method: 'GET', signal
+      {url: `/api/management/agents/${agentId}/config`, method: 'GET', signal
     },
       options);
     }
@@ -520,45 +520,45 @@ export const getAgentConfigApiAgentsAgentIdConfigGet = (
 
 
 
-export const getGetAgentConfigApiAgentsAgentIdConfigGetQueryKey = (agentId?: number,) => {
+export const getGetAgentConfigApiManagementAgentsAgentIdConfigGetQueryKey = (agentId?: number,) => {
     return [
-    `/api/agents/${agentId}/config`
+    `/api/management/agents/${agentId}/config`
     ] as const;
     }
 
     
-export const getGetAgentConfigApiAgentsAgentIdConfigGetQueryOptions = <TData = Awaited<ReturnType<typeof getAgentConfigApiAgentsAgentIdConfigGet>>, TError = ErrorType<HTTPValidationError>>(agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentConfigApiAgentsAgentIdConfigGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export const getGetAgentConfigApiManagementAgentsAgentIdConfigGetQueryOptions = <TData = Awaited<ReturnType<typeof getAgentConfigApiManagementAgentsAgentIdConfigGet>>, TError = ErrorType<HTTPValidationError>>(agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentConfigApiManagementAgentsAgentIdConfigGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAgentConfigApiAgentsAgentIdConfigGetQueryKey(agentId);
+  const queryKey =  queryOptions?.queryKey ?? getGetAgentConfigApiManagementAgentsAgentIdConfigGetQueryKey(agentId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentConfigApiAgentsAgentIdConfigGet>>> = ({ signal }) => getAgentConfigApiAgentsAgentIdConfigGet(agentId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentConfigApiManagementAgentsAgentIdConfigGet>>> = ({ signal }) => getAgentConfigApiManagementAgentsAgentIdConfigGet(agentId, requestOptions, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, enabled: !!(agentId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentConfigApiAgentsAgentIdConfigGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: !!(agentId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentConfigApiManagementAgentsAgentIdConfigGet>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetAgentConfigApiAgentsAgentIdConfigGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentConfigApiAgentsAgentIdConfigGet>>>
-export type GetAgentConfigApiAgentsAgentIdConfigGetQueryError = ErrorType<HTTPValidationError>
+export type GetAgentConfigApiManagementAgentsAgentIdConfigGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentConfigApiManagementAgentsAgentIdConfigGet>>>
+export type GetAgentConfigApiManagementAgentsAgentIdConfigGetQueryError = ErrorType<HTTPValidationError>
 
 
 /**
  * @summary Get Agent Config
  */
 
-export function useGetAgentConfigApiAgentsAgentIdConfigGet<TData = Awaited<ReturnType<typeof getAgentConfigApiAgentsAgentIdConfigGet>>, TError = ErrorType<HTTPValidationError>>(
- agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentConfigApiAgentsAgentIdConfigGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export function useGetAgentConfigApiManagementAgentsAgentIdConfigGet<TData = Awaited<ReturnType<typeof getAgentConfigApiManagementAgentsAgentIdConfigGet>>, TError = ErrorType<HTTPValidationError>>(
+ agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentConfigApiManagementAgentsAgentIdConfigGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetAgentConfigApiAgentsAgentIdConfigGetQueryOptions(agentId,options)
+  const queryOptions = getGetAgentConfigApiManagementAgentsAgentIdConfigGetQueryOptions(agentId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -573,14 +573,14 @@ export function useGetAgentConfigApiAgentsAgentIdConfigGet<TData = Awaited<Retur
  * 更新智能体配置（需要DEVELOPER权限）
  * @summary Update Agent Config
  */
-export const updateAgentConfigApiAgentsAgentIdConfigPut = (
+export const updateAgentConfigApiManagementAgentsAgentIdConfigPut = (
     agentId: number,
     agentConfigUpdate: AgentConfigUpdate,
  options?: SecondParameter<typeof customInstance>,) => {
       
       
       return customInstance<AgentConfigOutput>(
-      {url: `/api/agents/${agentId}/config`, method: 'PUT',
+      {url: `/api/management/agents/${agentId}/config`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: agentConfigUpdate
     },
@@ -589,11 +589,11 @@ export const updateAgentConfigApiAgentsAgentIdConfigPut = (
   
 
 
-export const getUpdateAgentConfigApiAgentsAgentIdConfigPutMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAgentConfigApiAgentsAgentIdConfigPut>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateAgentConfigApiAgentsAgentIdConfigPut>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext> => {
+export const getUpdateAgentConfigApiManagementAgentsAgentIdConfigPutMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAgentConfigApiManagementAgentsAgentIdConfigPut>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAgentConfigApiManagementAgentsAgentIdConfigPut>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext> => {
 
-const mutationKey = ['updateAgentConfigApiAgentsAgentIdConfigPut'];
+const mutationKey = ['updateAgentConfigApiManagementAgentsAgentIdConfigPut'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -603,10 +603,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAgentConfigApiAgentsAgentIdConfigPut>>, {agentId: number;data: AgentConfigUpdate}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAgentConfigApiManagementAgentsAgentIdConfigPut>>, {agentId: number;data: AgentConfigUpdate}> = (props) => {
           const {agentId,data} = props ?? {};
 
-          return  updateAgentConfigApiAgentsAgentIdConfigPut(agentId,data,requestOptions)
+          return  updateAgentConfigApiManagementAgentsAgentIdConfigPut(agentId,data,requestOptions)
         }
 
         
@@ -614,23 +614,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UpdateAgentConfigApiAgentsAgentIdConfigPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateAgentConfigApiAgentsAgentIdConfigPut>>>
-    export type UpdateAgentConfigApiAgentsAgentIdConfigPutMutationBody = AgentConfigUpdate
-    export type UpdateAgentConfigApiAgentsAgentIdConfigPutMutationError = ErrorType<HTTPValidationError>
+    export type UpdateAgentConfigApiManagementAgentsAgentIdConfigPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateAgentConfigApiManagementAgentsAgentIdConfigPut>>>
+    export type UpdateAgentConfigApiManagementAgentsAgentIdConfigPutMutationBody = AgentConfigUpdate
+    export type UpdateAgentConfigApiManagementAgentsAgentIdConfigPutMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Update Agent Config
  */
-export const useUpdateAgentConfigApiAgentsAgentIdConfigPut = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAgentConfigApiAgentsAgentIdConfigPut>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useUpdateAgentConfigApiManagementAgentsAgentIdConfigPut = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAgentConfigApiManagementAgentsAgentIdConfigPut>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof updateAgentConfigApiAgentsAgentIdConfigPut>>,
+        Awaited<ReturnType<typeof updateAgentConfigApiManagementAgentsAgentIdConfigPut>>,
         TError,
         {agentId: number;data: AgentConfigUpdate},
         TContext
       > => {
 
-      const mutationOptions = getUpdateAgentConfigApiAgentsAgentIdConfigPutMutationOptions(options);
+      const mutationOptions = getUpdateAgentConfigApiManagementAgentsAgentIdConfigPutMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -638,15 +638,15 @@ export const useUpdateAgentConfigApiAgentsAgentIdConfigPut = <TError = ErrorType
  * 验证配置有效性（需要DEVELOPER权限）
  * @summary Validate Agent Config
  */
-export const validateAgentConfigApiAgentsAgentIdConfigValidatePost = (
+export const validateAgentConfigApiManagementAgentsAgentIdConfigValidatePost = (
     agentId: number,
     agentConfigUpdate: AgentConfigUpdate,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
-      return customInstance<ValidateAgentConfigApiAgentsAgentIdConfigValidatePost200>(
-      {url: `/api/agents/${agentId}/config/validate`, method: 'POST',
+      return customInstance<ValidateAgentConfigApiManagementAgentsAgentIdConfigValidatePost200>(
+      {url: `/api/management/agents/${agentId}/config/validate`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: agentConfigUpdate, signal
     },
@@ -655,11 +655,11 @@ export const validateAgentConfigApiAgentsAgentIdConfigValidatePost = (
   
 
 
-export const getValidateAgentConfigApiAgentsAgentIdConfigValidatePostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateAgentConfigApiAgentsAgentIdConfigValidatePost>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof validateAgentConfigApiAgentsAgentIdConfigValidatePost>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext> => {
+export const getValidateAgentConfigApiManagementAgentsAgentIdConfigValidatePostMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateAgentConfigApiManagementAgentsAgentIdConfigValidatePost>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof validateAgentConfigApiManagementAgentsAgentIdConfigValidatePost>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext> => {
 
-const mutationKey = ['validateAgentConfigApiAgentsAgentIdConfigValidatePost'];
+const mutationKey = ['validateAgentConfigApiManagementAgentsAgentIdConfigValidatePost'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -669,10 +669,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof validateAgentConfigApiAgentsAgentIdConfigValidatePost>>, {agentId: number;data: AgentConfigUpdate}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof validateAgentConfigApiManagementAgentsAgentIdConfigValidatePost>>, {agentId: number;data: AgentConfigUpdate}> = (props) => {
           const {agentId,data} = props ?? {};
 
-          return  validateAgentConfigApiAgentsAgentIdConfigValidatePost(agentId,data,requestOptions)
+          return  validateAgentConfigApiManagementAgentsAgentIdConfigValidatePost(agentId,data,requestOptions)
         }
 
         
@@ -680,23 +680,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type ValidateAgentConfigApiAgentsAgentIdConfigValidatePostMutationResult = NonNullable<Awaited<ReturnType<typeof validateAgentConfigApiAgentsAgentIdConfigValidatePost>>>
-    export type ValidateAgentConfigApiAgentsAgentIdConfigValidatePostMutationBody = AgentConfigUpdate
-    export type ValidateAgentConfigApiAgentsAgentIdConfigValidatePostMutationError = ErrorType<HTTPValidationError>
+    export type ValidateAgentConfigApiManagementAgentsAgentIdConfigValidatePostMutationResult = NonNullable<Awaited<ReturnType<typeof validateAgentConfigApiManagementAgentsAgentIdConfigValidatePost>>>
+    export type ValidateAgentConfigApiManagementAgentsAgentIdConfigValidatePostMutationBody = AgentConfigUpdate
+    export type ValidateAgentConfigApiManagementAgentsAgentIdConfigValidatePostMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Validate Agent Config
  */
-export const useValidateAgentConfigApiAgentsAgentIdConfigValidatePost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateAgentConfigApiAgentsAgentIdConfigValidatePost>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useValidateAgentConfigApiManagementAgentsAgentIdConfigValidatePost = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateAgentConfigApiManagementAgentsAgentIdConfigValidatePost>>, TError,{agentId: number;data: AgentConfigUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof validateAgentConfigApiAgentsAgentIdConfigValidatePost>>,
+        Awaited<ReturnType<typeof validateAgentConfigApiManagementAgentsAgentIdConfigValidatePost>>,
         TError,
         {agentId: number;data: AgentConfigUpdate},
         TContext
       > => {
 
-      const mutationOptions = getValidateAgentConfigApiAgentsAgentIdConfigValidatePostMutationOptions(options);
+      const mutationOptions = getValidateAgentConfigApiManagementAgentsAgentIdConfigValidatePostMutationOptions(options);
 
       return useMutation(mutationOptions);
     }

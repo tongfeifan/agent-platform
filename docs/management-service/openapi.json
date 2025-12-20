@@ -6,14 +6,14 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/api/": {
+    "/api/management/": {
       "get": {
         "tags": [
           "hello"
         ],
         "summary": "Hello",
         "description": "Hello 接口",
-        "operationId": "hello_api__get",
+        "operationId": "hello_api_management__get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -24,7 +24,7 @@
                     "type": "string"
                   },
                   "type": "object",
-                  "title": "Response Hello Api  Get"
+                  "title": "Response Hello Api Management  Get"
                 }
               }
             }
@@ -37,14 +37,14 @@
         ]
       }
     },
-    "/api/hello": {
+    "/api/management/hello": {
       "get": {
         "tags": [
           "hello"
         ],
         "summary": "Hello Endpoint",
         "description": "Hello World 接口",
-        "operationId": "hello_endpoint_api_hello_get",
+        "operationId": "hello_endpoint_api_management_hello_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -55,7 +55,7 @@
                     "type": "string"
                   },
                   "type": "object",
-                  "title": "Response Hello Endpoint Api Hello Get"
+                  "title": "Response Hello Endpoint Api Management Hello Get"
                 }
               }
             }
@@ -68,14 +68,14 @@
         ]
       }
     },
-    "/api/users/register": {
+    "/api/management/users/register": {
       "post": {
         "tags": [
           "users"
         ],
         "summary": "Register",
         "description": "用户注册",
-        "operationId": "register_api_users_register_post",
+        "operationId": "register_api_management_users_register_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -110,14 +110,14 @@
         }
       }
     },
-    "/api/users/login": {
+    "/api/management/users/login": {
       "post": {
         "tags": [
           "users"
         ],
         "summary": "Login",
         "description": "用户登录",
-        "operationId": "login_api_users_login_post",
+        "operationId": "login_api_management_users_login_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -152,14 +152,14 @@
         }
       }
     },
-    "/api/users/me": {
+    "/api/management/users/me": {
       "get": {
         "tags": [
           "users"
         ],
         "summary": "Get Current User Info",
         "description": "获取当前已登录的用户信息",
-        "operationId": "get_current_user_info_api_users_me_get",
+        "operationId": "get_current_user_info_api_management_users_me_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -179,14 +179,14 @@
         ]
       }
     },
-    "/api/users/by-username": {
+    "/api/management/users/by-username": {
       "get": {
         "tags": [
           "users"
         ],
         "summary": "Get User By Username",
         "description": "通过用户名查找用户",
-        "operationId": "get_user_by_username_api_users_by_username_get",
+        "operationId": "get_user_by_username_api_management_users_by_username_get",
         "parameters": [
           {
             "name": "username",
@@ -229,14 +229,14 @@
         ]
       }
     },
-    "/api/workspaces/": {
+    "/api/management/workspaces/": {
       "post": {
         "tags": [
           "workspaces"
         ],
         "summary": "Create Workspace",
         "description": "创建工作空间（创建者自动成为OWNER）",
-        "operationId": "create_workspace_api_workspaces__post",
+        "operationId": "create_workspace_api_management_workspaces__post",
         "requestBody": {
           "required": true,
           "content": {
@@ -281,7 +281,7 @@
         ],
         "summary": "Get Workspaces",
         "description": "获取工作空间列表（只能看到自己有权限的工作空间）",
-        "operationId": "get_workspaces_api_workspaces__get",
+        "operationId": "get_workspaces_api_management_workspaces__get",
         "parameters": [
           {
             "name": "skip",
@@ -317,7 +317,7 @@
                   "items": {
                     "$ref": "#/components/schemas/WorkspaceResponse"
                   },
-                  "title": "Response Get Workspaces Api Workspaces  Get"
+                  "title": "Response Get Workspaces Api Management Workspaces  Get"
                 }
               }
             }
@@ -340,14 +340,14 @@
         ]
       }
     },
-    "/api/workspaces/{workspace_id}": {
+    "/api/management/workspaces/{workspace_id}": {
       "get": {
         "tags": [
           "workspaces"
         ],
         "summary": "Get Workspace",
         "description": "获取工作空间（需要VIEWER权限）",
-        "operationId": "get_workspace_api_workspaces__workspace_id__get",
+        "operationId": "get_workspace_api_management_workspaces__workspace_id__get",
         "parameters": [
           {
             "name": "workspace_id",
@@ -393,7 +393,7 @@
         ],
         "summary": "Update Workspace",
         "description": "更新工作空间（需要DEVELOPER权限）",
-        "operationId": "update_workspace_api_workspaces__workspace_id__put",
+        "operationId": "update_workspace_api_management_workspaces__workspace_id__put",
         "parameters": [
           {
             "name": "workspace_id",
@@ -449,7 +449,7 @@
         ],
         "summary": "Delete Workspace",
         "description": "删除工作空间（需要OWNER权限）",
-        "operationId": "delete_workspace_api_workspaces__workspace_id__delete",
+        "operationId": "delete_workspace_api_management_workspaces__workspace_id__delete",
         "parameters": [
           {
             "name": "workspace_id",
@@ -483,14 +483,14 @@
         ]
       }
     },
-    "/api/agents/": {
+    "/api/management/agents/": {
       "post": {
         "tags": [
           "agents"
         ],
         "summary": "Create Agent",
         "description": "创建智能体（需要工作空间的DEVELOPER权限）",
-        "operationId": "create_agent_api_agents__post",
+        "operationId": "create_agent_api_management_agents__post",
         "requestBody": {
           "required": true,
           "content": {
@@ -535,7 +535,7 @@
         ],
         "summary": "Get Agents",
         "description": "获取智能体列表（如果指定workspace_id，需要VIEWER权限）",
-        "operationId": "get_agents_api_agents__get",
+        "operationId": "get_agents_api_management_agents__get",
         "parameters": [
           {
             "name": "workspace_id",
@@ -587,7 +587,7 @@
                   "items": {
                     "$ref": "#/components/schemas/AgentResponse"
                   },
-                  "title": "Response Get Agents Api Agents  Get"
+                  "title": "Response Get Agents Api Management Agents  Get"
                 }
               }
             }
@@ -610,14 +610,14 @@
         ]
       }
     },
-    "/api/agents/{agent_id}": {
+    "/api/management/agents/{agent_id}": {
       "get": {
         "tags": [
           "agents"
         ],
         "summary": "Get Agent",
         "description": "获取智能体（需要VIEWER权限，继承自workspace）",
-        "operationId": "get_agent_api_agents__agent_id__get",
+        "operationId": "get_agent_api_management_agents__agent_id__get",
         "parameters": [
           {
             "name": "agent_id",
@@ -663,7 +663,7 @@
         ],
         "summary": "Update Agent",
         "description": "更新智能体（需要DEVELOPER权限，继承自workspace）",
-        "operationId": "update_agent_api_agents__agent_id__put",
+        "operationId": "update_agent_api_management_agents__agent_id__put",
         "parameters": [
           {
             "name": "agent_id",
@@ -719,7 +719,7 @@
         ],
         "summary": "Delete Agent",
         "description": "删除智能体（需要OWNER权限，继承自workspace）",
-        "operationId": "delete_agent_api_agents__agent_id__delete",
+        "operationId": "delete_agent_api_management_agents__agent_id__delete",
         "parameters": [
           {
             "name": "agent_id",
@@ -753,14 +753,14 @@
         ]
       }
     },
-    "/api/agents/{agent_id}/publish": {
+    "/api/management/agents/{agent_id}/publish": {
       "post": {
         "tags": [
           "agents"
         ],
         "summary": "Publish Agent",
         "description": "发布智能体（需要DEVELOPER权限）",
-        "operationId": "publish_agent_api_agents__agent_id__publish_post",
+        "operationId": "publish_agent_api_management_agents__agent_id__publish_post",
         "parameters": [
           {
             "name": "agent_id",
@@ -811,14 +811,14 @@
         ]
       }
     },
-    "/api/agents/{agent_id}/unpublish": {
+    "/api/management/agents/{agent_id}/unpublish": {
       "post": {
         "tags": [
           "agents"
         ],
         "summary": "Unpublish Agent",
         "description": "取消发布智能体（需要DEVELOPER权限）",
-        "operationId": "unpublish_agent_api_agents__agent_id__unpublish_post",
+        "operationId": "unpublish_agent_api_management_agents__agent_id__unpublish_post",
         "parameters": [
           {
             "name": "agent_id",
@@ -859,14 +859,14 @@
         ]
       }
     },
-    "/api/agents/{agent_id}/config": {
+    "/api/management/agents/{agent_id}/config": {
       "get": {
         "tags": [
           "agents"
         ],
         "summary": "Get Agent Config",
         "description": "获取智能体配置（需要VIEWER权限）",
-        "operationId": "get_agent_config_api_agents__agent_id__config_get",
+        "operationId": "get_agent_config_api_management_agents__agent_id__config_get",
         "parameters": [
           {
             "name": "agent_id",
@@ -912,7 +912,7 @@
         ],
         "summary": "Update Agent Config",
         "description": "更新智能体配置（需要DEVELOPER权限）",
-        "operationId": "update_agent_config_api_agents__agent_id__config_put",
+        "operationId": "update_agent_config_api_management_agents__agent_id__config_put",
         "parameters": [
           {
             "name": "agent_id",
@@ -963,14 +963,14 @@
         ]
       }
     },
-    "/api/agents/{agent_id}/config/validate": {
+    "/api/management/agents/{agent_id}/config/validate": {
       "post": {
         "tags": [
           "agents"
         ],
         "summary": "Validate Agent Config",
         "description": "验证配置有效性（需要DEVELOPER权限）",
-        "operationId": "validate_agent_config_api_agents__agent_id__config_validate_post",
+        "operationId": "validate_agent_config_api_management_agents__agent_id__config_validate_post",
         "parameters": [
           {
             "name": "agent_id",
@@ -1002,7 +1002,7 @@
                   "additionalProperties": {
                     "type": "string"
                   },
-                  "title": "Response Validate Agent Config Api Agents  Agent Id  Config Validate Post"
+                  "title": "Response Validate Agent Config Api Management Agents  Agent Id  Config Validate Post"
                 }
               }
             }
@@ -1025,14 +1025,14 @@
         ]
       }
     },
-    "/api/workspaces/{workspace_id}/members": {
+    "/api/management/workspaces/{workspace_id}/members": {
       "post": {
         "tags": [
           "permissions"
         ],
         "summary": "Grant Permission",
         "description": "授予用户权限（只有OWNER可以）",
-        "operationId": "grant_permission_api_workspaces__workspace_id__members_post",
+        "operationId": "grant_permission_api_management_workspaces__workspace_id__members_post",
         "parameters": [
           {
             "name": "workspace_id",
@@ -1088,7 +1088,7 @@
         ],
         "summary": "Get Workspace Members",
         "description": "获取工作空间的所有成员（需要VIEWER权限）",
-        "operationId": "get_workspace_members_api_workspaces__workspace_id__members_get",
+        "operationId": "get_workspace_members_api_management_workspaces__workspace_id__members_get",
         "parameters": [
           {
             "name": "workspace_id",
@@ -1110,7 +1110,7 @@
                   "items": {
                     "$ref": "#/components/schemas/WorkspaceMemberDetailResponse"
                   },
-                  "title": "Response Get Workspace Members Api Workspaces  Workspace Id  Members Get"
+                  "title": "Response Get Workspace Members Api Management Workspaces  Workspace Id  Members Get"
                 }
               }
             }
@@ -1133,14 +1133,14 @@
         ]
       }
     },
-    "/api/workspaces/{workspace_id}/members/{user_id}": {
+    "/api/management/workspaces/{workspace_id}/members/{user_id}": {
       "put": {
         "tags": [
           "permissions"
         ],
         "summary": "Update Permission",
         "description": "更新用户权限（只有OWNER可以）",
-        "operationId": "update_permission_api_workspaces__workspace_id__members__user_id__put",
+        "operationId": "update_permission_api_management_workspaces__workspace_id__members__user_id__put",
         "parameters": [
           {
             "name": "workspace_id",
@@ -1205,7 +1205,7 @@
         ],
         "summary": "Revoke Permission",
         "description": "收回用户权限（只有OWNER可以）",
-        "operationId": "revoke_permission_api_workspaces__workspace_id__members__user_id__delete",
+        "operationId": "revoke_permission_api_management_workspaces__workspace_id__members__user_id__delete",
         "parameters": [
           {
             "name": "workspace_id",
@@ -1276,9 +1276,6 @@
     "schemas": {
       "AgentConfig-Input": {
         "properties": {
-          "llm": {
-            "$ref": "#/components/schemas/LLMConfig"
-          },
           "tools": {
             "items": {
               "$ref": "#/components/schemas/ToolConfig"
@@ -1296,21 +1293,10 @@
             },
             "type": "array",
             "title": "Subagents"
-          },
-          "enable_file_system": {
-            "type": "boolean",
-            "title": "Enable File System",
-            "default": false
-          },
-          "metadata": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Metadata"
           }
         },
         "type": "object",
         "required": [
-          "llm",
           "instructions"
         ],
         "title": "AgentConfig",
@@ -1318,9 +1304,6 @@
       },
       "AgentConfig-Output": {
         "properties": {
-          "llm": {
-            "$ref": "#/components/schemas/LLMConfig"
-          },
           "tools": {
             "items": {
               "$ref": "#/components/schemas/ToolConfig"
@@ -1338,21 +1321,10 @@
             },
             "type": "array",
             "title": "Subagents"
-          },
-          "enable_file_system": {
-            "type": "boolean",
-            "title": "Enable File System",
-            "default": false
-          },
-          "metadata": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Metadata"
           }
         },
         "type": "object",
         "required": [
-          "llm",
           "instructions"
         ],
         "title": "AgentConfig",
@@ -1889,6 +1861,11 @@
               }
             ],
             "title": "Description"
+          },
+          "is_personal": {
+            "type": "boolean",
+            "title": "Is Personal",
+            "default": false
           }
         },
         "type": "object",
@@ -2047,6 +2024,10 @@
             ],
             "title": "Description"
           },
+          "is_personal": {
+            "type": "boolean",
+            "title": "Is Personal"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -2065,6 +2046,7 @@
         "type": "object",
         "required": [
           "name",
+          "is_personal",
           "id",
           "created_at",
           "updated_at"

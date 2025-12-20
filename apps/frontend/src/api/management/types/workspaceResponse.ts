@@ -13,6 +13,7 @@ import type { WorkspaceResponseDescription } from './workspaceResponseDescriptio
 export interface WorkspaceResponse {
   name: string;
   description?: WorkspaceResponseDescription;
+  is_personal: boolean;
   id: number;
   created_at: string;
   updated_at: string;

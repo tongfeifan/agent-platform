@@ -70,6 +70,19 @@ class PermissionService:
         self, workspace_id: int, user_id: int, role: WorkspaceRole, granted_by: int
     ) -> WorkspaceMember:
         """授予用户权限（只有OWNER可以）"""
+        # 检查工作空间是否存在且是否为个人工作空间
+        workspace = self.workspace_repo.get(workspace_id)
+        if not workspace:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Workspace not found",
+            )
+        if workspace.is_personal:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot add members to personal workspace",
+            )
+
         # 检查授予者是否有权限
         self.check_permission(workspace_id, granted_by, WorkspaceRole.OWNER)
 
@@ -94,6 +107,19 @@ class PermissionService:
         self, workspace_id: int, user_id: int, revoked_by: int
     ) -> bool:
         """收回用户权限（只有OWNER可以）"""
+        # 检查工作空间是否存在且是否为个人工作空间
+        workspace = self.workspace_repo.get(workspace_id)
+        if not workspace:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Workspace not found",
+            )
+        if workspace.is_personal:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot revoke members from personal workspace",
+            )
+
         # 检查收回者是否有权限
         self.check_permission(workspace_id, revoked_by, WorkspaceRole.OWNER)
 

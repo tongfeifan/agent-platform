@@ -4,9 +4,16 @@ from typing import Any, Dict, List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from packages.common.config.config_manager import (
+    deserialize_full_config,
+    extract_user_config,
+    merge_configs,
+    serialize_full_config,
+)
+from packages.common.config.system_config import get_system_config
 from packages.common.models.agent import Agent, AgentStatus
 from packages.common.repositories.agent_repository import AgentRepository
-from packages.common.schemas.agent_config import AgentConfig
+from packages.common.schemas.agent_config import AgentConfig, FullAgentConfig
 from schemas.agent import AgentCreate, AgentUpdate
 from services.base import BaseService
 from services.workspace_service import WorkspaceService
@@ -22,12 +29,6 @@ class AgentService(BaseService[AgentRepository]):
 
     def validate_agent_config(self, config: AgentConfig) -> None:
         """验证智能体配置（仅验证用户配置部分）"""
-        # 验证 LLM 配置
-        if not config.llm.provider:
-            raise ValueError("LLM provider is required")
-        if not config.llm.model:
-            raise ValueError("LLM model is required")
-
         # 验证工具配置
         tool_names = {tool.name for tool in config.tools}
         for subagent in config.subagents:
@@ -39,17 +40,20 @@ class AgentService(BaseService[AgentRepository]):
         if not config.instructions or not config.instructions.strip():
             raise ValueError("Instructions cannot be empty")
 
-    def _serialize_config(self, config: Optional[AgentConfig]) -> Optional[Dict[str, Any]]:
+    def _serialize_config(self, config: Optional[FullAgentConfig]) -> Optional[Dict[str, Any]]:
         """序列化配置为字典（用于存储到数据库）"""
-        if config is None:
-            return None
-        return config.model_dump()
+        return serialize_full_config(config)
 
-    def _deserialize_config(self, config_data: Optional[Dict[str, Any]]) -> Optional[AgentConfig]:
+    def _deserialize_config(self, config_data: Optional[Dict[str, Any]]) -> Optional[FullAgentConfig]:
         """反序列化配置（从数据库读取）"""
-        if config_data is None:
+        return deserialize_full_config(config_data)
+    
+    def _get_user_config(self, config_data: Optional[Dict[str, Any]]) -> Optional[AgentConfig]:
+        """从数据库配置中提取用户配置（用于API响应）"""
+        full_config = self._deserialize_config(config_data)
+        if full_config is None:
             return None
-        return AgentConfig.model_validate(config_data)
+        return extract_user_config(full_config)
 
     def create_agent(self, agent_data: AgentCreate) -> Agent:
         """创建智能体"""
@@ -57,14 +61,25 @@ class AgentService(BaseService[AgentRepository]):
         workspace_service = WorkspaceService(self.db)
         workspace_service.get_workspace(agent_data.workspace_id)
 
-        # 验证配置（如果提供）
-        if agent_data.config is not None:
-            self.validate_agent_config(agent_data.config)
+        # 验证用户配置（如果提供）
+        user_config = agent_data.config
+        if user_config is not None:
+            self.validate_agent_config(user_config)
+        else:
+            # 如果没有提供配置，创建默认用户配置
+            user_config = AgentConfig(
+                tools=[],
+                instructions="",
+                subagents=[],
+            )
 
-        # 序列化配置
+        # 获取系统配置并合并
+        system_config = get_system_config()
+        full_config = merge_configs(user_config, system_config)
+
+        # 序列化完整配置
         create_data = agent_data.model_dump()
-        if create_data.get("config") is not None:
-            create_data["config"] = self._serialize_config(agent_data.config)
+        create_data["config"] = self._serialize_config(full_config)
 
         return self.repository.create(**create_data)
 
@@ -88,16 +103,27 @@ class AgentService(BaseService[AgentRepository]):
 
     def update_agent(self, agent_id: int, agent_data: AgentUpdate) -> Agent:
         """更新智能体"""
-        self.get_agent(agent_id)
+        agent = self.get_agent(agent_id)
 
-        # 验证配置（如果提供）
-        if agent_data.config is not None:
-            self.validate_agent_config(agent_data.config)
-
-        # 序列化配置
+        # 处理配置更新
         update_data = agent_data.model_dump(exclude_unset=True)
         if "config" in update_data and update_data["config"] is not None:
-            update_data["config"] = self._serialize_config(agent_data.config)
+            # 验证用户配置
+            user_config = agent_data.config
+            self.validate_agent_config(user_config)
+            
+            # 从现有配置中提取系统配置，保护系统配置不被覆盖
+            existing_full_config = self._deserialize_config(agent.config)
+            if existing_full_config is None:
+                # 如果没有现有配置，使用默认系统配置
+                system_config = get_system_config()
+            else:
+                # 保留现有系统配置
+                system_config = existing_full_config.system_config
+            
+            # 合并用户配置和系统配置
+            full_config = merge_configs(user_config, system_config)
+            update_data["config"] = self._serialize_config(full_config)
 
         updated_agent = self.repository.update(agent_id, **update_data)
         if not updated_agent:
@@ -130,14 +156,16 @@ class AgentService(BaseService[AgentRepository]):
                 detail="Agent config is required for publishing",
             )
         
-        config = self._deserialize_config(agent.config)
-        if config is None:
+        full_config = self._deserialize_config(agent.config)
+        if full_config is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid agent config",
             )
         
-        self.validate_agent_config(config)
+        # 验证用户配置部分
+        user_config = extract_user_config(full_config)
+        self.validate_agent_config(user_config)
         
         # 更新状态和版本信息
         updated_agent = self.repository.update(
@@ -177,17 +205,29 @@ class AgentService(BaseService[AgentRepository]):
             )
         return updated_agent
 
-    def update_agent_config(self, agent_id: int, config: AgentConfig) -> Agent:
-        """更新智能体配置"""
+    def update_agent_config(self, agent_id: int, user_config: AgentConfig) -> Agent:
+        """更新智能体配置（只更新用户配置部分）"""
         agent = self.get_agent(agent_id)
         
-        # 验证配置
-        self.validate_agent_config(config)
+        # 验证用户配置
+        self.validate_agent_config(user_config)
+        
+        # 从现有配置中提取系统配置，保护系统配置不被覆盖
+        existing_full_config = self._deserialize_config(agent.config)
+        if existing_full_config is None:
+            # 如果没有现有配置，使用默认系统配置
+            system_config = get_system_config()
+        else:
+            # 保留现有系统配置
+            system_config = existing_full_config.system_config
+        
+        # 合并用户配置和系统配置
+        full_config = merge_configs(user_config, system_config)
         
         # 序列化并更新配置
         updated_agent = self.repository.update(
             agent_id,
-            config=self._serialize_config(config),
+            config=self._serialize_config(full_config),
         )
         if not updated_agent:
             raise HTTPException(
@@ -197,11 +237,11 @@ class AgentService(BaseService[AgentRepository]):
         return updated_agent
 
     def get_agent_config(self, agent_id: int) -> Optional[AgentConfig]:
-        """获取智能体配置"""
+        """获取智能体配置（只返回用户配置部分）"""
         agent = self.get_agent(agent_id)
-        return self._deserialize_config(agent.config)
+        return self._get_user_config(agent.config)
 
     def deserialize_agent_config(self, config_data: Optional[Dict[str, Any]]) -> Optional[AgentConfig]:
-        """反序列化配置（公共方法）"""
-        return self._deserialize_config(config_data)
+        """反序列化配置（公共方法，返回用户配置）"""
+        return self._get_user_config(config_data)
 

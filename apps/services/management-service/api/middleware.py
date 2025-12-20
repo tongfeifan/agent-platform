@@ -16,8 +16,8 @@ PUBLIC_PATHS = {
     "/docs",
     "/redoc",
     "/openapi.json",
-    "/api/users/register",
-    "/api/users/login",
+    "/api/management/users/register",
+    "/api/management/users/login",
 }
 
 

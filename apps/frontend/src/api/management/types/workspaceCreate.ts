@@ -13,4 +13,5 @@ import type { WorkspaceCreateDescription } from './workspaceCreateDescription';
 export interface WorkspaceCreate {
   name: string;
   description?: WorkspaceCreateDescription;
+  is_personal?: boolean;
 }

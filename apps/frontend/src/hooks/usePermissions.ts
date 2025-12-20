@@ -1,13 +1,13 @@
 import { useMemo, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useGetWorkspaceMembersApiWorkspacesWorkspaceIdMembersGet } from '../api/management/permissions/permissions';
+import { useGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGet } from '../api/management/permissions/permissions';
 import type { WorkspaceRole } from '../api/management/types';
 import { ROLE_HIERARCHY } from '../constants';
 
 export const usePermissions = (workspaceId: number | null) => {
   const { user } = useAuth();
 
-  const { data: members = [], isLoading } = useGetWorkspaceMembersApiWorkspacesWorkspaceIdMembersGet(
+  const { data: members = [], isLoading } = useGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGet(
     workspaceId ?? 0,
     {
       query: {

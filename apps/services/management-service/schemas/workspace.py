@@ -9,6 +9,7 @@ class WorkspaceBase(BaseSchema):
 
     name: str
     description: Optional[str] = None
+    is_personal: bool = False
 
 
 class WorkspaceCreate(BaseSchema):
@@ -16,6 +17,7 @@ class WorkspaceCreate(BaseSchema):
 
     name: str
     description: Optional[str] = None
+    is_personal: bool = False
 
 
 class WorkspaceUpdate(BaseSchema):
@@ -31,6 +33,7 @@ class WorkspaceResponse(WorkspaceBase):
     id: int
     created_at: datetime
     updated_at: datetime
+    is_personal: bool
 
     model_config = {"from_attributes": True}
 

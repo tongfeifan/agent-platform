@@ -110,7 +110,8 @@ class TestWorkspaceService:
         # 获取该用户的所有工作空间
         workspaces = service.get_workspaces(user_id=test_user)
 
-        assert len(workspaces) == 3
+        # 3个手动创建的工作空间 + 1个注册时自动创建的个人工作空间
+        assert len(workspaces) == 4
 
     def test_get_workspaces_all(self, db_session: Session, test_user: int):
         """测试获取所有工作空间"""
@@ -142,7 +143,9 @@ class TestWorkspaceService:
         # 获取所有工作空间
         workspaces = service.get_workspaces()
 
-        assert len(workspaces) == 3
+        # 2个test_user手动创建的工作空间 + 1个test_user自动创建的个人工作空间
+        # + 1个user2手动创建的工作空间 + 1个user2自动创建的个人工作空间
+        assert len(workspaces) == 5
 
     def test_get_workspaces_with_pagination(self, db_session: Session, test_user: int):
         """测试分页获取工作空间列表"""
@@ -157,11 +160,13 @@ class TestWorkspaceService:
             service.create_workspace(workspace_data, test_user)
 
         # 测试分页
+        # 5个手动创建的工作空间 + 1个注册时自动创建的个人工作空间 = 6个
         workspaces = service.get_workspaces(user_id=test_user, skip=0, limit=3)
         assert len(workspaces) == 3
 
         workspaces = service.get_workspaces(user_id=test_user, skip=3, limit=3)
-        assert len(workspaces) == 2
+        # 剩余3个工作空间（6 - 3 = 3）
+        assert len(workspaces) == 3
 
     def test_update_workspace_success(self, db_session: Session, test_user: int):
         """测试成功更新工作空间"""

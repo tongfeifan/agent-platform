@@ -7,8 +7,12 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      '/api': {
+      '/api/management': {
         target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/api/runtime': {
+        target: 'http://localhost:8001',
         changeOrigin: true,
       },
     },

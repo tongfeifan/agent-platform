@@ -265,11 +265,10 @@ class TestAgentService:
 
     def test_publish_agent_success(self, db_session: Session, test_workspace: int):
         """测试成功发布智能体"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig
+        from packages.common.schemas.agent_config import AgentConfig
 
         service = AgentService(db_session)
         config = AgentConfig(
-            llm=LLMConfig(provider="openai", model="gpt-4"),
             instructions="Test instructions",
         )
         agent_data = AgentCreate(
@@ -292,11 +291,10 @@ class TestAgentService:
 
     def test_publish_agent_already_published(self, db_session: Session, test_workspace: int):
         """测试发布已经发布的智能体"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig
+        from packages.common.schemas.agent_config import AgentConfig
 
         service = AgentService(db_session)
         config = AgentConfig(
-            llm=LLMConfig(provider="openai", model="gpt-4"),
             instructions="Test instructions",
         )
         agent_data = AgentCreate(
@@ -329,11 +327,10 @@ class TestAgentService:
 
     def test_unpublish_agent_success(self, db_session: Session, test_workspace: int):
         """测试成功取消发布智能体"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig
+        from packages.common.schemas.agent_config import AgentConfig
 
         service = AgentService(db_session)
         config = AgentConfig(
-            llm=LLMConfig(provider="openai", model="gpt-4"),
             instructions="Test instructions",
         )
         agent_data = AgentCreate(
@@ -382,11 +379,10 @@ class TestAgentService:
 
     def test_publish_unpublish_cycle(self, db_session: Session, test_workspace: int):
         """测试发布和取消发布的循环"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig
+        from packages.common.schemas.agent_config import AgentConfig
 
         service = AgentService(db_session)
         config = AgentConfig(
-            llm=LLMConfig(provider="openai", model="gpt-4"),
             instructions="Test instructions",
         )
         agent_data = AgentCreate(
@@ -414,16 +410,10 @@ class TestAgentService:
 
     @pytest.fixture
     def sample_config(self):
-        """创建示例配置"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig, ToolConfig
+        """创建示例用户配置（不包含LLM配置）"""
+        from packages.common.schemas.agent_config import AgentConfig, ToolConfig
 
         return AgentConfig(
-            llm=LLMConfig(
-                provider="openai",
-                model="gpt-4",
-                api_key="test-key",
-                temperature=0.7,
-            ),
             tools=[
                 ToolConfig(
                     name="search",
@@ -457,71 +447,78 @@ class TestAgentService:
         assert agent.config is not None
         assert isinstance(agent.config, dict)
 
-        # 验证配置可以反序列化
+        # 验证配置可以反序列化（只返回用户配置）
         loaded_config = service.get_agent_config(agent.id)
         assert loaded_config is not None
-        assert loaded_config.llm.provider == "openai"
-        assert loaded_config.llm.model == "gpt-4"
         assert len(loaded_config.tools) == 2
+        assert loaded_config.instructions == "You are a helpful assistant."
 
-    def test_create_agent_with_invalid_config_missing_provider(self, db_session: Session, test_workspace: int):
-        """测试创建带无效配置的智能体（缺少 provider）"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig
+    def test_system_config_auto_injected_on_create(self, db_session: Session, test_workspace: int):
+        """测试创建智能体时系统配置自动注入"""
+        from packages.common.config.config_manager import deserialize_full_config
+        from packages.common.config.system_config import get_system_config
+        from packages.common.schemas.agent_config import AgentConfig
 
         service = AgentService(db_session)
-        invalid_config = AgentConfig(
-            llm=LLMConfig(
-                provider="",  # 空字符串
-                model="gpt-4",
-            ),
+        user_config = AgentConfig(
             instructions="Test instructions",
         )
-
         agent_data = AgentCreate(
             name="Test Agent",
             description="Test Description",
             workspace_id=test_workspace,
-            config=invalid_config,
+            config=user_config,
         )
+        created_agent = service.create_agent(agent_data)
 
-        with pytest.raises(ValueError) as exc_info:
-            service.create_agent(agent_data)
-        assert "LLM provider is required" in str(exc_info.value)
+        # 验证完整配置包含系统配置
+        full_config = service._deserialize_config(created_agent.config)
+        assert full_config is not None
+        assert full_config.system_config is not None
+        assert full_config.system_config.llm is not None
+        assert full_config.system_config.llm.provider == get_system_config().llm.provider
+        assert full_config.system_config.enable_file_system is False
 
-    def test_create_agent_with_invalid_config_missing_model(self, db_session: Session, test_workspace: int):
-        """测试创建带无效配置的智能体（缺少 model）"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig
+    def test_system_config_protected_on_update(self, db_session: Session, test_workspace: int):
+        """测试更新智能体时系统配置被保护"""
+        from packages.common.config.config_manager import deserialize_full_config, extract_system_config
+        from packages.common.config.system_config import get_system_config
 
         service = AgentService(db_session)
-        invalid_config = AgentConfig(
-            llm=LLMConfig(
-                provider="openai",
-                model="",  # 空字符串
-            ),
-            instructions="Test instructions",
+        user_config = AgentConfig(
+            instructions="Initial instructions",
         )
-
         agent_data = AgentCreate(
             name="Test Agent",
             description="Test Description",
             workspace_id=test_workspace,
-            config=invalid_config,
+            config=user_config,
         )
+        created_agent = service.create_agent(agent_data)
 
-        with pytest.raises(ValueError) as exc_info:
-            service.create_agent(agent_data)
-        assert "LLM model is required" in str(exc_info.value)
+        # 获取初始系统配置
+        initial_full_config = service._deserialize_config(created_agent.config)
+        initial_system_config = extract_system_config(initial_full_config)
+
+        # 更新用户配置
+        updated_user_config = AgentConfig(
+            instructions="Updated instructions",
+        )
+        update_data = AgentUpdate(config=updated_user_config)
+        updated_agent = service.update_agent(created_agent.id, update_data)
+
+        # 验证系统配置未被修改
+        updated_full_config = service._deserialize_config(updated_agent.config)
+        updated_system_config = extract_system_config(updated_full_config)
+        assert updated_system_config.llm.provider == initial_system_config.llm.provider
+        assert updated_system_config.enable_file_system == initial_system_config.enable_file_system
 
     def test_create_agent_with_invalid_config_empty_instructions(self, db_session: Session, test_workspace: int):
         """测试创建带无效配置的智能体（空指令）"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig
+        from packages.common.schemas.agent_config import AgentConfig
 
         service = AgentService(db_session)
         invalid_config = AgentConfig(
-            llm=LLMConfig(
-                provider="openai",
-                model="gpt-4",
-            ),
             instructions="",  # 空字符串
         )
 
@@ -540,14 +537,10 @@ class TestAgentService:
         self, db_session: Session, test_workspace: int
     ):
         """测试创建带无效配置的智能体（子智能体引用了不存在的工具）"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig, SubagentConfig, ToolConfig
+        from packages.common.schemas.agent_config import AgentConfig, SubagentConfig, ToolConfig
 
         service = AgentService(db_session)
         invalid_config = AgentConfig(
-            llm=LLMConfig(
-                provider="openai",
-                model="gpt-4",
-            ),
             tools=[
                 ToolConfig(name="search", type="api", description="Search tool"),
             ],
@@ -590,7 +583,8 @@ class TestAgentService:
         assert updated_agent.config is not None
         loaded_config = service.get_agent_config(updated_agent.id)
         assert loaded_config is not None
-        assert loaded_config.llm.provider == "openai"
+        assert loaded_config.instructions == sample_config.instructions
+        assert len(loaded_config.tools) == len(sample_config.tools)
 
     def test_update_agent_config_method(self, db_session: Session, test_workspace: int, sample_config):
         """测试使用 update_agent_config 方法更新配置"""
@@ -608,8 +602,8 @@ class TestAgentService:
         assert updated_agent.config is not None
         loaded_config = service.get_agent_config(updated_agent.id)
         assert loaded_config is not None
-        assert loaded_config.llm.provider == "openai"
         assert len(loaded_config.tools) == 2
+        assert loaded_config.instructions == sample_config.instructions
 
     def test_get_agent_config(self, db_session: Session, test_workspace: int, sample_config):
         """测试获取智能体配置"""
@@ -625,8 +619,6 @@ class TestAgentService:
         config = service.get_agent_config(created_agent.id)
 
         assert config is not None
-        assert config.llm.provider == "openai"
-        assert config.llm.model == "gpt-4"
         assert len(config.tools) == 2
         assert config.instructions == "You are a helpful assistant."
 
@@ -699,11 +691,11 @@ class TestAgentService:
         config_dict = created_agent.config
         assert isinstance(config_dict, dict)
 
-        # 反序列化
+        # 反序列化（返回用户配置）
         deserialized_config = service.deserialize_agent_config(config_dict)
         assert deserialized_config is not None
-        assert deserialized_config.llm.provider == "openai"
-        assert deserialized_config.llm.model == "gpt-4"
+        assert deserialized_config.instructions == sample_config.instructions
+        assert len(deserialized_config.tools) == len(sample_config.tools)
 
     def test_deserialize_agent_config_none(self, db_session: Session):
         """测试反序列化 None 配置"""
@@ -714,14 +706,10 @@ class TestAgentService:
 
     def test_config_with_subagents(self, db_session: Session, test_workspace: int):
         """测试带子智能体的配置"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig, SubagentConfig, ToolConfig
+        from packages.common.schemas.agent_config import AgentConfig, SubagentConfig, ToolConfig
 
         service = AgentService(db_session)
         config_with_subagents = AgentConfig(
-            llm=LLMConfig(
-                provider="openai",
-                model="gpt-4",
-            ),
             tools=[
                 ToolConfig(name="search", type="api", description="Search tool"),
                 ToolConfig(name="calculator", type="function", description="Calculator tool"),
@@ -762,24 +750,30 @@ class TestAgentService:
 
     def test_config_serialization_roundtrip(self, db_session: Session, test_workspace: int, sample_config):
         """测试配置序列化和反序列化的往返"""
+        from packages.common.config.config_manager import merge_configs
+        from packages.common.config.system_config import get_system_config
+
         service = AgentService(db_session)
 
+        # 合并用户配置和系统配置
+        full_config = merge_configs(sample_config, get_system_config())
+
         # 序列化
-        serialized = service._serialize_config(sample_config)
+        serialized = service._serialize_config(full_config)
         assert isinstance(serialized, dict)
-        assert "llm" in serialized
-        assert "tools" in serialized
+        assert "user_config" in serialized
+        assert "system_config" in serialized
 
         # 反序列化
         deserialized = service._deserialize_config(serialized)
         assert deserialized is not None
-        assert deserialized.llm.provider == sample_config.llm.provider
-        assert deserialized.llm.model == sample_config.llm.model
-        assert len(deserialized.tools) == len(sample_config.tools)
+        assert deserialized.user_config.instructions == sample_config.instructions
+        assert len(deserialized.user_config.tools) == len(sample_config.tools)
+        assert deserialized.system_config.llm is not None
 
     def test_update_agent_config_invalid(self, db_session: Session, test_workspace: int):
-        """测试更新无效配置"""
-        from packages.common.schemas.agent_config import AgentConfig, LLMConfig
+        """测试更新无效配置（空指令）"""
+        from packages.common.schemas.agent_config import AgentConfig
 
         service = AgentService(db_session)
         agent_data = AgentCreate(
@@ -790,14 +784,10 @@ class TestAgentService:
         created_agent = service.create_agent(agent_data)
 
         invalid_config = AgentConfig(
-            llm=LLMConfig(
-                provider="",  # 无效
-                model="gpt-4",
-            ),
-            instructions="Test instructions",
+            instructions="",  # 无效：空指令
         )
 
         with pytest.raises(ValueError) as exc_info:
             service.update_agent_config(created_agent.id, invalid_config)
-        assert "LLM provider is required" in str(exc_info.value)
+        assert "Instructions cannot be empty" in str(exc_info.value)
 

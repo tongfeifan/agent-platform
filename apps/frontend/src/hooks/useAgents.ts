@@ -1,12 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  useGetAgentsApiAgentsGet,
-  useGetAgentApiAgentsAgentIdGet,
-  useCreateAgentApiAgentsPost,
-  useUpdateAgentApiAgentsAgentIdPut,
-  useDeleteAgentApiAgentsAgentIdDelete,
-  usePublishAgentApiAgentsAgentIdPublishPost,
-  useUnpublishAgentApiAgentsAgentIdUnpublishPost,
+  useGetAgentsApiManagementAgentsGet,
+  useGetAgentApiManagementAgentsAgentIdGet,
+  useCreateAgentApiManagementAgentsPost,
+  useUpdateAgentApiManagementAgentsAgentIdPut,
+  useDeleteAgentApiManagementAgentsAgentIdDelete,
+  usePublishAgentApiManagementAgentsAgentIdPublishPost,
+  useUnpublishAgentApiManagementAgentsAgentIdUnpublishPost,
 } from '../api/management/agents/agents';
 import type {
   AgentCreate,
@@ -20,7 +20,7 @@ import { QUERY_KEYS } from '../constants';
 export const useAgents = (workspaceId: number | null) => {
   const queryClient = useQueryClient();
 
-  const { data: agents = [], isLoading, refetch } = useGetAgentsApiAgentsGet(
+  const { data: agents = [], isLoading, refetch } = useGetAgentsApiManagementAgentsGet(
     workspaceId ? { workspace_id: workspaceId } : undefined,
     {
       query: {
@@ -29,7 +29,7 @@ export const useAgents = (workspaceId: number | null) => {
     }
   );
 
-  const createMutation = useCreateAgentApiAgentsPost({
+  const createMutation = useCreateAgentApiManagementAgentsPost({
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
@@ -39,7 +39,7 @@ export const useAgents = (workspaceId: number | null) => {
     },
   });
 
-  const updateMutation = useUpdateAgentApiAgentsAgentIdPut({
+  const updateMutation = useUpdateAgentApiManagementAgentsAgentIdPut({
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
@@ -49,7 +49,7 @@ export const useAgents = (workspaceId: number | null) => {
     },
   });
 
-  const deleteMutation = useDeleteAgentApiAgentsAgentIdDelete({
+  const deleteMutation = useDeleteAgentApiManagementAgentsAgentIdDelete({
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
@@ -59,7 +59,7 @@ export const useAgents = (workspaceId: number | null) => {
     },
   });
 
-  const publishMutation = usePublishAgentApiAgentsAgentIdPublishPost({
+  const publishMutation = usePublishAgentApiManagementAgentsAgentIdPublishPost({
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
@@ -69,7 +69,7 @@ export const useAgents = (workspaceId: number | null) => {
     },
   });
 
-  const unpublishMutation = useUnpublishAgentApiAgentsAgentIdUnpublishPost({
+  const unpublishMutation = useUnpublishAgentApiManagementAgentsAgentIdUnpublishPost({
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
@@ -107,7 +107,7 @@ export const useAgents = (workspaceId: number | null) => {
 };
 
 export const useAgent = (agentId: number | null) => {
-  const { data: agent, isLoading, refetch } = useGetAgentApiAgentsAgentIdGet(
+  const { data: agent, isLoading, refetch } = useGetAgentApiManagementAgentsAgentIdGet(
     agentId ?? 0,
     {
       query: {

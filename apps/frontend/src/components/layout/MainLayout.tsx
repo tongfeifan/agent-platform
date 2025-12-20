@@ -19,6 +19,9 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
             background: '#ffffff',
             overflow: 'auto',
             minHeight: '100vh',
+            height: '100vh',
+            display: 'flex',
+            flexDirection: 'column',
           }}
         >
           {children}

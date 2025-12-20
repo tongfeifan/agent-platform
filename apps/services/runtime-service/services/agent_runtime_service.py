@@ -1,13 +1,76 @@
 import asyncio
-from typing import Any, AsyncGenerator, Dict, List, Optional
+import logging
+from typing import TYPE_CHECKING, Any, AsyncGenerator, Dict
 
 from fastapi import HTTPException, status
+from langchain_core.messages import HumanMessage
 from sqlalchemy.orm import Session
 
-from config.runtime_config import RuntimeConfig
+if TYPE_CHECKING:
+    from langgraph.graph.state import CompiledStateGraph
+
+from packages.common.config.config_manager import deserialize_full_config
+from packages.common.config.runtime_config import RuntimeConfig
 from packages.common.models.agent import Agent
 from packages.common.repositories.agent_repository import AgentRepository
-from packages.common.schemas.agent_config import AgentConfig
+from packages.common.schemas.agent_config import FullAgentConfig
+
+from services.agent_instance_cache import get_cache
+from services.deepagents_adapter import (
+    create_checkpointer,
+    create_deep_agent_from_config,
+)
+from services.utils import clear_all_proxies
+
+logger = logging.getLogger(__name__)
+
+
+def _extract_content_from_event(event: Any) -> str:
+    """从事件中提取文本内容"""
+    # 如果是消息对象（如 AIMessageChunk），直接提取内容
+    if hasattr(event, "content"):
+        content = event.content
+        # content 可能是字符串、列表或其他类型
+        if isinstance(content, str):
+            return content
+        elif isinstance(content, list):
+            # 如果是列表，提取所有文本内容
+            text_parts = []
+            for item in content:
+                if isinstance(item, str):
+                    text_parts.append(item)
+                elif isinstance(item, dict) and "text" in item:
+                    text_parts.append(item["text"])
+            return "".join(text_parts) if text_parts else ""
+        elif content:
+            return str(content)
+    
+    # 如果是字典格式
+    if isinstance(event, dict):
+        if "messages" in event:
+            # 提取最后一条消息的内容
+            for msg in reversed(event["messages"]):
+                if hasattr(msg, "content") and msg.content:
+                    content = msg.content
+                    if isinstance(content, str):
+                        return content
+                    elif isinstance(content, list):
+                        text_parts = [str(item) for item in content if item]
+                        return "".join(text_parts) if text_parts else ""
+                    return str(content)
+        elif "content" in event:
+            return str(event["content"])
+    
+    # 最后尝试转换为字符串
+    return str(event)
+
+
+async def _stream_content_as_chunks(content: str, start_id: int = 0, key: str = "text") -> AsyncGenerator[Dict[str, Any], None]:
+    """将内容按字符流式输出"""
+    chunk_id = start_id
+    for char in content:
+        chunk_id += 1
+        yield {"id": chunk_id, key: char}
 
 
 class AgentRuntimeService:
@@ -16,108 +79,243 @@ class AgentRuntimeService:
     def __init__(self, db: Session):
         self.repository = AgentRepository(db)
 
-    def _deserialize_config(self, config_data: Optional[Dict[str, Any]]) -> Optional[AgentConfig]:
-        """反序列化配置（从数据库读取）"""
-        if config_data is None:
-            return None
-        return AgentConfig.model_validate(config_data)
-
-    def _load_agent_config(self, agent: Agent) -> AgentConfig:
-        """加载智能体配置"""
+    def _load_agent_config(self, agent: Agent) -> FullAgentConfig:
+        """加载智能体完整配置（包含用户配置和系统配置）"""
         if agent.config is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Agent config is required for running",
             )
-        config = self._deserialize_config(agent.config)
-        if config is None:
+        full_config = deserialize_full_config(agent.config)
+        if full_config is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid agent config",
             )
-        return config
+        return full_config
 
-    def _initialize_agent_from_config(
-        self, agent_config: AgentConfig, runtime_config: Dict[str, Any]
-    ) -> Any:
-        """从配置初始化 DeepAgent（占位实现，等待实际集成 DeepAgents）"""
-        # TODO: 实现实际的智能体初始化逻辑
-        # 使用 agent_config 和 runtime_config 创建 DeepAgent 实例
-        # return create_deep_agent(
-        #     tools=agent_config.tools,
-        #     instructions=agent_config.instructions,
-        #     subagents=agent_config.subagents,
-        #     max_iterations=runtime_config["max_iterations"],
-        #     memory_config=runtime_config["memory_config"],
-        #     ...
-        # )
-        return None
+    def _get_or_create_agent_instance(
+        self, agent_id: int, full_config: FullAgentConfig, runtime_config: Dict[str, Any]
+    ) -> "CompiledStateGraph[Any, Any, Any, Any]":
+        """获取或创建 Agent 实例（带缓存）"""
+        cache = get_cache()
+        
+        # 尝试从缓存获取
+        cached_instance = cache.get(agent_id)
+        if cached_instance is not None:
+            logger.debug(f"Using cached agent instance for agent_id={agent_id}")
+            return cached_instance
+        
+        # 缓存未命中，创建新实例
+        logger.info(f"Creating new agent instance for agent_id={agent_id}")
+        try:
+            # 创建 checkpointer
+            checkpointer = create_checkpointer()
+            
+            # 创建 Agent 实例
+            agent_instance = create_deep_agent_from_config(
+                full_config=full_config,
+                runtime_config=runtime_config,
+                checkpointer=checkpointer,
+            )
+            
+            # 存入缓存
+            cache.set(agent_id, agent_instance)
+            
+            return agent_instance
+        except Exception as e:
+            logger.error(f"Failed to create agent instance for agent_id={agent_id}: {e}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Failed to initialize agent: {str(e)}",
+            )
 
-    def get_published_agents(self, skip: int = 0, limit: int = 100) -> List:
-        """获取已发布的智能体列表"""
-        return self.repository.get_published_agents(skip=skip, limit=limit)
+    def invalidate_agent_cache(self, agent_id: int) -> None:
+        """使特定智能体的缓存失效"""
+        cache = get_cache()
+        cache.invalidate(agent_id)
+        logger.info(f"Invalidated cache for agent_id={agent_id}")
 
-    def get_published_agent(self, agent_id: int):
-        """获取单个已发布的智能体"""
-        agent = self.repository.get_published_agent(agent_id)
+    def clear_agent_cache(self) -> None:
+        """清空所有缓存"""
+        cache = get_cache()
+        cache.clear()
+        logger.info("Cleared all agent cache")
+
+    async def chat_agent_stream(
+        self, agent_id: int, message: str, thread_id: str
+    ) -> AsyncGenerator[Dict[str, Any], None]:
+        """与智能体聊天（流式响应）"""
+        # 验证智能体是否存在（不检查发布状态，允许调试未发布的智能体）
+        agent = self.repository.get(agent_id)
         if not agent:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Published agent not found",
+                detail="Agent not found",
             )
-        return agent
 
-    def run_agent(self, agent_id: int, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        """运行智能体"""
-        # 验证智能体是否存在且已发布
-        agent = self.get_published_agent(agent_id)
-
-        # 加载用户配置
-        agent_config = self._load_agent_config(agent)
+        # 加载完整配置（包含用户配置和系统配置）
+        full_config = self._load_agent_config(agent)
 
         # 生成系统运行时配置
-        runtime_config = RuntimeConfig.get_runtime_config(agent_config)
+        runtime_config = RuntimeConfig.get_runtime_config(full_config)
 
-        # 初始化智能体（占位实现）
-        # deep_agent = self._initialize_agent_from_config(agent_config, runtime_config)
+        # 获取或创建 Agent 实例
+        agent_instance = self._get_or_create_agent_instance(
+            agent_id=agent_id,
+            full_config=full_config,
+            runtime_config=runtime_config,
+        )
 
-        # TODO: 实现实际的智能体运行逻辑
-        # result = deep_agent.run(input_data)
-        # 这里返回一个占位响应
-        return {
-            "status": "success",
-            "message": f"Agent {agent.name} executed successfully",
-            "input": input_data,
-            "output": {"result": "Placeholder output"},
-            "config_loaded": True,
-            "runtime_config": runtime_config,
-        }
+        config = {"configurable": {"thread_id": thread_id}}
+        input_data = {"messages": [HumanMessage(content=message)]}
+        chunk_id = 0
+        has_yielded = False
 
-    async def chat_agent_stream(
-        self, agent_id: int, message: str
-    ) -> AsyncGenerator[Dict[str, Any], None]:
-        """与智能体聊天（流式响应）"""
-        # 验证智能体是否存在且已发布
-        agent = self.get_published_agent(agent_id)
+        try:
+            # create_deep_agent 返回的 StateGraph 总是有 astream 方法
+            # 使用 stream_mode="messages" 流式获取消息更新
+            from langchain_core.messages import AIMessage, AIMessageChunk
 
-        # 加载用户配置
-        agent_config = self._load_agent_config(agent)
+            async for event in agent_instance.astream(
+                input_data, config=config, stream_mode="messages"
+            ):
+                # stream_mode="messages" 返回的是消息对象或元组
+                # 如果是元组 (message, metadata)，提取消息部分
+                if isinstance(event, tuple):
+                    message = event[0]
+                else:
+                    message = event
+                
+                # 处理 AI 消息（包括流式块和完整消息）
+                if isinstance(message, (AIMessageChunk, AIMessage)):
+                    content = message.content
+                    if isinstance(content, str) and content:
+                        # 流式输出内容
+                        async for chunk in _stream_content_as_chunks(content, chunk_id):
+                            chunk_id = chunk["id"]
+                            has_yielded = True
+                            yield chunk
+                    elif isinstance(content, list):
+                        # content 可能是列表格式（多模态内容）
+                        for item in content:
+                            if isinstance(item, str) and item:
+                                async for chunk in _stream_content_as_chunks(item, chunk_id):
+                                    chunk_id = chunk["id"]
+                                    has_yielded = True
+                                    yield chunk
+                            elif isinstance(item, dict) and "text" in item:
+                                text = item["text"]
+                                if isinstance(text, str) and text:
+                                    async for chunk in _stream_content_as_chunks(text, chunk_id):
+                                        chunk_id = chunk["id"]
+                                        has_yielded = True
+                                        yield chunk
+        except Exception as e:
+            logger.error(f"Error in chat_agent_stream for agent_id={agent_id}: {e}")
+            error_msg = str(e)
+            
+            # 检查是否是代理配置错误
+            if "proxy" in error_msg.lower() or "port" in error_msg.lower() or "invalid" in error_msg.lower():
+                # 尝试清理代理配置并记录警告
+                clear_all_proxies()
+            
+            # 如果已经 yield 过数据，只能 yield 错误消息，不能 raise HTTPException
+            if has_yielded:
+                yield {"id": chunk_id + 1, "text": f"\n[Error: {error_msg}]"}
+                return
+            else:
+                # 如果还没有 yield 任何数据，可以 raise HTTPException
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail=f"Agent execution error: {error_msg}",
+                )
+
+    async def get_chat_history(
+        self, agent_id: int, thread_id: str
+    ) -> list[Dict[str, Any]]:
+        """获取聊天历史"""
+        # 验证智能体是否存在
+        agent = self.repository.get(agent_id)
+        if not agent:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Agent not found",
+            )
+
+        # 加载完整配置（包含用户配置和系统配置）
+        full_config = self._load_agent_config(agent)
 
         # 生成系统运行时配置
-        runtime_config = RuntimeConfig.get_runtime_config(agent_config)
+        runtime_config = RuntimeConfig.get_runtime_config(full_config)
 
-        # TODO: 实现实际的智能体聊天逻辑
-        # 这里返回一个占位流式响应，模拟 AI 回复
-        response_text = f"这是来自智能体 {agent.name} 的回复：{message}"
-        words = response_text.split()
+        # 获取或创建 Agent 实例
+        agent_instance = self._get_or_create_agent_instance(
+            agent_id=agent_id,
+            full_config=full_config,
+            runtime_config=runtime_config,
+        )
 
-        for i, word in enumerate(words, start=1):
-            # 模拟流式输出，每个词作为一个块
-            chunk = {
-                "id": i,
-                "data": word + (" " if i < len(words) else ""),
-            }
-            yield chunk
-            # 模拟网络延迟
-            await asyncio.sleep(0.1)
+        config = {"configurable": {"thread_id": thread_id}}
+
+        try:
+            # 通过 aget_state 获取状态，状态中包含 messages
+            state = await agent_instance.aget_state(config)
+            
+            if not state or not state.values:
+                return []
+            
+            messages = state.values.get("messages", [])
+            if not messages:
+                return []
+            
+            # 转换消息格式为前端需要的格式
+            from langchain_core.messages import HumanMessage, AIMessage
+            
+            history: list[Dict[str, Any]] = []
+            for msg in messages:
+                if isinstance(msg, HumanMessage):
+                    content = msg.content
+                    if isinstance(content, str):
+                        history.append({
+                            "role": "user",
+                            "content": {"text": content},
+                        })
+                    elif isinstance(content, list):
+                        # 处理多模态内容
+                        text_parts = []
+                        for item in content:
+                            if isinstance(item, str):
+                                text_parts.append(item)
+                            elif isinstance(item, dict) and "text" in item:
+                                text_parts.append(item["text"])
+                        history.append({
+                            "role": "user",
+                            "content": {"text": "".join(text_parts) if text_parts else ""},
+                        })
+                elif isinstance(msg, AIMessage):
+                    content = msg.content
+                    if isinstance(content, str):
+                        history.append({
+                            "role": "assistant",
+                            "content": {"text": content},
+                        })
+                    elif isinstance(content, list):
+                        # 处理多模态内容
+                        text_parts = []
+                        for item in content:
+                            if isinstance(item, str):
+                                text_parts.append(item)
+                            elif isinstance(item, dict) and "text" in item:
+                                text_parts.append(item["text"])
+                        history.append({
+                            "role": "assistant",
+                            "content": {"text": "".join(text_parts) if text_parts else ""},
+                        })
+            
+            return history
+        except Exception as e:
+            logger.error(f"Error in get_chat_history for agent_id={agent_id}, thread_id={thread_id}: {e}")
+            # 如果获取状态失败（例如 thread_id 不存在），返回空列表而不是抛出异常
+            return []
 

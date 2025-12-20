@@ -41,14 +41,21 @@ class SubagentConfig(BaseSchema):
 class AgentConfig(BaseSchema):
     """智能体配置（仅用户可配置部分）"""
 
-    llm: LLMConfig
     tools: List[ToolConfig] = Field(default_factory=list)
     instructions: str  # 系统提示词/指令
     subagents: List[SubagentConfig] = Field(default_factory=list)
 
-    # 用户可选的配置
-    enable_file_system: bool = False  # 是否启用文件系统访问
 
-    # 其他用户自定义元数据
-    metadata: Dict[str, Any] = Field(default_factory=dict)
+class SystemConfig(BaseSchema):
+    """系统配置（系统内部管理，用户不可配置）"""
+
+    llm: LLMConfig  # 系统管理的LLM配置
+    enable_file_system: bool = False  # 系统控制的文件系统访问
+
+
+class FullAgentConfig(BaseSchema):
+    """完整智能体配置（包含用户配置和系统配置）"""
+
+    user_config: AgentConfig  # 用户可配置部分
+    system_config: SystemConfig  # 系统管理部分
 

@@ -1,4 +1,4 @@
-import { Typography, Button, Space, Spin } from 'antd';
+import { Typography, Button, Space, Spin, Row, Col } from 'antd';
 import {
   EditOutlined,
   DeleteOutlined,
@@ -10,7 +10,8 @@ import { useState } from 'react';
 import { useAgent, useAgents } from '../../hooks/useAgents';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { usePermissions } from '../../hooks/usePermissions';
-import { AgentDetail } from '../../components/agent/AgentDetail';
+import { AgentConfigEditor } from '../../components/agent/AgentConfigEditor';
+import AgentChatV3 from '../../components/agent/AgentChatV3';
 import { AgentEditModal } from '../../components/agent/AgentEditModal';
 import { useAgentDeleteConfirm } from '../../components/agent/AgentDeleteConfirm';
 import { PermissionGuard } from '../../components/permissions/PermissionGuard';
@@ -82,7 +83,15 @@ export const AgentDetailPage = () => {
   }
 
   return (
-    <div style={{ padding: '20px' }}>
+    <div
+      style={{
+        padding: '20px',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+      }}
+    >
       {/* Header */}
       <div
         style={{
@@ -92,6 +101,7 @@ export const AgentDetailPage = () => {
           marginBottom: 16,
           paddingBottom: 12,
           borderBottom: '1px solid #e8e8e8',
+          flexShrink: 0,
         }}
       >
         <div>
@@ -147,8 +157,26 @@ export const AgentDetailPage = () => {
         </Space>
       </div>
 
-      {/* Content */}
-      <AgentDetail agent={agent} />
+      {/* Content - Left/Right Layout */}
+      <Row
+        gutter={16}
+        style={{
+          flex: 1,
+          marginTop: 16,
+          minHeight: 0,
+          display: 'flex',
+        }}
+      >
+        {/* Left Column - Config Form */}
+        <Col xs={24} lg={14} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+          {agentId && <AgentConfigEditor agentId={agentId} />}
+        </Col>
+
+        {/* Right Column - Chat Debug Area */}
+        <Col xs={24} lg={10} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+          {agentId && <AgentChatV3 agentId={agentId} />}
+        </Col>
+      </Row>
 
       {/* Modals */}
       <AgentEditModal

@@ -1,6 +1,6 @@
 import { Form, Input, Button, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { useRegisterApiUsersRegisterPost } from '../../api/management/users/users';
+import { useRegisterApiManagementUsersRegisterPost } from '../../api/management/users/users';
 import { useAuth } from '../../hooks/useAuth';
 import type { UserRegister } from '../../api/management/types';
 import { handleError } from '../../utils/errorHandler';
@@ -8,7 +8,7 @@ import { handleError } from '../../utils/errorHandler';
 export const RegisterForm = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const { mutate: registerMutate, isPending } = useRegisterApiUsersRegisterPost();
+  const { mutate: registerMutate, isPending } = useRegisterApiManagementUsersRegisterPost();
 
   const onFinish = (values: UserRegister & { confirmPassword: string }) => {
     const { confirmPassword, ...registerData } = values;

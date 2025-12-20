@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { WorkspaceResponse } from '../api/management/types';
 import { workspaceStorage } from '../utils/storage';
-import { useGetWorkspacesApiWorkspacesGet } from '../api/management/workspaces/workspaces';
+import { useGetWorkspacesApiManagementWorkspacesGet } from '../api/management/workspaces/workspaces';
 import { useAuth } from './AuthContext';
 import { QUERY_KEYS } from '../constants';
 
@@ -25,7 +25,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     data: workspaces = [],
     isLoading,
     refetch,
-  } = useGetWorkspacesApiWorkspacesGet(undefined, {
+  } = useGetWorkspacesApiManagementWorkspacesGet(undefined, {
     query: {
       enabled: isAuthenticated,
     },

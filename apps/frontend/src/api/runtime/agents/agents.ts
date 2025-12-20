@@ -20,11 +20,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  AgentResponse,
-  AgentRunRequest,
-  AgentRunResponse,
+  ChatHistoryResponse,
   ChatRequest,
-  GetPublishedAgentsApiAgentsPublishedGetParams,
+  GetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetParams,
   HTTPValidationError
 } from '.././types';
 
@@ -41,213 +39,10 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
- * 获取已发布的智能体列表
- * @summary Get Published Agents
- */
-export const getPublishedAgentsApiAgentsPublishedGet = (
-    params?: GetPublishedAgentsApiAgentsPublishedGetParams,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<AgentResponse[]>(
-      {url: `/api/agents/published`, method: 'GET',
-        params, signal
-    },
-      options);
-    }
-  
-
-
-
-export const getGetPublishedAgentsApiAgentsPublishedGetQueryKey = (params?: GetPublishedAgentsApiAgentsPublishedGetParams,) => {
-    return [
-    `/api/agents/published`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetPublishedAgentsApiAgentsPublishedGetQueryOptions = <TData = Awaited<ReturnType<typeof getPublishedAgentsApiAgentsPublishedGet>>, TError = ErrorType<HTTPValidationError>>(params?: GetPublishedAgentsApiAgentsPublishedGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentsApiAgentsPublishedGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetPublishedAgentsApiAgentsPublishedGetQueryKey(params);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublishedAgentsApiAgentsPublishedGet>>> = ({ signal }) => getPublishedAgentsApiAgentsPublishedGet(params, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentsApiAgentsPublishedGet>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type GetPublishedAgentsApiAgentsPublishedGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPublishedAgentsApiAgentsPublishedGet>>>
-export type GetPublishedAgentsApiAgentsPublishedGetQueryError = ErrorType<HTTPValidationError>
-
-
-/**
- * @summary Get Published Agents
- */
-
-export function useGetPublishedAgentsApiAgentsPublishedGet<TData = Awaited<ReturnType<typeof getPublishedAgentsApiAgentsPublishedGet>>, TError = ErrorType<HTTPValidationError>>(
- params?: GetPublishedAgentsApiAgentsPublishedGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentsApiAgentsPublishedGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getGetPublishedAgentsApiAgentsPublishedGetQueryOptions(params,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-/**
- * 获取已发布的智能体详情
- * @summary Get Published Agent
- */
-export const getPublishedAgentApiAgentsAgentIdGet = (
-    agentId: number,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<AgentResponse>(
-      {url: `/api/agents/${agentId}`, method: 'GET', signal
-    },
-      options);
-    }
-  
-
-
-
-export const getGetPublishedAgentApiAgentsAgentIdGetQueryKey = (agentId?: number,) => {
-    return [
-    `/api/agents/${agentId}`
-    ] as const;
-    }
-
-    
-export const getGetPublishedAgentApiAgentsAgentIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getPublishedAgentApiAgentsAgentIdGet>>, TError = ErrorType<HTTPValidationError>>(agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentApiAgentsAgentIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetPublishedAgentApiAgentsAgentIdGetQueryKey(agentId);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublishedAgentApiAgentsAgentIdGet>>> = ({ signal }) => getPublishedAgentApiAgentsAgentIdGet(agentId, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(agentId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentApiAgentsAgentIdGet>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type GetPublishedAgentApiAgentsAgentIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPublishedAgentApiAgentsAgentIdGet>>>
-export type GetPublishedAgentApiAgentsAgentIdGetQueryError = ErrorType<HTTPValidationError>
-
-
-/**
- * @summary Get Published Agent
- */
-
-export function useGetPublishedAgentApiAgentsAgentIdGet<TData = Awaited<ReturnType<typeof getPublishedAgentApiAgentsAgentIdGet>>, TError = ErrorType<HTTPValidationError>>(
- agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentApiAgentsAgentIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getGetPublishedAgentApiAgentsAgentIdGetQueryOptions(agentId,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-/**
- * 运行智能体
- * @summary Run Agent
- */
-export const runAgentApiAgentsAgentIdRunPost = (
-    agentId: number,
-    agentRunRequest: AgentRunRequest,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<AgentRunResponse>(
-      {url: `/api/agents/${agentId}/run`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: agentRunRequest, signal
-    },
-      options);
-    }
-  
-
-
-export const getRunAgentApiAgentsAgentIdRunPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAgentApiAgentsAgentIdRunPost>>, TError,{agentId: number;data: AgentRunRequest}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof runAgentApiAgentsAgentIdRunPost>>, TError,{agentId: number;data: AgentRunRequest}, TContext> => {
-
-const mutationKey = ['runAgentApiAgentsAgentIdRunPost'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runAgentApiAgentsAgentIdRunPost>>, {agentId: number;data: AgentRunRequest}> = (props) => {
-          const {agentId,data} = props ?? {};
-
-          return  runAgentApiAgentsAgentIdRunPost(agentId,data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RunAgentApiAgentsAgentIdRunPostMutationResult = NonNullable<Awaited<ReturnType<typeof runAgentApiAgentsAgentIdRunPost>>>
-    export type RunAgentApiAgentsAgentIdRunPostMutationBody = AgentRunRequest
-    export type RunAgentApiAgentsAgentIdRunPostMutationError = ErrorType<HTTPValidationError>
-
-    /**
- * @summary Run Agent
- */
-export const useRunAgentApiAgentsAgentIdRunPost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAgentApiAgentsAgentIdRunPost>>, TError,{agentId: number;data: AgentRunRequest}, TContext>, request?: SecondParameter<typeof customInstance>}
- ): UseMutationResult<
-        Awaited<ReturnType<typeof runAgentApiAgentsAgentIdRunPost>>,
-        TError,
-        {agentId: number;data: AgentRunRequest},
-        TContext
-      > => {
-
-      const mutationOptions = getRunAgentApiAgentsAgentIdRunPostMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    /**
  * 与智能体聊天（流式响应，适配 antdesign/x）
  * @summary Chat Agent
  */
-export const chatAgentApiAgentsAgentIdChatPost = (
+export const chatAgentApiRuntimeAgentsAgentIdChatPost = (
     agentId: number,
     chatRequest: ChatRequest,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
@@ -255,7 +50,7 @@ export const chatAgentApiAgentsAgentIdChatPost = (
       
       
       return customInstance<unknown>(
-      {url: `/api/agents/${agentId}/chat`, method: 'POST',
+      {url: `/api/runtime/agents/${agentId}/chat`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: chatRequest, signal
     },
@@ -264,11 +59,11 @@ export const chatAgentApiAgentsAgentIdChatPost = (
   
 
 
-export const getChatAgentApiAgentsAgentIdChatPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatAgentApiAgentsAgentIdChatPost>>, TError,{agentId: number;data: ChatRequest}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof chatAgentApiAgentsAgentIdChatPost>>, TError,{agentId: number;data: ChatRequest}, TContext> => {
+export const getChatAgentApiRuntimeAgentsAgentIdChatPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatAgentApiRuntimeAgentsAgentIdChatPost>>, TError,{agentId: number;data: ChatRequest}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof chatAgentApiRuntimeAgentsAgentIdChatPost>>, TError,{agentId: number;data: ChatRequest}, TContext> => {
 
-const mutationKey = ['chatAgentApiAgentsAgentIdChatPost'];
+const mutationKey = ['chatAgentApiRuntimeAgentsAgentIdChatPost'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -278,10 +73,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof chatAgentApiAgentsAgentIdChatPost>>, {agentId: number;data: ChatRequest}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof chatAgentApiRuntimeAgentsAgentIdChatPost>>, {agentId: number;data: ChatRequest}> = (props) => {
           const {agentId,data} = props ?? {};
 
-          return  chatAgentApiAgentsAgentIdChatPost(agentId,data,requestOptions)
+          return  chatAgentApiRuntimeAgentsAgentIdChatPost(agentId,data,requestOptions)
         }
 
         
@@ -289,24 +84,96 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type ChatAgentApiAgentsAgentIdChatPostMutationResult = NonNullable<Awaited<ReturnType<typeof chatAgentApiAgentsAgentIdChatPost>>>
-    export type ChatAgentApiAgentsAgentIdChatPostMutationBody = ChatRequest
-    export type ChatAgentApiAgentsAgentIdChatPostMutationError = ErrorType<HTTPValidationError>
+    export type ChatAgentApiRuntimeAgentsAgentIdChatPostMutationResult = NonNullable<Awaited<ReturnType<typeof chatAgentApiRuntimeAgentsAgentIdChatPost>>>
+    export type ChatAgentApiRuntimeAgentsAgentIdChatPostMutationBody = ChatRequest
+    export type ChatAgentApiRuntimeAgentsAgentIdChatPostMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Chat Agent
  */
-export const useChatAgentApiAgentsAgentIdChatPost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatAgentApiAgentsAgentIdChatPost>>, TError,{agentId: number;data: ChatRequest}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useChatAgentApiRuntimeAgentsAgentIdChatPost = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatAgentApiRuntimeAgentsAgentIdChatPost>>, TError,{agentId: number;data: ChatRequest}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof chatAgentApiAgentsAgentIdChatPost>>,
+        Awaited<ReturnType<typeof chatAgentApiRuntimeAgentsAgentIdChatPost>>,
         TError,
         {agentId: number;data: ChatRequest},
         TContext
       > => {
 
-      const mutationOptions = getChatAgentApiAgentsAgentIdChatPostMutationOptions(options);
+      const mutationOptions = getChatAgentApiRuntimeAgentsAgentIdChatPostMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
+    /**
+ * 获取聊天历史
+ * @summary Get Chat History
+ */
+export const getChatHistoryApiRuntimeAgentsAgentIdChathistoryGet = (
+    agentId: number,
+    params: GetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<ChatHistoryResponse>(
+      {url: `/api/runtime/agents/${agentId}/chathistory`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetQueryKey = (agentId?: number,
+    params?: GetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetParams,) => {
+    return [
+    `/api/runtime/agents/${agentId}/chathistory`, ...(params ? [params]: [])
+    ] as const;
+    }
+
     
+export const getGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetQueryOptions = <TData = Awaited<ReturnType<typeof getChatHistoryApiRuntimeAgentsAgentIdChathistoryGet>>, TError = ErrorType<HTTPValidationError>>(agentId: number,
+    params: GetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getChatHistoryApiRuntimeAgentsAgentIdChathistoryGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetQueryKey(agentId,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getChatHistoryApiRuntimeAgentsAgentIdChathistoryGet>>> = ({ signal }) => getChatHistoryApiRuntimeAgentsAgentIdChathistoryGet(agentId,params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(agentId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getChatHistoryApiRuntimeAgentsAgentIdChathistoryGet>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetQueryResult = NonNullable<Awaited<ReturnType<typeof getChatHistoryApiRuntimeAgentsAgentIdChathistoryGet>>>
+export type GetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetQueryError = ErrorType<HTTPValidationError>
+
+
+/**
+ * @summary Get Chat History
+ */
+
+export function useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet<TData = Awaited<ReturnType<typeof getChatHistoryApiRuntimeAgentsAgentIdChathistoryGet>>, TError = ErrorType<HTTPValidationError>>(
+ agentId: number,
+    params: GetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getChatHistoryApiRuntimeAgentsAgentIdChathistoryGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetQueryOptions(agentId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+

@@ -1,70 +1,13 @@
-from typing import List
-
+import json
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from api.dependencies import get_db
-from packages.common.models.agent import Agent
-from schemas.agent import AgentResponse
-from schemas.runtime import AgentRunRequest, AgentRunResponse, ChatRequest
+from schemas.runtime import ChatHistoryResponse, ChatMessage, ChatRequest
 from services.agent_runtime_service import AgentRuntimeService
 
 router = APIRouter()
-
-
-def _agent_to_response(agent: Agent, service: AgentRuntimeService) -> AgentResponse:
-    """将 Agent 模型转换为 AgentResponse"""
-    agent_dict = {
-        "id": agent.id,
-        "name": agent.name,
-        "description": agent.description,
-        "workspace_id": agent.workspace_id,
-        "status": agent.status,
-        "version": agent.version,
-        "published_at": agent.published_at,
-        "created_at": agent.created_at,
-        "updated_at": agent.updated_at,
-    }
-    return AgentResponse.model_validate(agent_dict)
-
-
-@router.get("/agents/published", response_model=List[AgentResponse])
-async def get_published_agents(
-    skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=100),
-    db: Session = Depends(get_db),
-) -> List[AgentResponse]:
-    """获取已发布的智能体列表"""
-    service = AgentRuntimeService(db)
-    agents = service.get_published_agents(skip=skip, limit=limit)
-    return [_agent_to_response(agent, service) for agent in agents]
-
-
-@router.get("/agents/{agent_id}", response_model=AgentResponse)
-async def get_published_agent(
-    agent_id: int,
-    db: Session = Depends(get_db),
-) -> AgentResponse:
-    """获取已发布的智能体详情"""
-    service = AgentRuntimeService(db)
-    agent = service.get_published_agent(agent_id)
-    return _agent_to_response(agent, service)
-
-
-@router.post("/agents/{agent_id}/run", response_model=AgentRunResponse)
-async def run_agent(
-    agent_id: int,
-    run_request: AgentRunRequest,
-    db: Session = Depends(get_db),
-) -> AgentRunResponse:
-    """运行智能体"""
-    service = AgentRuntimeService(db)
-    result = service.run_agent(agent_id, run_request.input_data)
-    return AgentRunResponse(
-        agent_id=agent_id,
-        result=result,
-    )
 
 
 @router.post("/agents/{agent_id}/chat")
@@ -76,22 +19,28 @@ async def chat_agent(
     """与智能体聊天（流式响应，适配 antdesign/x）"""
     service = AgentRuntimeService(db)
 
-    # 获取消息内容
+    # 获取消息内容和 thread_id
     message = chat_request.get_message()
+    thread_id = chat_request.thread_id
+    
     if not message:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Message or query is required",
         )
+    
+    if not thread_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="thread_id is required",
+        )
 
     async def generate_stream():
         """生成 SSE 流式响应（适配 antdesign/x）"""
-        async for chunk in service.chat_agent_stream(agent_id, message):
-            # 格式化为 SSE 格式：id:1\ndata: "content"\n\n
+        async for chunk in service.chat_agent_stream(agent_id, message, thread_id):
+            # 格式化为 SSE 格式：id:1\ndata: {json}\n\n
             chunk_id = chunk.get("id", 0)
-            chunk_data = chunk.get("data", "")
-            # data 字段直接是字符串内容，不需要 JSON 转义
-            yield f"id:{chunk_id}\ndata: {chunk_data}\n\n"
+            yield f"id:{chunk_id}\ndata: {json.dumps(chunk)}\n\n"
 
     return StreamingResponse(
         generate_stream(),
@@ -102,4 +51,27 @@ async def chat_agent(
             "X-Accel-Buffering": "no",  # 禁用 nginx 缓冲
         },
     )
+
+
+@router.get("/agents/{agent_id}/chathistory")
+async def get_chat_history(
+    agent_id: int,
+    thread_id: str = Query(..., description="会话 ID"),
+    db: Session = Depends(get_db),
+) -> ChatHistoryResponse:
+    """获取聊天历史"""
+    service = AgentRuntimeService(db)
+    
+    if not thread_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="thread_id is required",
+        )
+    
+    messages_data = await service.get_chat_history(agent_id, thread_id)
+    
+    # 将字典列表转换为 ChatMessage 对象列表
+    messages = [ChatMessage(**msg) for msg in messages_data]
+    
+    return ChatHistoryResponse(messages=messages)
 

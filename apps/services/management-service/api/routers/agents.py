@@ -190,9 +190,11 @@ async def get_agent_config(
     service = AgentService(db)
     config = service.get_agent_config(agent_id)
     if config is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Agent config not found",
+        # 如果配置不存在，返回空配置对象供前端编辑
+        return AgentConfig(
+            tools=[],
+            instructions="",
+            subagents=[],
         )
     return config
 

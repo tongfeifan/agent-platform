@@ -5,15 +5,12 @@
  * Runtime service for running published agents
  * OpenAPI spec version: 0.1.0
  */
+import type { ChatMessageContent } from './chatMessageContent';
 
-export type GetPublishedAgentsApiAgentsPublishedGetParams = {
 /**
- * @minimum 0
+ * 聊天消息 Schema
  */
-skip?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-};
+export interface ChatMessage {
+  role: string;
+  content: ChatMessageContent;
+}

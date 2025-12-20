@@ -14,4 +14,5 @@ import type { ChatRequestMessage } from './chatRequestMessage';
 export interface ChatRequest {
   query?: ChatRequestQuery;
   message?: ChatRequestMessage;
+  thread_id: string;
 }

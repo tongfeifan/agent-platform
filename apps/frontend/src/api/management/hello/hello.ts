@@ -16,8 +16,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  HelloApiGet200,
-  HelloEndpointApiHelloGet200
+  HelloApiManagementGet200,
+  HelloEndpointApiManagementHelloGet200
 } from '.././types';
 
 import { customInstance } from '../../mutator';
@@ -36,14 +36,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  * Hello 接口
  * @summary Hello
  */
-export const helloApiGet = (
+export const helloApiManagementGet = (
     
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
-      return customInstance<HelloApiGet200>(
-      {url: `/api/`, method: 'GET', signal
+      return customInstance<HelloApiManagementGet200>(
+      {url: `/api/management/`, method: 'GET', signal
     },
       options);
     }
@@ -51,45 +51,45 @@ export const helloApiGet = (
 
 
 
-export const getHelloApiGetQueryKey = () => {
+export const getHelloApiManagementGetQueryKey = () => {
     return [
-    `/api/`
+    `/api/management/`
     ] as const;
     }
 
     
-export const getHelloApiGetQueryOptions = <TData = Awaited<ReturnType<typeof helloApiGet>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof helloApiGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export const getHelloApiManagementGetQueryOptions = <TData = Awaited<ReturnType<typeof helloApiManagementGet>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof helloApiManagementGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getHelloApiGetQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getHelloApiManagementGetQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof helloApiGet>>> = ({ signal }) => helloApiGet(requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof helloApiManagementGet>>> = ({ signal }) => helloApiManagementGet(requestOptions, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof helloApiGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof helloApiManagementGet>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type HelloApiGetQueryResult = NonNullable<Awaited<ReturnType<typeof helloApiGet>>>
-export type HelloApiGetQueryError = ErrorType<unknown>
+export type HelloApiManagementGetQueryResult = NonNullable<Awaited<ReturnType<typeof helloApiManagementGet>>>
+export type HelloApiManagementGetQueryError = ErrorType<unknown>
 
 
 /**
  * @summary Hello
  */
 
-export function useHelloApiGet<TData = Awaited<ReturnType<typeof helloApiGet>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof helloApiGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export function useHelloApiManagementGet<TData = Awaited<ReturnType<typeof helloApiManagementGet>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof helloApiManagementGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getHelloApiGetQueryOptions(options)
+  const queryOptions = getHelloApiManagementGetQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -104,14 +104,14 @@ export function useHelloApiGet<TData = Awaited<ReturnType<typeof helloApiGet>>, 
  * Hello World 接口
  * @summary Hello Endpoint
  */
-export const helloEndpointApiHelloGet = (
+export const helloEndpointApiManagementHelloGet = (
     
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
-      return customInstance<HelloEndpointApiHelloGet200>(
-      {url: `/api/hello`, method: 'GET', signal
+      return customInstance<HelloEndpointApiManagementHelloGet200>(
+      {url: `/api/management/hello`, method: 'GET', signal
     },
       options);
     }
@@ -119,45 +119,45 @@ export const helloEndpointApiHelloGet = (
 
 
 
-export const getHelloEndpointApiHelloGetQueryKey = () => {
+export const getHelloEndpointApiManagementHelloGetQueryKey = () => {
     return [
-    `/api/hello`
+    `/api/management/hello`
     ] as const;
     }
 
     
-export const getHelloEndpointApiHelloGetQueryOptions = <TData = Awaited<ReturnType<typeof helloEndpointApiHelloGet>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof helloEndpointApiHelloGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export const getHelloEndpointApiManagementHelloGetQueryOptions = <TData = Awaited<ReturnType<typeof helloEndpointApiManagementHelloGet>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof helloEndpointApiManagementHelloGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getHelloEndpointApiHelloGetQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getHelloEndpointApiManagementHelloGetQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof helloEndpointApiHelloGet>>> = ({ signal }) => helloEndpointApiHelloGet(requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof helloEndpointApiManagementHelloGet>>> = ({ signal }) => helloEndpointApiManagementHelloGet(requestOptions, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof helloEndpointApiHelloGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof helloEndpointApiManagementHelloGet>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type HelloEndpointApiHelloGetQueryResult = NonNullable<Awaited<ReturnType<typeof helloEndpointApiHelloGet>>>
-export type HelloEndpointApiHelloGetQueryError = ErrorType<unknown>
+export type HelloEndpointApiManagementHelloGetQueryResult = NonNullable<Awaited<ReturnType<typeof helloEndpointApiManagementHelloGet>>>
+export type HelloEndpointApiManagementHelloGetQueryError = ErrorType<unknown>
 
 
 /**
  * @summary Hello Endpoint
  */
 
-export function useHelloEndpointApiHelloGet<TData = Awaited<ReturnType<typeof helloEndpointApiHelloGet>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof helloEndpointApiHelloGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export function useHelloEndpointApiManagementHelloGet<TData = Awaited<ReturnType<typeof helloEndpointApiManagementHelloGet>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof helloEndpointApiManagementHelloGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getHelloEndpointApiHelloGetQueryOptions(options)
+  const queryOptions = getHelloEndpointApiManagementHelloGetQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

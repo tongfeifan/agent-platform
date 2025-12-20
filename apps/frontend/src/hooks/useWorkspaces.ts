@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  useGetWorkspacesApiWorkspacesGet,
-  useCreateWorkspaceApiWorkspacesPost,
-  useUpdateWorkspaceApiWorkspacesWorkspaceIdPut,
-  useDeleteWorkspaceApiWorkspacesWorkspaceIdDelete,
+  useGetWorkspacesApiManagementWorkspacesGet,
+  useCreateWorkspaceApiManagementWorkspacesPost,
+  useUpdateWorkspaceApiManagementWorkspacesWorkspaceIdPut,
+  useDeleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete,
 } from '../api/management/workspaces/workspaces';
 import type { WorkspaceCreate, WorkspaceUpdate } from '../api/management/types';
 import { message } from 'antd';
@@ -13,9 +13,9 @@ import { QUERY_KEYS } from '../constants';
 export const useWorkspaces = () => {
   const queryClient = useQueryClient();
 
-  const { data: workspaces = [], isLoading, refetch } = useGetWorkspacesApiWorkspacesGet();
+  const { data: workspaces = [], isLoading, refetch } = useGetWorkspacesApiManagementWorkspacesGet();
 
-  const createMutation = useCreateWorkspaceApiWorkspacesPost({
+  const createMutation = useCreateWorkspaceApiManagementWorkspacesPost({
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.workspaces });
@@ -25,7 +25,7 @@ export const useWorkspaces = () => {
     },
   });
 
-  const updateMutation = useUpdateWorkspaceApiWorkspacesWorkspaceIdPut({
+  const updateMutation = useUpdateWorkspaceApiManagementWorkspacesWorkspaceIdPut({
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.workspaces });
@@ -35,7 +35,7 @@ export const useWorkspaces = () => {
     },
   });
 
-  const deleteMutation = useDeleteWorkspaceApiWorkspacesWorkspaceIdDelete({
+  const deleteMutation = useDeleteWorkspaceApiManagementWorkspacesWorkspaceIdDelete({
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.workspaces });

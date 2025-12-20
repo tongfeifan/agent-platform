@@ -1,12 +1,15 @@
-import { Typography, Form, Input, Button, Card, Space, Spin } from 'antd';
-import { ArrowLeftOutlined, SaveOutlined, DeleteOutlined } from '@ant-design/icons';
+import { Typography, Form, Input, Button, Card, Space, Spin, Tabs } from 'antd';
+import { ArrowLeftOutlined, SaveOutlined, DeleteOutlined, UserOutlined } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useWorkspaces } from '../../hooks/useWorkspaces';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { usePermissions } from '../../hooks/usePermissions';
-import { useGetWorkspaceApiWorkspacesWorkspaceIdGet } from '../../api/management/workspaces/workspaces';
+import { useGetWorkspaceApiManagementWorkspacesWorkspaceIdGet } from '../../api/management/workspaces/workspaces';
 import { WorkspaceDeleteConfirm } from '../../components/workspace/WorkspaceDeleteConfirm';
+import { WorkspaceMembersTable } from '../../components/workspace/WorkspaceMembersTable';
+import { WorkspaceMemberAddModal } from '../../components/workspace/WorkspaceMemberAddModal';
+import { PermissionGuard } from '../../components/permissions/PermissionGuard';
 import type { WorkspaceUpdate } from '../../api/management/types';
 
 const { Title } = Typography;
@@ -21,12 +24,13 @@ export const WorkspaceEditPage = () => {
   const { hasRole } = usePermissions(workspaceId);
   const [loading, setLoading] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [addMemberModalOpen, setAddMemberModalOpen] = useState(false);
 
   const {
     data: workspace,
     isLoading,
     error,
-  } = useGetWorkspaceApiWorkspacesWorkspaceIdGet(workspaceId, {
+  } = useGetWorkspaceApiManagementWorkspacesWorkspaceIdGet(workspaceId, {
     query: {
       enabled: workspaceId > 0,
     },
@@ -128,49 +132,102 @@ export const WorkspaceEditPage = () => {
         </div>
 
         <Card size="small">
-          <Form form={form} layout="vertical" onFinish={handleSubmit}>
-            <Form.Item
-              name="name"
-              label="工作空间名称"
-              rules={[
-                { required: true, message: '请输入工作空间名称' },
-                { max: 255, message: '工作空间名称不能超过255个字符' },
-              ]}
-            >
-              <Input placeholder="请输入工作空间名称" />
-            </Form.Item>
-            <Form.Item
-              name="description"
-              label="描述（可选）"
-              rules={[{ max: 1000, message: '描述不能超过1000个字符' }]}
-            >
-              <Input.TextArea
-                placeholder="请输入工作空间描述"
-                rows={4}
-                showCount
-                maxLength={1000}
-              />
-            </Form.Item>
-            <Form.Item>
-              <Space>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  icon={<SaveOutlined />}
-                  loading={loading || isUpdating}
-                >
-                  保存
-                </Button>
-                <Button
-                  danger
-                  icon={<DeleteOutlined />}
-                  onClick={handleDelete}
-                >
-                  删除
-                </Button>
-              </Space>
-            </Form.Item>
-          </Form>
+          <Tabs
+            items={[
+              {
+                key: 'basic',
+                label: '基本信息',
+                children: (
+                  <Form form={form} layout="vertical" onFinish={handleSubmit}>
+                    <Form.Item
+                      name="name"
+                      label="工作空间名称"
+                      rules={[
+                        { required: true, message: '请输入工作空间名称' },
+                        { max: 255, message: '工作空间名称不能超过255个字符' },
+                      ]}
+                    >
+                      <Input placeholder="请输入工作空间名称" />
+                    </Form.Item>
+                    <Form.Item
+                      name="description"
+                      label="描述（可选）"
+                      rules={[{ max: 1000, message: '描述不能超过1000个字符' }]}
+                    >
+                      <Input.TextArea
+                        placeholder="请输入工作空间描述"
+                        rows={4}
+                        showCount
+                        maxLength={1000}
+                      />
+                    </Form.Item>
+                    <Form.Item>
+                      <Space>
+                        <Button
+                          type="primary"
+                          htmlType="submit"
+                          icon={<SaveOutlined />}
+                          loading={loading || isUpdating}
+                        >
+                          保存
+                        </Button>
+                        <Button
+                          danger
+                          icon={<DeleteOutlined />}
+                          onClick={handleDelete}
+                        >
+                          删除
+                        </Button>
+                      </Space>
+                    </Form.Item>
+                  </Form>
+                ),
+              },
+              {
+                key: 'members',
+                label: (
+                  <span>
+                    <UserOutlined />
+                    成员管理
+                  </span>
+                ),
+                children: workspace?.is_personal ? (
+                  <div style={{ padding: '24px', textAlign: 'center' }}>
+                    <Typography.Text type="secondary">
+                      个人工作空间不支持成员管理
+                    </Typography.Text>
+                  </div>
+                ) : (
+                  <PermissionGuard
+                    requiredRole="owner"
+                    workspaceId={workspaceId}
+                    fallback={
+                      <div style={{ padding: '24px', textAlign: 'center' }}>
+                        <Typography.Text type="secondary">
+                          只有 OWNER 可以管理成员
+                        </Typography.Text>
+                      </div>
+                    }
+                  >
+                    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <Button
+                          type="primary"
+                          onClick={() => setAddMemberModalOpen(true)}
+                        >
+                          添加成员
+                        </Button>
+                      </div>
+                      <WorkspaceMembersTable
+                        workspaceId={workspaceId}
+                        canManage={isOwner}
+                      />
+                    </Space>
+                  </PermissionGuard>
+                ),
+              },
+            ]}
+          />
         </Card>
       </Space>
 
@@ -179,6 +236,15 @@ export const WorkspaceEditPage = () => {
         workspace={workspace}
         onCancel={() => setDeleteModalOpen(false)}
         onSuccess={handleDeleteSuccess}
+      />
+
+      <WorkspaceMemberAddModal
+        open={addMemberModalOpen}
+        workspaceId={workspaceId}
+        onCancel={() => setAddMemberModalOpen(false)}
+        onSuccess={() => {
+          // Members will be refreshed automatically by the table component
+        }}
       />
     </div>
   );

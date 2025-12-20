@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { UserResponse } from '../api/management/types';
 import { tokenStorage, userStorage } from '../utils/storage';
-import { useGetCurrentUserInfoApiUsersMeGet } from '../api/management/users/users';
+import { useGetCurrentUserInfoApiManagementUsersMeGet } from '../api/management/users/users';
 
 interface AuthContextType {
   user: UserResponse | null;
@@ -32,7 +32,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const isAuthenticated = !!token && !!user;
 
   // 如果有 token，尝试获取用户信息
-  const { data: currentUser, isLoading } = useGetCurrentUserInfoApiUsersMeGet(
+  const { data: currentUser, isLoading } = useGetCurrentUserInfoApiManagementUsersMeGet(
     {
       query: {
         enabled: !!token && !user,

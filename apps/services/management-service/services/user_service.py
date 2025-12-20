@@ -16,6 +16,7 @@ class UserService(BaseService[UserRepository]):
     def __init__(self, db: Session):
         repository = UserRepository(db)
         super().__init__(repository)
+        self.db = db
 
     def register_user(self, user_data: UserRegister) -> User:
         """注册用户"""
@@ -38,7 +39,22 @@ class UserService(BaseService[UserRepository]):
         password = user_dict.pop("password")
         user_dict["hashed_password"] = get_password_hash(password)
 
-        return self.repository.create(**user_dict)
+        user = self.repository.create(**user_dict)
+
+        # 自动为用户创建个人工作空间
+        # 使用延迟导入避免循环导入
+        from schemas.workspace import WorkspaceCreate
+        from services.workspace_service import WorkspaceService
+
+        workspace_service = WorkspaceService(self.db)
+        workspace_data = WorkspaceCreate(
+            name=f"{user_data.username}'s Personal Workspace",
+            description="Personal Workspace",
+            is_personal=True,
+        )
+        workspace_service.create_workspace(workspace_data, user.id)
+
+        return user
 
     def authenticate_user(self, username: str, password: str) -> Optional[User]:
         """验证用户登录"""

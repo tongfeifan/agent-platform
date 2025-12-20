@@ -20,7 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  GetUserByUsernameApiUsersByUsernameGetParams,
+  GetUserByUsernameApiManagementUsersByUsernameGetParams,
   HTTPValidationError,
   TokenResponse,
   UserLogin,
@@ -44,14 +44,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  * 用户注册
  * @summary Register
  */
-export const registerApiUsersRegisterPost = (
+export const registerApiManagementUsersRegisterPost = (
     userRegister: UserRegister,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<UserResponse>(
-      {url: `/api/users/register`, method: 'POST',
+      {url: `/api/management/users/register`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: userRegister, signal
     },
@@ -60,11 +60,11 @@ export const registerApiUsersRegisterPost = (
   
 
 
-export const getRegisterApiUsersRegisterPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerApiUsersRegisterPost>>, TError,{data: UserRegister}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof registerApiUsersRegisterPost>>, TError,{data: UserRegister}, TContext> => {
+export const getRegisterApiManagementUsersRegisterPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>, TError,{data: UserRegister}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>, TError,{data: UserRegister}, TContext> => {
 
-const mutationKey = ['registerApiUsersRegisterPost'];
+const mutationKey = ['registerApiManagementUsersRegisterPost'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -74,10 +74,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerApiUsersRegisterPost>>, {data: UserRegister}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>, {data: UserRegister}> = (props) => {
           const {data} = props ?? {};
 
-          return  registerApiUsersRegisterPost(data,requestOptions)
+          return  registerApiManagementUsersRegisterPost(data,requestOptions)
         }
 
         
@@ -85,23 +85,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type RegisterApiUsersRegisterPostMutationResult = NonNullable<Awaited<ReturnType<typeof registerApiUsersRegisterPost>>>
-    export type RegisterApiUsersRegisterPostMutationBody = UserRegister
-    export type RegisterApiUsersRegisterPostMutationError = ErrorType<HTTPValidationError>
+    export type RegisterApiManagementUsersRegisterPostMutationResult = NonNullable<Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>>
+    export type RegisterApiManagementUsersRegisterPostMutationBody = UserRegister
+    export type RegisterApiManagementUsersRegisterPostMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Register
  */
-export const useRegisterApiUsersRegisterPost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerApiUsersRegisterPost>>, TError,{data: UserRegister}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useRegisterApiManagementUsersRegisterPost = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>, TError,{data: UserRegister}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof registerApiUsersRegisterPost>>,
+        Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>,
         TError,
         {data: UserRegister},
         TContext
       > => {
 
-      const mutationOptions = getRegisterApiUsersRegisterPostMutationOptions(options);
+      const mutationOptions = getRegisterApiManagementUsersRegisterPostMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -109,14 +109,14 @@ export const useRegisterApiUsersRegisterPost = <TError = ErrorType<HTTPValidatio
  * 用户登录
  * @summary Login
  */
-export const loginApiUsersLoginPost = (
+export const loginApiManagementUsersLoginPost = (
     userLogin: UserLogin,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<TokenResponse>(
-      {url: `/api/users/login`, method: 'POST',
+      {url: `/api/management/users/login`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: userLogin, signal
     },
@@ -125,11 +125,11 @@ export const loginApiUsersLoginPost = (
   
 
 
-export const getLoginApiUsersLoginPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginApiUsersLoginPost>>, TError,{data: UserLogin}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof loginApiUsersLoginPost>>, TError,{data: UserLogin}, TContext> => {
+export const getLoginApiManagementUsersLoginPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>, TError,{data: UserLogin}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>, TError,{data: UserLogin}, TContext> => {
 
-const mutationKey = ['loginApiUsersLoginPost'];
+const mutationKey = ['loginApiManagementUsersLoginPost'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -139,10 +139,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginApiUsersLoginPost>>, {data: UserLogin}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>, {data: UserLogin}> = (props) => {
           const {data} = props ?? {};
 
-          return  loginApiUsersLoginPost(data,requestOptions)
+          return  loginApiManagementUsersLoginPost(data,requestOptions)
         }
 
         
@@ -150,23 +150,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type LoginApiUsersLoginPostMutationResult = NonNullable<Awaited<ReturnType<typeof loginApiUsersLoginPost>>>
-    export type LoginApiUsersLoginPostMutationBody = UserLogin
-    export type LoginApiUsersLoginPostMutationError = ErrorType<HTTPValidationError>
+    export type LoginApiManagementUsersLoginPostMutationResult = NonNullable<Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>>
+    export type LoginApiManagementUsersLoginPostMutationBody = UserLogin
+    export type LoginApiManagementUsersLoginPostMutationError = ErrorType<HTTPValidationError>
 
     /**
  * @summary Login
  */
-export const useLoginApiUsersLoginPost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginApiUsersLoginPost>>, TError,{data: UserLogin}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useLoginApiManagementUsersLoginPost = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>, TError,{data: UserLogin}, TContext>, request?: SecondParameter<typeof customInstance>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof loginApiUsersLoginPost>>,
+        Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>,
         TError,
         {data: UserLogin},
         TContext
       > => {
 
-      const mutationOptions = getLoginApiUsersLoginPostMutationOptions(options);
+      const mutationOptions = getLoginApiManagementUsersLoginPostMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -174,14 +174,14 @@ export const useLoginApiUsersLoginPost = <TError = ErrorType<HTTPValidationError
  * 获取当前已登录的用户信息
  * @summary Get Current User Info
  */
-export const getCurrentUserInfoApiUsersMeGet = (
+export const getCurrentUserInfoApiManagementUsersMeGet = (
     
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<UserResponse>(
-      {url: `/api/users/me`, method: 'GET', signal
+      {url: `/api/management/users/me`, method: 'GET', signal
     },
       options);
     }
@@ -189,45 +189,45 @@ export const getCurrentUserInfoApiUsersMeGet = (
 
 
 
-export const getGetCurrentUserInfoApiUsersMeGetQueryKey = () => {
+export const getGetCurrentUserInfoApiManagementUsersMeGetQueryKey = () => {
     return [
-    `/api/users/me`
+    `/api/management/users/me`
     ] as const;
     }
 
     
-export const getGetCurrentUserInfoApiUsersMeGetQueryOptions = <TData = Awaited<ReturnType<typeof getCurrentUserInfoApiUsersMeGet>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserInfoApiUsersMeGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export const getGetCurrentUserInfoApiManagementUsersMeGetQueryOptions = <TData = Awaited<ReturnType<typeof getCurrentUserInfoApiManagementUsersMeGet>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserInfoApiManagementUsersMeGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetCurrentUserInfoApiUsersMeGetQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetCurrentUserInfoApiManagementUsersMeGetQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentUserInfoApiUsersMeGet>>> = ({ signal }) => getCurrentUserInfoApiUsersMeGet(requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentUserInfoApiManagementUsersMeGet>>> = ({ signal }) => getCurrentUserInfoApiManagementUsersMeGet(requestOptions, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserInfoApiUsersMeGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserInfoApiManagementUsersMeGet>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetCurrentUserInfoApiUsersMeGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUserInfoApiUsersMeGet>>>
-export type GetCurrentUserInfoApiUsersMeGetQueryError = ErrorType<unknown>
+export type GetCurrentUserInfoApiManagementUsersMeGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUserInfoApiManagementUsersMeGet>>>
+export type GetCurrentUserInfoApiManagementUsersMeGetQueryError = ErrorType<unknown>
 
 
 /**
  * @summary Get Current User Info
  */
 
-export function useGetCurrentUserInfoApiUsersMeGet<TData = Awaited<ReturnType<typeof getCurrentUserInfoApiUsersMeGet>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserInfoApiUsersMeGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export function useGetCurrentUserInfoApiManagementUsersMeGet<TData = Awaited<ReturnType<typeof getCurrentUserInfoApiManagementUsersMeGet>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserInfoApiManagementUsersMeGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetCurrentUserInfoApiUsersMeGetQueryOptions(options)
+  const queryOptions = getGetCurrentUserInfoApiManagementUsersMeGetQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -242,14 +242,14 @@ export function useGetCurrentUserInfoApiUsersMeGet<TData = Awaited<ReturnType<ty
  * 通过用户名查找用户
  * @summary Get User By Username
  */
-export const getUserByUsernameApiUsersByUsernameGet = (
-    params: GetUserByUsernameApiUsersByUsernameGetParams,
+export const getUserByUsernameApiManagementUsersByUsernameGet = (
+    params: GetUserByUsernameApiManagementUsersByUsernameGetParams,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<UserResponse>(
-      {url: `/api/users/by-username`, method: 'GET',
+      {url: `/api/management/users/by-username`, method: 'GET',
         params, signal
     },
       options);
@@ -258,45 +258,45 @@ export const getUserByUsernameApiUsersByUsernameGet = (
 
 
 
-export const getGetUserByUsernameApiUsersByUsernameGetQueryKey = (params?: GetUserByUsernameApiUsersByUsernameGetParams,) => {
+export const getGetUserByUsernameApiManagementUsersByUsernameGetQueryKey = (params?: GetUserByUsernameApiManagementUsersByUsernameGetParams,) => {
     return [
-    `/api/users/by-username`, ...(params ? [params]: [])
+    `/api/management/users/by-username`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getGetUserByUsernameApiUsersByUsernameGetQueryOptions = <TData = Awaited<ReturnType<typeof getUserByUsernameApiUsersByUsernameGet>>, TError = ErrorType<HTTPValidationError>>(params: GetUserByUsernameApiUsersByUsernameGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserByUsernameApiUsersByUsernameGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export const getGetUserByUsernameApiManagementUsersByUsernameGetQueryOptions = <TData = Awaited<ReturnType<typeof getUserByUsernameApiManagementUsersByUsernameGet>>, TError = ErrorType<HTTPValidationError>>(params: GetUserByUsernameApiManagementUsersByUsernameGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserByUsernameApiManagementUsersByUsernameGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetUserByUsernameApiUsersByUsernameGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetUserByUsernameApiManagementUsersByUsernameGetQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserByUsernameApiUsersByUsernameGet>>> = ({ signal }) => getUserByUsernameApiUsersByUsernameGet(params, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserByUsernameApiManagementUsersByUsernameGet>>> = ({ signal }) => getUserByUsernameApiManagementUsersByUsernameGet(params, requestOptions, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserByUsernameApiUsersByUsernameGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserByUsernameApiManagementUsersByUsernameGet>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetUserByUsernameApiUsersByUsernameGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserByUsernameApiUsersByUsernameGet>>>
-export type GetUserByUsernameApiUsersByUsernameGetQueryError = ErrorType<HTTPValidationError>
+export type GetUserByUsernameApiManagementUsersByUsernameGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserByUsernameApiManagementUsersByUsernameGet>>>
+export type GetUserByUsernameApiManagementUsersByUsernameGetQueryError = ErrorType<HTTPValidationError>
 
 
 /**
  * @summary Get User By Username
  */
 
-export function useGetUserByUsernameApiUsersByUsernameGet<TData = Awaited<ReturnType<typeof getUserByUsernameApiUsersByUsernameGet>>, TError = ErrorType<HTTPValidationError>>(
- params: GetUserByUsernameApiUsersByUsernameGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserByUsernameApiUsersByUsernameGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export function useGetUserByUsernameApiManagementUsersByUsernameGet<TData = Awaited<ReturnType<typeof getUserByUsernameApiManagementUsersByUsernameGet>>, TError = ErrorType<HTTPValidationError>>(
+ params: GetUserByUsernameApiManagementUsersByUsernameGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserByUsernameApiManagementUsersByUsernameGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetUserByUsernameApiUsersByUsernameGetQueryOptions(params,options)
+  const queryOptions = getGetUserByUsernameApiManagementUsersByUsernameGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

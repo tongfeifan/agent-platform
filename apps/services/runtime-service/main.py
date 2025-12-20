@@ -1,9 +1,30 @@
 from contextlib import asynccontextmanager
+import os
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from api.routers import api_router
+from packages.common.config.env import load_env
 from packages.common.database.init_db import init_db
+from services.utils import clean_invalid_proxies
+
+# 在导入其他模块之前加载环境变量
+load_env()
+
+# 清除或修复代理配置（避免代理配置错误导致 LLM API 调用失败）
+clean_invalid_proxies(use_logger=False)
+
+# 配置 LangSmith tracing middleware（如果启用了 LangSmith）
+if os.getenv("LANGCHAIN_API_KEY") and os.getenv("LANGCHAIN_TRACING_V2", "false").lower() == "true":
+    try:
+        from langsmith.middleware import TracingMiddleware
+        # TracingMiddleware 将在后续添加到 app
+        _langsmith_enabled = True
+    except ImportError:
+        _langsmith_enabled = False
+else:
+    _langsmith_enabled = False
 
 
 @asynccontextmanager
@@ -21,6 +42,19 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+# 配置 CORS 中间件（必须在注册路由之前）
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # 开发环境允许所有来源，生产环境应配置具体域名
+    allow_credentials=True,
+    allow_methods=["*"],  # 允许所有 HTTP 方法（包括 OPTIONS）
+    allow_headers=["*"],  # 允许所有请求头
+)
+
+# 配置 LangSmith tracing middleware（如果启用了 LangSmith）
+if _langsmith_enabled:
+    app.add_middleware(TracingMiddleware)
 
 # 注册路由
 app.include_router(api_router)

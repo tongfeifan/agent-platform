@@ -5,7 +5,11 @@ from fastapi.security import HTTPBearer
 
 from api.middleware import AuthMiddleware
 from api.routers import api_router
+from packages.common.config.env import load_env
 from packages.common.database.init_db import init_db
+
+# 在导入其他模块之前加载环境变量
+load_env()
 
 # 定义安全方案（用于OpenAPI文档）
 security_scheme = HTTPBearer()
@@ -60,8 +64,8 @@ def custom_openapi():
         "/docs",
         "/redoc",
         "/openapi.json",
-        "/api/users/register",
-        "/api/users/login",
+        "/api/management/users/register",
+        "/api/management/users/login",
     }
     
     for path, path_item in openapi_schema["paths"].items():

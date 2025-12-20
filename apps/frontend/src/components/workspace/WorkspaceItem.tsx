@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { usePermissions } from '../../hooks/usePermissions';
 import type { WorkspaceResponse } from '../../api/management/types';
-import { useGetAgentsApiAgentsGet } from '../../api/management/agents/agents';
+import { useGetAgentsApiManagementAgentsGet } from '../../api/management/agents/agents';
 import { useState } from 'react';
 
 const { Text } = Typography;
@@ -21,12 +21,12 @@ export const WorkspaceItem = ({ workspace }: WorkspaceItemProps) => {
   const { hasRole } = usePermissions(workspace.id);
   const isOwner = hasRole('owner');
 
-  const { data: agents = [] } = useGetAgentsApiAgentsGet(
+  const { data: agents = [] } = useGetAgentsApiManagementAgentsGet(
     { workspace_id: workspace.id },
     {
       query: {
         enabled: true,
-        queryKey: ['/api/agents/', { workspace_id: workspace.id }],
+        queryKey: ['/api/management/agents/', { workspace_id: workspace.id }],
       },
     }
   );

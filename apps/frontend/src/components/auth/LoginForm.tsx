@@ -1,6 +1,6 @@
 import { Form, Input, Button, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { useLoginApiUsersLoginPost } from '../../api/management/users/users';
+import { useLoginApiManagementUsersLoginPost } from '../../api/management/users/users';
 import { useAuth } from '../../hooks/useAuth';
 import type { UserLogin } from '../../api/management/types';
 import { handleError } from '../../utils/errorHandler';
@@ -8,7 +8,7 @@ import { handleError } from '../../utils/errorHandler';
 export const LoginForm = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const { mutate: loginMutate, isPending } = useLoginApiUsersLoginPost();
+  const { mutate: loginMutate, isPending } = useLoginApiManagementUsersLoginPost();
 
   const onFinish = (values: UserLogin) => {
     loginMutate(
