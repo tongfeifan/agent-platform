@@ -1,4 +1,6 @@
-import { Layout, Typography, Button, Dropdown, Avatar, Space, Divider } from 'antd';
+import { Layout, Typography, Button, Dropdown, Avatar, Space, FloatButton } from 'antd';
+import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
+import { createContext, useContext } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import type { MenuProps } from 'antd';
@@ -8,7 +10,19 @@ import { AgentsSection } from '../sidebar/AgentsSection';
 const { Sider } = Layout;
 const { Text } = Typography;
 
+// 创建侧边栏状态 Context
+export const SidebarContext = createContext<{
+  collapsed: boolean;
+  setCollapsed: (collapsed: boolean) => void;
+}>({
+  collapsed: false,
+  setCollapsed: () => {},
+});
+
+export const useSidebar = () => useContext(SidebarContext);
+
 export const Sidebar = () => {
+  const { collapsed, setCollapsed } = useSidebar();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -34,83 +48,132 @@ export const Sidebar = () => {
   ];
 
   return (
-    <Sider
-      width={200}
-      style={{
-        background: '#fafafa',
-        borderRight: '1px solid #e8e8e8',
-        height: '100vh',
-        position: 'fixed',
-        left: 0,
-        top: 0,
-        overflow: 'auto',
-      }}
-    >
-      {/* Logo 区域 */}
-      <div
+    <>
+      <Sider
+        width={collapsed ? 0 : 200}
         style={{
-          padding: '12px 16px',
-        }}
-      >
-        <Text strong style={{ fontSize: 18 }}>
-          Agent Platform
-        </Text>
-      </div>
-
-      {/* Projects 区域 */}
-      <WorkspaceSection />
-
-      {/* Agents 区域 */}
-      <AgentsSection />
-
-      {/* 用户信息区域（底部） */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          padding: '12px 16px',
-          borderTop: '1px solid #e8e8e8',
           background: '#fafafa',
+          borderRight: collapsed ? 'none' : '1px solid #e8e8e8',
+          height: '100vh',
+          position: 'fixed',
+          left: 0,
+          top: 0,
+          overflow: collapsed ? 'hidden' : 'auto',
+          transition: 'width 0.2s, border 0.2s',
+          zIndex: 100,
         }}
       >
-        <Dropdown menu={{ items: userMenuItems }} placement="topLeft">
+        {/* Logo 区域 */}
+        <div
+          style={{
+            padding: '12px 16px',
+          }}
+        >
+          {!collapsed && (
+            <Text strong style={{ fontSize: 18 }}>
+              Agent Platform
+            </Text>
+          )}
+        </div>
+
+        {/* Projects 区域 */}
+        {!collapsed && <WorkspaceSection />}
+
+        {/* Agents 区域 */}
+        {!collapsed && <AgentsSection />}
+
+        {/* 展开/折叠按钮（左下角，用户信息区域上方，靠右） */}
+        {!collapsed && (
           <div
             style={{
-              cursor: 'pointer',
-              padding: '8px',
-              borderRadius: '4px',
-              transition: 'background 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#f0f0f0';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
+              position: 'absolute',
+              bottom: 95,
+              left: 0,
+              right: 0,
+              padding: '0 16px',
+              display: 'flex',
+              justifyContent: 'flex-end',
             }}
           >
-            <Space size="small">
-              <Avatar style={{ background: '#1890ff' }} size="small">
-                {user?.username?.[0]?.toUpperCase() || 'U'}
-              </Avatar>
-              <div>
-                <div>
-                  <Text strong style={{ fontSize: 13 }}>
-                    {user?.username || '用户'}
-                  </Text>
-                </div>
-                <div>
-                  <Text type="secondary" style={{ fontSize: 11 }}>
-                    {user?.email || ''}
-                  </Text>
-                </div>
-              </div>
-            </Space>
+            <Button
+              type="text"
+              icon={<MenuFoldOutlined style={{ fontSize: 12 }} />}
+              onClick={() => setCollapsed(true)}
+              style={{
+                padding: '4px 8px',
+                fontSize: 12,
+              }}
+            />
           </div>
-        </Dropdown>
-      </div>
-    </Sider>
+        )}
+
+        {/* 用户信息区域（底部） */}
+        {!collapsed && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              padding: '12px 16px',
+              borderTop: '1px solid #e8e8e8',
+              background: '#fafafa',
+            }}
+          >
+            <Dropdown menu={{ items: userMenuItems }} placement="topLeft">
+              <div
+                style={{
+                  cursor: 'pointer',
+                  padding: '8px',
+                  borderRadius: '4px',
+                  transition: 'background 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = '#f0f0f0';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'transparent';
+                }}
+              >
+                <Space size="small">
+                  <Avatar style={{ background: '#1890ff' }} size="small">
+                    {user?.username?.[0]?.toUpperCase() || 'U'}
+                  </Avatar>
+                  <div>
+                    <div>
+                      <Text strong style={{ fontSize: 13 }}>
+                        {user?.username || '用户'}
+                      </Text>
+                    </div>
+                    <div>
+                      <Text type="secondary" style={{ fontSize: 11 }}>
+                        {user?.email || ''}
+                      </Text>
+                    </div>
+                  </div>
+                </Space>
+              </div>
+            </Dropdown>
+          </div>
+        )}
+      </Sider>
+      {/* 收起时显示悬浮按钮 */}
+      {collapsed && (
+        <FloatButton
+          icon={<MenuUnfoldOutlined style={{ fontSize: 15 }} />}
+          type="default"
+          style={{
+            left: 4,
+            bottom: 12,
+            zIndex: 101,
+            width: 24,
+            height: 24,
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+          }}
+          onClick={() => setCollapsed(false)}
+        />
+      )}
+    </>
   );
 };
 

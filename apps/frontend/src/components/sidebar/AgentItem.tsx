@@ -34,7 +34,10 @@ export const AgentItem = ({ agent }: AgentItemProps) => {
         <div style={{ flex: 1, minWidth: 0 }}>
           <Text
             strong={isActive}
-            style={{ fontSize: 13 }}
+            style={{ 
+              fontSize: 13,
+              color: isActive ? '#1890ff' : undefined,
+            }}
             ellipsis
           >
             {agent.name}

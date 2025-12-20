@@ -13,7 +13,7 @@ interface AgentCreateModalProps {
 export const AgentCreateModal = ({ open, onCancel, onSuccess }: AgentCreateModalProps) => {
   const [form] = Form.useForm();
   const { currentWorkspace } = useWorkspace();
-  const { createAgent, isCreating } = useAgents(currentWorkspace?.id ?? null);
+  const { createAgent, isCreating, refreshAgents } = useAgents(currentWorkspace?.id ?? null);
   const navigate = useNavigate();
 
   const handleSubmit = async () => {
@@ -31,6 +31,8 @@ export const AgentCreateModal = ({ open, onCancel, onSuccess }: AgentCreateModal
       };
 
       const newAgent = await createAgent(agentData);
+      // 等待列表刷新完成后再导航，确保新智能体在列表中并自动选中
+      await refreshAgents();
       form.resetFields();
       onCancel();
       onSuccess?.();

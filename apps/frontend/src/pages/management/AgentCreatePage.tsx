@@ -2,11 +2,13 @@ import { Typography, Input, Button, Select, Space, message } from 'antd';
 import { ThunderboltOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { useAgents } from '../../hooks/useAgents';
 import { usePermissions } from '../../hooks/usePermissions';
 import { PermissionGuard } from '../../components/permissions/PermissionGuard';
 import { AgentCreateModal } from '../../components/agent/AgentCreateModal';
+import { QUERY_KEYS } from '../../constants';
 import type { AgentCreate } from '../../api/management/types';
 
 const { Title, Text } = Typography;
@@ -20,8 +22,9 @@ const MODEL_OPTIONS = [
 
 export const AgentCreatePage = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
-  const { createAgent, isCreating } = useAgents(currentWorkspace?.id ?? null);
+  const { createAgent, isCreating, refreshAgents } = useAgents(currentWorkspace?.id ?? null);
   const { canEdit } = usePermissions(currentWorkspace?.id ?? null);
   const [description, setDescription] = useState('');
   const [selectedModel, setSelectedModel] = useState('sonnet-4.5');
@@ -54,7 +57,8 @@ export const AgentCreatePage = () => {
       };
 
       const newAgent = await createAgent(agentData);
-      message.success('智能体创建成功');
+      // 等待列表刷新完成后再导航，确保新智能体在列表中并自动选中
+      await refreshAgents();
       navigate(`/management/agents/${newAgent.id}`);
     } catch (error) {
       // Error is handled by useAgents hook

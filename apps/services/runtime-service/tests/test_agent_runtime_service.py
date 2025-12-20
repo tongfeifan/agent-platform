@@ -137,26 +137,33 @@ class TestAgentRuntimeService:
                 thread_id="test_thread_1",
             ):
                 chunks.append(chunk)
-                # 验证 chunk 格式
+                # 验证 chunk 格式：必须有 id，且包含 text 或 thought_chain
                 assert "id" in chunk
-                assert "text" in chunk
+                assert "text" in chunk or "thought_chain" in chunk, f"chunk 必须包含 text 或 thought_chain: {chunk}"
                 assert isinstance(chunk["id"], int)
-                assert isinstance(chunk["text"], str)
+                if "text" in chunk:
+                    assert isinstance(chunk["text"], str)
+                if "thought_chain" in chunk:
+                    assert isinstance(chunk["thought_chain"], str)
             
             # 如果成功，应该至少有一些 chunks（LLM 应该返回响应）
             assert len(chunks) > 0, "聊天应该返回至少一个 chunk"
             
-            # 验证返回的内容不为空
-            all_data = "".join(chunk["text"] for chunk in chunks)
+            # 验证返回的内容不为空（包括 text 和 thought_chain）
+            all_text = "".join(chunk.get("text", "") for chunk in chunks)
+            all_thought = "".join(chunk.get("thought_chain", "") for chunk in chunks)
+            all_data = all_text + all_thought
             assert len(all_data) > 0, "聊天响应内容不应为空"
             
             # 打印实际响应内容以便验证（调试用）
             print(f"\n✅ 聊天测试成功！")
             print(f"   收到 {len(chunks)} 个 chunks")
-            print(f"   响应内容长度: {len(all_data)} 字符")
-            print(f"   响应内容: {repr(all_data[:200])}")
+            print(f"   响应内容长度: text={len(all_text)}, thought={len(all_thought)} 字符")
+            print(f"   文本内容: {repr(all_text[:200])}")
+            if all_thought:
+                print(f"   思考过程: {repr(all_thought[:200])}")
             # 验证响应内容是否包含实际文本（而不是对象表示或用户输入）
-            if len(all_data) > 0 and not all_data.startswith("(AIMessageChunk") and not all_data.startswith("Hello, please"):
+            if len(all_text) > 0 and not all_text.startswith("(AIMessageChunk") and not all_text.startswith("Hello, please"):
                 print(f"   ✅ 响应包含实际 AI 回复内容")
             else:
                 print(f"   ⚠️  响应可能是对象表示或用户输入，需要检查提取逻辑")

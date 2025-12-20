@@ -32,15 +32,15 @@ export const AgentConfigForm = ({
     >
       <Form.Item
         name="instructions"
-        label="指令"
+        label="工作手册"
         rules={[
-          { required: true, message: '请输入指令' },
-          { max: 10000, message: '指令不能超过10000个字符' },
+          { required: true, message: '请输入工作手册' },
+          { max: 10000, message: '工作手册不能超过10000个字符' },
         ]}
       >
         <Input.TextArea
           rows={8}
-          placeholder="请输入智能体的系统提示词/指令"
+          placeholder="请输入智能体的系统提示词/工作手册"
           showCount
           maxLength={10000}
         />
@@ -50,7 +50,7 @@ export const AgentConfigForm = ({
         {(fields, { add, remove }) => (
           <Card
             size="small"
-            title="工具列表"
+            title="可用工具"
             extra={
               <Tooltip title="开发中">
                 <Button
@@ -131,7 +131,7 @@ export const AgentConfigForm = ({
         {(fields, { add, remove }) => (
           <Card
             size="small"
-            title="子智能体列表"
+            title="协作智能体列表"
             extra={
               <Tooltip title="开发中">
                 <Button
@@ -141,7 +141,7 @@ export const AgentConfigForm = ({
                   size="small"
                   disabled
                 >
-                  添加子智能体
+                  添加协作智能体
                 </Button>
               </Tooltip>
             }
@@ -149,7 +149,7 @@ export const AgentConfigForm = ({
           >
             {fields.length === 0 && (
               <div style={{ textAlign: 'center', padding: '16px', color: '#8c8c8c' }}>
-                暂无子智能体，点击"添加子智能体"添加
+                暂无协作智能体，点击"添加协作智能体"添加
               </div>
             )}
             {fields.map((field, index) => (
@@ -157,7 +157,7 @@ export const AgentConfigForm = ({
                 key={field.key}
                 size="small"
                 style={{ marginBottom: 12 }}
-                title={`子智能体 ${index + 1}`}
+                title={`协作智能体 ${index + 1}`}
                 extra={
                   <Button
                     danger
@@ -172,7 +172,7 @@ export const AgentConfigForm = ({
                   <Form.Item
                     name={[field.name, 'name']}
                     label="名称"
-                    rules={[{ required: true, message: '请输入子智能体名称' }]}
+                    rules={[{ required: true, message: '请输入协作智能体名称' }]}
                   >
                     <Input placeholder="例如：research_agent" />
                   </Form.Item>
@@ -183,24 +183,24 @@ export const AgentConfigForm = ({
                   >
                     <Input.TextArea
                       rows={2}
-                      placeholder="子智能体描述"
+                      placeholder="协作智能体描述"
                       maxLength={500}
                     />
                   </Form.Item>
                   <Form.Item
                     name={[field.name, 'instructions']}
-                    label="指令"
-                    rules={[{ required: true, message: '请输入指令' }]}
+                    label="工作手册"
+                    rules={[{ required: true, message: '请输入工作手册' }]}
                   >
                     <Input.TextArea
                       rows={4}
-                      placeholder="子智能体的系统提示词/指令"
+                      placeholder="协作智能体的系统提示词/工作手册"
                       maxLength={5000}
                     />
                   </Form.Item>
                   <Form.Item
                     name={[field.name, 'tools']}
-                    label="工具列表（可选）"
+                    label="可用工具（可选）"
                   >
                     <Input
                       placeholder="工具名称，用逗号分隔，例如：search, calculator"

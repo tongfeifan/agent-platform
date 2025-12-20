@@ -174,43 +174,129 @@ class AgentRuntimeService:
 
         try:
             # create_deep_agent 返回的 StateGraph 总是有 astream 方法
-            # 使用 stream_mode="messages" 流式获取消息更新
+            # 使用多模式组合：updates 用于提取思考过程，messages 用于提取消息内容
             from langchain_core.messages import AIMessage, AIMessageChunk
 
-            async for event in agent_instance.astream(
-                input_data, config=config, stream_mode="messages"
+            async for stream_mode, stream_data in agent_instance.astream(
+                input_data, config=config, stream_mode=["updates", "messages"]
             ):
-                # stream_mode="messages" 返回的是消息对象或元组
-                # 如果是元组 (message, metadata)，提取消息部分
-                if isinstance(event, tuple):
-                    message = event[0]
-                else:
-                    message = event
+                logger.debug(f"Stream event: mode={stream_mode}, type={type(stream_data).__name__}")
                 
-                # 处理 AI 消息（包括流式块和完整消息）
-                if isinstance(message, (AIMessageChunk, AIMessage)):
-                    content = message.content
-                    if isinstance(content, str) and content:
-                        # 流式输出内容
-                        async for chunk in _stream_content_as_chunks(content, chunk_id):
-                            chunk_id = chunk["id"]
-                            has_yielded = True
-                            yield chunk
-                    elif isinstance(content, list):
-                        # content 可能是列表格式（多模态内容）
-                        for item in content:
-                            if isinstance(item, str) and item:
-                                async for chunk in _stream_content_as_chunks(item, chunk_id):
-                                    chunk_id = chunk["id"]
-                                    has_yielded = True
-                                    yield chunk
-                            elif isinstance(item, dict) and "text" in item:
-                                text = item["text"]
-                                if isinstance(text, str) and text:
-                                    async for chunk in _stream_content_as_chunks(text, chunk_id):
-                                        chunk_id = chunk["id"]
+                if stream_mode == "messages":
+                    # 处理消息内容，流式输出 text 字段
+                    # stream_mode="messages" 返回的是 (message, metadata) 元组
+                    if isinstance(stream_data, tuple):
+                        msg = stream_data[0]
+                        msg_metadata = stream_data[1] if len(stream_data) > 1 else None
+                    else:
+                        msg = stream_data
+                        msg_metadata = None
+                    
+                    # 处理 AI 消息（包括流式块和完整消息）
+                    if isinstance(msg, (AIMessageChunk, AIMessage)):
+                        content = msg.content
+                        if isinstance(content, str) and content:
+                            # 流式输出文本内容
+                            async for text_chunk in _stream_content_as_chunks(content, chunk_id, "text"):
+                                chunk_id = text_chunk["id"]
+                                has_yielded = True
+                                yield text_chunk
+                        elif isinstance(content, list):
+                            # content 是列表格式，可能包含多种类型：
+                            # - {'type': 'thinking', 'thinking': '...', 'index': 0} - 思考过程
+                            # - {'type': 'text', 'text': '...', 'index': 1} - 最终回答
+                            for item in content:
+                                if isinstance(item, str) and item:
+                                    async for text_chunk in _stream_content_as_chunks(item, chunk_id, "text"):
+                                        chunk_id = text_chunk["id"]
                                         has_yielded = True
-                                        yield chunk
+                                        yield text_chunk
+                                elif isinstance(item, dict):
+                                    item_type = item.get("type", "")
+                                    
+                                    # 处理思考过程 (type: thinking)
+                                    if item_type == "thinking" and "thinking" in item:
+                                        thinking_text = item["thinking"]
+                                        if isinstance(thinking_text, str) and thinking_text:
+                                            async for thought_chunk in _stream_content_as_chunks(
+                                                thinking_text, chunk_id, "thought_chain"
+                                            ):
+                                                chunk_id = thought_chunk["id"]
+                                                has_yielded = True
+                                                yield thought_chunk
+                                    
+                                    # 处理文本内容 (type: text 或没有 type 但有 text)
+                                    elif "text" in item:
+                                        text = item["text"]
+                                        if isinstance(text, str) and text:
+                                            async for text_chunk in _stream_content_as_chunks(text, chunk_id, "text"):
+                                                chunk_id = text_chunk["id"]
+                                                has_yielded = True
+                                                yield text_chunk
+                        
+                        # 检查消息的 response_metadata 中是否有思考过程
+                        if hasattr(msg, "response_metadata") and msg.response_metadata:
+                            metadata_dict = msg.response_metadata
+                            if isinstance(metadata_dict, dict):
+                                # 检查常见的思考过程字段
+                                thought_text = (
+                                    metadata_dict.get("thinking") or
+                                    metadata_dict.get("reasoning") or
+                                    metadata_dict.get("thought_chain") or
+                                    metadata_dict.get("extended_thinking")
+                                )
+                                if thought_text:
+                                    thought_str = str(thought_text)
+                                    if thought_str:
+                                        async for thought_chunk in _stream_content_as_chunks(
+                                            thought_str, chunk_id, "thought_chain"
+                                        ):
+                                            chunk_id = thought_chunk["id"]
+                                            has_yielded = True
+                                            yield thought_chunk
+                        
+                        # 检查消息的 additional_kwargs 中是否有思考过程
+                        if hasattr(msg, "additional_kwargs") and msg.additional_kwargs:
+                            additional = msg.additional_kwargs
+                            if isinstance(additional, dict):
+                                thought_text = (
+                                    additional.get("thinking") or
+                                    additional.get("reasoning") or
+                                    additional.get("thought_chain")
+                                )
+                                if thought_text:
+                                    thought_str = str(thought_text)
+                                    if thought_str:
+                                        async for thought_chunk in _stream_content_as_chunks(
+                                            thought_str, chunk_id, "thought_chain"
+                                        ):
+                                            chunk_id = thought_chunk["id"]
+                                            has_yielded = True
+                                            yield thought_chunk
+                
+                elif stream_mode == "updates":
+                    # 处理节点更新，提取思考过程
+                    # stream_mode="updates" 返回的是 {node_name: {messages: [...], ...}} 格式
+                    if isinstance(stream_data, dict):
+                        for node_name, node_data in stream_data.items():
+                            if isinstance(node_data, dict):
+                                # 检查节点数据中是否有思考过程字段
+                                thought_text = None
+                                for key in ["thinking", "reasoning", "thought_chain", "intermediate_steps"]:
+                                    if key in node_data:
+                                        value = node_data[key]
+                                        if value:
+                                            thought_text = str(value)
+                                            break
+                                
+                                if thought_text:
+                                    # 流式输出思考过程
+                                    async for thought_chunk in _stream_content_as_chunks(
+                                        thought_text, chunk_id, "thought_chain"
+                                    ):
+                                        chunk_id = thought_chunk["id"]
+                                        has_yielded = True
+                                        yield thought_chunk
         except Exception as e:
             logger.error(f"Error in chat_agent_stream for agent_id={agent_id}: {e}")
             error_msg = str(e)

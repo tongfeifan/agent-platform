@@ -189,7 +189,12 @@ class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutput> {
                       }
                       if (parsed.thought_chain) {
                         accumulatedThoughtChain += parsed.thought_chain;
-                        // 可以单独处理思维链更新
+                        // 关键：必须把 thought_chain 也通过 onUpdate 往下游派发，
+                        // 否则 transformMessage/contentRender 拿不到 ext_text，自然也不会展示思考过程
+                        callbacks?.onUpdate?.(
+                          { text: '', thought_chain: parsed.thought_chain } as ChatOutput,
+                          new Headers()
+                        );
                       }
                     } catch (e) {
                       // 如果不是JSON，可能是纯文本
@@ -281,10 +286,12 @@ class AgentChatProvider extends AbstractChatProvider<ChatMessage, ChatInput, Cha
     }
 
     const content = originMessage?.content || { text: '', ext_text: '' };
+    const nextText = content.text + (chunk.text || '');
+    const nextExtText = (content.ext_text || '') + (chunk.thought_chain || '');
     return {
       content: {
-        text: content.text + (chunk.text || ''),
-        ext_text: (content.ext_text || '') + (chunk.thought_chain || ''),
+        text: nextText,
+        ext_text: nextExtText,
       },
       role: 'assistant',
     };
@@ -304,12 +311,15 @@ const MessageContext = createContext<{
 const ThinkComponent = memo((props: ComponentProps) => {
   const [title, setTitle] = useState('深度思考中...');
   const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState(true);
   const { chatStatus } = useContext(MessageContext);
 
   useEffect(() => {
     if (props.streamStatus === 'done') {
       setTitle('深度思考完成');
       setLoading(false);
+      // 思考完成后自动折叠
+      setExpanded(false);
     } else if (chatStatus === 'abort') {
       setTitle('思考已中止');
       setLoading(false);
@@ -320,7 +330,12 @@ const ThinkComponent = memo((props: ComponentProps) => {
   }, [props.streamStatus, chatStatus]);
 
   return (
-    <Think title={title} loading={loading}>
+    <Think
+      title={title}
+      loading={loading}
+      expanded={expanded}
+      onExpand={setExpanded}
+    >
       {props.children}
     </Think>
   );
@@ -459,15 +474,15 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({ agentId }) => {
   // ==================== ThoughtChain Config ====================
   const ThoughtChainConfig = {
     loading: {
-      title: '正在调用模型',
+      title: '智能体执行中',
       status: 'loading' as const,
     },
     updating: {
-      title: '正在调用模型',
+      title: '智能体执行中',
       status: 'loading' as const,
     },
     success: {
-      title: '大模型执行完成',
+      title: '智能体执行完成',
       status: 'success' as const,
     },
     error: {

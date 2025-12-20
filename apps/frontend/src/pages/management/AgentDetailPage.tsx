@@ -6,7 +6,7 @@ import {
   StopOutlined,
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAgent, useAgents } from '../../hooks/useAgents';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -20,8 +20,11 @@ import type { AgentPublish } from '../../api/management/types';
 
 const { Title } = Typography;
 
+import { useSidebar } from '../../components/layout/Sidebar';
+
 export const AgentDetailPage = () => {
   const { id } = useParams<{ id: string }>();
+  const { collapsed } = useSidebar();
   const agentId = id ? parseInt(id, 10) : null;
   const navigate = useNavigate();
   const { currentWorkspace } = useWorkspace();
@@ -32,6 +35,16 @@ export const AgentDetailPage = () => {
   const { publishAgent, unpublishAgent, isPublishing, isUnpublishing } = useAgents(agent?.workspace_id ?? null);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
   const [publishVersion, setPublishVersion] = useState('1.0.0');
+  const prevAgentIdRef = useRef<number | null>(null);
+
+  // 当 agentId 变化时，刷新所有数据
+  useEffect(() => {
+    if (agentId !== null && agentId !== prevAgentIdRef.current) {
+      prevAgentIdRef.current = agentId;
+      // 刷新智能体基本信息
+      refreshAgent();
+    }
+  }, [agentId, refreshAgent]);
 
   const handlePublish = async () => {
     if (!agent) return;
@@ -102,6 +115,8 @@ export const AgentDetailPage = () => {
           paddingBottom: 12,
           borderBottom: '1px solid #e8e8e8',
           flexShrink: 0,
+          paddingLeft: collapsed ? 48 : 0,
+          transition: 'padding-left 0.2s',
         }}
       >
         <div>
@@ -169,12 +184,12 @@ export const AgentDetailPage = () => {
       >
         {/* Left Column - Config Form */}
         <Col xs={24} lg={14} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-          {agentId && <AgentConfigEditor agentId={agentId} />}
+          {agentId && <AgentConfigEditor key={agentId} agentId={agentId} />}
         </Col>
 
         {/* Right Column - Chat Debug Area */}
         <Col xs={24} lg={10} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-          {agentId && <AgentChatV3 agentId={agentId} />}
+          {agentId && <AgentChatV3 key={agentId} agentId={agentId} />}
         </Col>
       </Row>
 

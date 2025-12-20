@@ -64,7 +64,7 @@ export const AgentConfigEditor = ({ agentId }: AgentConfigEditorProps) => {
   } = useGetAgentConfigApiManagementAgentsAgentIdConfigGet(agentId, {
     query: {
       enabled: !!agentId,
-    },
+    } as any,
   });
 
   const updateMutation = useUpdateAgentConfigApiManagementAgentsAgentIdConfigPut({
@@ -80,6 +80,11 @@ export const AgentConfigEditor = ({ agentId }: AgentConfigEditorProps) => {
   });
 
   useEffect(() => {
+    // 当 agentId 变化时，重置初始加载标志
+    isInitialLoadRef.current = true;
+  }, [agentId]);
+
+  useEffect(() => {
     if (config && isInitialLoadRef.current) {
       form.setFieldsValue({
         instructions: config.instructions || '',
@@ -88,7 +93,7 @@ export const AgentConfigEditor = ({ agentId }: AgentConfigEditorProps) => {
       });
       isInitialLoadRef.current = false;
     }
-  }, [config, form]);
+  }, [config, form, agentId]);
 
   const handleAutoSave = async () => {
     try {
@@ -155,7 +160,7 @@ export const AgentConfigEditor = ({ agentId }: AgentConfigEditorProps) => {
     >
       <Card
         size="small"
-        title="配置编辑器"
+        title="智能体建设"
         extra={
           updateMutation.isPending && (
             <span style={{ color: '#8c8c8c', fontSize: '12px' }}>保存中...</span>

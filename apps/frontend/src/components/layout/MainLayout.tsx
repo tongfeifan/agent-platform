@@ -1,5 +1,6 @@
 import { Layout } from 'antd';
-import { Sidebar } from './Sidebar';
+import { useState } from 'react';
+import { Sidebar, SidebarContext } from './Sidebar';
 
 const { Content } = Layout;
 
@@ -8,26 +9,31 @@ interface MainLayoutProps {
 }
 
 export const MainLayout = ({ children }: MainLayoutProps) => {
+  const [collapsed, setCollapsed] = useState(false);
+  
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Sidebar />
-      <Layout>
-        <Content
-          style={{
-            marginLeft: 200,
-            padding: 0,
-            background: '#ffffff',
-            overflow: 'auto',
-            minHeight: '100vh',
-            height: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          {children}
-        </Content>
+    <SidebarContext.Provider value={{ collapsed, setCollapsed }}>
+      <Layout style={{ minHeight: '100vh' }}>
+        <Sidebar />
+        <Layout>
+          <Content
+            style={{
+              marginLeft: collapsed ? 0 : 200,
+              padding: 0,
+              background: '#ffffff',
+              overflow: 'auto',
+              minHeight: '100vh',
+              height: '100vh',
+              display: 'flex',
+              flexDirection: 'column',
+              transition: 'margin-left 0.2s',
+            }}
+          >
+            {children}
+          </Content>
+        </Layout>
       </Layout>
-    </Layout>
+    </SidebarContext.Provider>
   );
 };
 

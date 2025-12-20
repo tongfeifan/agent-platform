@@ -12,6 +12,7 @@ import type {
   AgentCreate,
   AgentUpdate,
   AgentPublish,
+  AgentResponse,
 } from '../api/management/types';
 import { message } from 'antd';
 import { createMutationErrorHandler, isPermissionError, extractErrorMessage } from '../utils/errorHandler';
@@ -25,13 +26,22 @@ export const useAgents = (workspaceId: number | null) => {
     {
       query: {
         enabled: !!workspaceId,
-      },
+      } as any,
     }
   );
 
   const createMutation = useCreateAgentApiManagementAgentsPost({
     mutation: {
-      onSuccess: () => {
+      onSuccess: (data: AgentResponse) => {
+        // 立即更新缓存，将新智能体添加到列表中
+        queryClient.setQueryData<AgentResponse[]>(
+          QUERY_KEYS.agents,
+          (oldAgents) => {
+            if (!oldAgents) return [data];
+            return [...oldAgents, data];
+          }
+        );
+        // 同时触发重新获取以确保数据同步
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
         message.success('智能体创建成功');
       },
@@ -112,7 +122,7 @@ export const useAgent = (agentId: number | null) => {
     {
       query: {
         enabled: !!agentId,
-      },
+      } as any,
     }
   );
 
