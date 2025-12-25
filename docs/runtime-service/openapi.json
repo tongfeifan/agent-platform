@@ -6,13 +6,74 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/runtime/agents/published": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Get Published Agents",
+        "description": "获取已发布的智能体列表",
+        "operationId": "get_published_agents_api_runtime_agents_published_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublishedAgentResponse"
+                  },
+                  "title": "Response Get Published Agents Api Runtime Agents Published Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/runtime/agents/{agent_id}/chat": {
       "post": {
         "tags": [
           "agents"
         ],
         "summary": "Chat Agent",
-        "description": "与智能体聊天（流式响应，适配 antdesign/x）",
+        "description": "与智能体聊天（流式响应，适配 antdesign/x）\n\nmode 参数说明：\n- \"published\": 使用已发布版本的配置（默认）\n- \"debug\": 使用当前编辑态的配置（用于调试未发布的 agent）",
         "operationId": "chat_agent_api_runtime_agents__agent_id__chat_post",
         "parameters": [
           {
@@ -63,7 +124,7 @@
           "agents"
         ],
         "summary": "Get Chat History",
-        "description": "获取聊天历史",
+        "description": "获取聊天历史\n\nmode 参数说明：\n- \"debug\": 获取调试模式的聊天记录（默认）\n- \"published\": 获取发布模式的聊天记录",
         "operationId": "get_chat_history_api_runtime_agents__agent_id__chathistory_get",
         "parameters": [
           {
@@ -85,6 +146,18 @@
               "title": "Thread Id"
             },
             "description": "会话 ID"
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "运行模式：debug=调试模式，published=发布模式",
+              "default": "debug",
+              "title": "Mode"
+            },
+            "description": "运行模式：debug=调试模式，published=发布模式"
           }
         ],
         "responses": {
@@ -94,6 +167,84 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChatHistoryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runtime/agents/{agent_id}/threads": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Get Agent Threads",
+        "description": "获取智能体的会话列表",
+        "operationId": "get_agent_threads_api_runtime_agents__agent_id__threads_get",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "运行模式：debug=调试模式，published=发布模式",
+              "default": "published",
+              "title": "Mode"
+            },
+            "description": "运行模式：debug=调试模式，published=发布模式"
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadListResponse"
                 }
               }
             }
@@ -201,6 +352,15 @@
           "thread_id": {
             "type": "string",
             "title": "Thread Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "debug",
+              "published"
+            ],
+            "title": "Mode",
+            "default": "published"
           }
         },
         "type": "object",
@@ -222,6 +382,136 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "PublishedAgentResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PublishedAgentResponse",
+        "description": "已发布智能体响应 Schema"
+      },
+      "ThreadInfo": {
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "title": "Thread Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "last_message_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Message At"
+          },
+          "message_count": {
+            "type": "integer",
+            "title": "Message Count",
+            "default": 0
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thread_id",
+          "created_at"
+        ],
+        "title": "ThreadInfo",
+        "description": "会话信息 Schema"
+      },
+      "ThreadListResponse": {
+        "properties": {
+          "threads": {
+            "items": {
+              "$ref": "#/components/schemas/ThreadInfo"
+            },
+            "type": "array",
+            "title": "Threads"
+          }
+        },
+        "type": "object",
+        "required": [
+          "threads"
+        ],
+        "title": "ThreadListResponse",
+        "description": "会话列表响应 Schema"
       },
       "ValidationError": {
         "properties": {

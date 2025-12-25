@@ -11,4 +11,8 @@ export type GetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetParams = {
  * 会话 ID
  */
 thread_id: string;
+/**
+ * 运行模式：debug=调试模式，published=发布模式
+ */
+mode?: string;
 };

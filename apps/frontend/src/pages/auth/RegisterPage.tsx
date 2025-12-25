@@ -1,10 +1,12 @@
 import { Card, Typography, Space } from 'antd';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { RegisterForm } from '../../components/auth/RegisterForm';
 
 const { Title, Text } = Typography;
 
 export const RegisterPage = () => {
+  const navigate = useNavigate();
+
   return (
     <div
       style={{
@@ -18,8 +20,22 @@ export const RegisterPage = () => {
       <Card style={{ width: 480, padding: '40px' }}>
         <Space direction="vertical" size="large" style={{ width: '100%' }}>
           <div style={{ textAlign: 'center' }}>
-            <Title level={2} style={{ marginBottom: 8 }}>
-              Agent Platform
+            <Title 
+              level={2} 
+              style={{ 
+                marginBottom: 8, 
+                cursor: 'pointer',
+                transition: 'color 0.2s'
+              }}
+              onClick={() => navigate('/')}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = '#1890ff';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = 'inherit';
+              }}
+            >
+              墨鱼搭
             </Title>
             <Text type="secondary">创建新账户</Text>
           </div>

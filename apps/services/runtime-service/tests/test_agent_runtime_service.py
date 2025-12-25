@@ -3,24 +3,47 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from packages.common.models.agent import Agent
-from services.agent_runtime_service import AgentRuntimeService
+from services.chat_service import ChatService as AgentRuntimeService
+from services.agent_executor import AgentExecutor
 from services.agent_instance_cache import get_cache
 
 
 class TestAgentRuntimeService:
     """AgentRuntimeService 单元测试"""
 
-    def test_load_agent_config_success(self, db_session: Session, test_agent: Agent):
-        """测试成功加载智能体配置"""
-        service = AgentRuntimeService(db_session)
+    def test_load_agent_config_debug_mode(self, db_session: Session, test_agent: Agent):
+        """测试 debug 模式加载编辑态配置"""
+        executor = AgentExecutor(db_session)
         
-        full_config = service._load_agent_config(test_agent)
+        full_config = executor.load_agent_config(test_agent, mode="debug")
         
         assert full_config is not None
         assert full_config.user_config is not None
         assert full_config.system_config is not None
         assert full_config.user_config.instructions == "You are a helpful assistant."
 
+    def test_load_agent_config_published_mode_not_published(self, db_session: Session, test_agent: Agent):
+        """测试 published 模式但 agent 未发布应报错"""
+        executor = AgentExecutor(db_session)
+        
+        # test_agent 默认是 DRAFT 状态
+        with pytest.raises(HTTPException) as exc_info:
+            executor.load_agent_config(test_agent, mode="published")
+        
+        assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+        assert "not published" in exc_info.value.detail.lower()
+    
+    def test_load_agent_config_published_mode_success(self, db_session: Session, published_agent: Agent):
+        """测试 published 模式加载已发布配置"""
+        executor = AgentExecutor(db_session)
+        
+        # published_agent 是已发布的 agent
+        full_config = executor.load_agent_config(published_agent, mode="published")
+        
+        assert full_config is not None
+        assert full_config.user_config is not None
+        assert full_config.system_config is not None
+    
     def test_load_agent_config_no_config(self, db_session: Session, test_workspace):
         """测试加载没有配置的智能体"""
         from packages.common.repositories.agent_repository import AgentRepository
@@ -36,10 +59,10 @@ class TestAgentRuntimeService:
         db_session.commit()
         db_session.refresh(agent)
         
-        service = AgentRuntimeService(db_session)
+        executor = AgentExecutor(db_session)
         
         with pytest.raises(HTTPException) as exc_info:
-            service._load_agent_config(agent)
+            executor.load_agent_config(agent, mode="debug")
         
         assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
         assert "Agent config is required" in exc_info.value.detail
@@ -59,10 +82,10 @@ class TestAgentRuntimeService:
         db_session.commit()
         db_session.refresh(agent)
         
-        service = AgentRuntimeService(db_session)
+        executor = AgentExecutor(db_session)
         
         with pytest.raises(HTTPException) as exc_info:
-            service._load_agent_config(agent)
+            executor.load_agent_config(agent, mode="debug")
         
         assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
         assert "Invalid agent config" in exc_info.value.detail
@@ -72,24 +95,42 @@ class TestAgentRuntimeService:
         service = AgentRuntimeService(db_session)
         cache = get_cache()
         
-        # 先设置缓存
-        cache.set(test_agent.id, "test_instance")
-        assert cache.get(test_agent.id) == "test_instance"
+        # 先设置缓存（带版本和模式）
+        cache.set(test_agent.id, "test_instance", version="1.0.0", mode="debug")
+        assert cache.get(test_agent.id, version="1.0.0", mode="debug") == "test_instance"
         
-        # 使缓存失效
-        service.invalidate_agent_cache(test_agent.id)
+        # 使特定版本和模式的缓存失效
+        service.invalidate_agent_cache(test_agent.id, version="1.0.0", mode="debug")
         
         # 验证缓存已被清除
-        assert cache.get(test_agent.id) is None
+        assert cache.get(test_agent.id, version="1.0.0", mode="debug") is None
+    
+    def test_invalidate_agent_cache_all_versions(self, db_session: Session, test_agent: Agent):
+        """测试使智能体所有版本的缓存失效"""
+        service = AgentRuntimeService(db_session)
+        cache = get_cache()
+        
+        # 设置多个版本的缓存
+        cache.set(test_agent.id, "instance_v1", version="1.0.0", mode="debug")
+        cache.set(test_agent.id, "instance_v2", version="2.0.0", mode="debug")
+        cache.set(test_agent.id, "instance_pub", version="1.0.0", mode="published")
+        
+        # 使该 agent 的所有缓存失效
+        service.invalidate_agent_cache(test_agent.id)
+        
+        # 验证所有缓存都被清除
+        assert cache.get(test_agent.id, version="1.0.0", mode="debug") is None
+        assert cache.get(test_agent.id, version="2.0.0", mode="debug") is None
+        assert cache.get(test_agent.id, version="1.0.0", mode="published") is None
 
     def test_clear_agent_cache(self, db_session: Session):
         """测试清空所有智能体缓存"""
         service = AgentRuntimeService(db_session)
         cache = get_cache()
         
-        # 设置一些缓存
-        cache.set(1, "instance1")
-        cache.set(2, "instance2")
+        # 设置一些缓存（带版本和模式）
+        cache.set(1, "instance1", version="1.0.0", mode="debug")
+        cache.set(2, "instance2", version="1.0.0", mode="published")
         assert cache.size() == 2
         
         # 清空缓存
@@ -109,6 +150,7 @@ class TestAgentRuntimeService:
                 agent_id=999,
                 message="Hello",
                 thread_id="test_thread",
+                mode="debug",
             ):
                 chunks.append(chunk)
         
@@ -135,11 +177,19 @@ class TestAgentRuntimeService:
                 agent_id=test_agent.id,
                 message="Hello, please respond with 'Hi'",
                 thread_id="test_thread_1",
+                mode="debug",  # 使用 debug 模式测试未发布的 agent
             ):
                 chunks.append(chunk)
-                # 验证 chunk 格式：必须有 id，且包含 text 或 thought_chain
+                # 验证 chunk 格式：必须有 id
                 assert "id" in chunk
-                assert "text" in chunk or "thought_chain" in chunk, f"chunk 必须包含 text 或 thought_chain: {chunk}"
+                # chunk 可以包含以下类型之一：text, thought_chain, message_boundary, tool_calls
+                valid_chunk = (
+                    "text" in chunk or 
+                    "thought_chain" in chunk or 
+                    "message_boundary" in chunk or 
+                    "tool_calls" in chunk
+                )
+                assert valid_chunk, f"chunk 必须包含 text/thought_chain/message_boundary/tool_calls: {chunk}"
                 assert isinstance(chunk["id"], int)
                 if "text" in chunk:
                     assert isinstance(chunk["text"], str)
@@ -218,6 +268,7 @@ class TestAgentRuntimeService:
                 agent_id=test_agent.id,
                 message="Hello from thread 1",
                 thread_id="thread_1",
+                mode="debug",
             ):
                 chunks1.append(chunk)
             
@@ -226,6 +277,7 @@ class TestAgentRuntimeService:
                 agent_id=test_agent.id,
                 message="Hello from thread 2",
                 thread_id="thread_2",
+                mode="debug",
             ):
                 chunks2.append(chunk)
             
@@ -239,33 +291,37 @@ class TestAgentRuntimeService:
         self, db_session: Session, test_agent: Agent
     ):
         """测试 Agent 实例缓存"""
-        service = AgentRuntimeService(db_session)
+        executor = AgentExecutor(db_session)
         cache = get_cache()
         
         # 清空缓存
         cache.clear()
         
         # 加载配置
-        full_config = service._load_agent_config(test_agent)
+        full_config = executor.load_agent_config(test_agent, mode="debug")
         from packages.common.config.runtime_config import RuntimeConfig
         runtime_config = RuntimeConfig.get_runtime_config(full_config)
         
         try:
             # 第一次创建实例
-            instance1 = service._get_or_create_agent_instance(
+            instance1 = executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
                 runtime_config,
+                version=test_agent.version,
+                mode="debug",
             )
             
             # 验证实例已缓存
-            assert cache.get(test_agent.id) is not None
+            assert cache.get(test_agent.id, version=test_agent.version, mode="debug") is not None
             
             # 第二次应该从缓存获取
-            instance2 = service._get_or_create_agent_instance(
+            instance2 = executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
                 runtime_config,
+                version=test_agent.version,
+                mode="debug",
             )
             
             # 应该是同一个实例（从缓存获取）
@@ -278,30 +334,34 @@ class TestAgentRuntimeService:
         self, db_session: Session, test_agent: Agent
     ):
         """测试缓存失效后重新创建实例"""
-        service = AgentRuntimeService(db_session)
+        executor = AgentExecutor(db_session)
         cache = get_cache()
         
         # 加载配置
-        full_config = service._load_agent_config(test_agent)
+        full_config = executor.load_agent_config(test_agent, mode="debug")
         from packages.common.config.runtime_config import RuntimeConfig
         runtime_config = RuntimeConfig.get_runtime_config(full_config)
         
         try:
             # 创建实例
-            instance1 = service._get_or_create_agent_instance(
+            instance1 = executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
                 runtime_config,
+                version=test_agent.version,
+                mode="debug",
             )
             
             # 使缓存失效
-            service.invalidate_agent_cache(test_agent.id)
+            executor.invalidate_agent_cache(test_agent.id, version=test_agent.version, mode="debug")
             
             # 再次获取，应该创建新实例
-            instance2 = service._get_or_create_agent_instance(
+            instance2 = executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
                 runtime_config,
+                version=test_agent.version,
+                mode="debug",
             )
             
             # 应该是不同的实例（虽然内容可能相同）
@@ -309,4 +369,100 @@ class TestAgentRuntimeService:
         except HTTPException:
             # 如果没有 API key，这是预期的
             pass
+
+    @pytest.mark.asyncio
+    async def test_get_chat_history_extract_thinking(
+        self, db_session: Session, test_agent: Agent
+    ):
+        """测试 get_chat_history 是否正确提取思考过程"""
+        from langchain_core.messages import AIMessage
+        
+        service = AgentRuntimeService(db_session)
+        thread_id = "test_thread_history"
+        
+        # 先进行一次聊天，创建历史记录
+        try:
+            chunks = []
+            async for chunk in service.chat_agent_stream(
+                agent_id=test_agent.id,
+                message="Hello, please think about this question and respond.",
+                thread_id=thread_id,
+                mode="debug",
+            ):
+                chunks.append(chunk)
+            
+            # 等待一下，确保状态已保存
+            import asyncio
+            await asyncio.sleep(0.5)
+            
+            # 获取聊天历史
+            history = await service.get_chat_history(
+                agent_id=test_agent.id,
+                thread_id=thread_id,
+            )
+            
+            # 验证历史记录不为空
+            assert len(history) > 0, "应该有历史记录"
+            
+            # 查找 assistant 消息
+            assistant_messages = [msg for msg in history if msg.get("role") == "assistant"]
+            assert len(assistant_messages) > 0, "应该有 assistant 消息"
+            
+            # 验证消息格式
+            for msg in assistant_messages:
+                assert "content" in msg, "消息应包含 content 字段"
+                content = msg["content"]
+                assert isinstance(content, dict), "content 应该是字典"
+                assert "text" in content, "content 应包含 text 字段"
+                # ext_text 字段是可选的，如果有思考过程，应该存在
+                # 如果没有思考过程，可能不存在 ext_text 字段（这是正常的）
+                if "ext_text" in content:
+                    assert isinstance(content["ext_text"], str), "ext_text 应该是字符串"
+                    print(f"\n✅ 找到思考过程: {repr(content['ext_text'][:200])}")
+            
+            print(f"\n✅ 历史记录测试成功！")
+            print(f"   总消息数: {len(history)}")
+            print(f"   Assistant 消息数: {len(assistant_messages)}")
+            
+        except HTTPException as e:
+            error_detail = str(e.detail).lower()
+            if "api key" in error_detail or "auth token" in error_detail:
+                pytest.skip(f"需要配置有效的 LLM API key: {e.detail}")
+            else:
+                raise
+        except Exception as e:
+            error_str = str(e).lower()
+            if "api key" in error_str or "auth token" in error_str or "authentication" in error_str:
+                pytest.skip(f"需要配置有效的 LLM API key: {str(e)}")
+            else:
+                raise
+
+    @pytest.mark.asyncio
+    async def test_get_chat_history_agent_not_found(self, db_session: Session):
+        """测试获取不存在智能体的聊天历史"""
+        service = AgentRuntimeService(db_session)
+        
+        with pytest.raises(HTTPException) as exc_info:
+            await service.get_chat_history(
+                agent_id=999,
+                thread_id="test_thread",
+            )
+        
+        assert exc_info.value.status_code == status.HTTP_404_NOT_FOUND
+        assert "Agent not found" in exc_info.value.detail
+
+    @pytest.mark.asyncio
+    async def test_get_chat_history_empty_thread(self, db_session: Session, test_agent: Agent):
+        """测试获取空线程的聊天历史（应该返回空列表）"""
+        service = AgentRuntimeService(db_session)
+        
+        # 获取不存在的 thread_id 的历史记录
+        history = await service.get_chat_history(
+            agent_id=test_agent.id,
+            thread_id="non_existent_thread",
+        )
+        
+        # 应该返回空列表，而不是抛出异常
+        assert isinstance(history, list)
+        assert len(history) == 0
 

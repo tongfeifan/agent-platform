@@ -1,6 +1,6 @@
 import os
 import pytest
-from services.deepagents_adapter import (
+from services.llm_adapter import (
     create_llm_from_config,
     create_tools_from_config,
     create_subagents,
@@ -408,6 +408,8 @@ class TestCreateDeepAgentFromConfig:
         monkeypatch.setenv("OPENAI_API_KEY", "test-key")
         
         user_config = AgentConfig(
+            name="Test Agent",
+            description="Test Description",
             instructions="You are a helpful assistant.",
         )
         
@@ -446,6 +448,8 @@ class TestCreateDeepAgentFromConfig:
         monkeypatch.setenv("OPENAI_API_KEY", "test-key")
         
         user_config = AgentConfig(
+            name="Test Agent",
+            description="Test Description",
             instructions="You are a helpful assistant.",
             tools=[
                 ToolConfig(
@@ -490,6 +494,8 @@ class TestCreateDeepAgentFromConfig:
         monkeypatch.setenv("OPENAI_API_KEY", "test-key")
         
         user_config = AgentConfig(
+            name="Test Agent",
+            description="Test Description",
             instructions="You are a helpful assistant.",
             subagents=[
                 SubagentConfig(

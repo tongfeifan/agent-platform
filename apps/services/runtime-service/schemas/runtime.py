@@ -1,4 +1,5 @@
-from typing import Any, Dict, Optional
+from datetime import datetime
+from typing import Any, Dict, Literal, Optional
 
 from packages.common.schemas.base import BaseSchema
 
@@ -9,6 +10,7 @@ class ChatRequest(BaseSchema):
     query: Optional[str] = None  # 兼容 query 字段
     message: Optional[str] = None  # 兼容 message 字段
     thread_id: str  # 必需，用于标识会话
+    mode: Literal["debug", "published"] = "published"  # 运行模式：debug=使用编辑态配置，published=使用发布态配置
 
     def get_message(self) -> str:
         """获取消息内容（优先使用 message，其次 query）"""
@@ -34,3 +36,30 @@ class ChatHistoryResponse(BaseSchema):
 
     messages: list[ChatMessage]
 
+
+class ThreadInfo(BaseSchema):
+    """会话信息 Schema"""
+
+    thread_id: str
+    title: Optional[str] = None
+    last_message_at: Optional[datetime] = None
+    message_count: int = 0
+    created_at: datetime
+
+
+class ThreadListResponse(BaseSchema):
+    """会话列表响应 Schema"""
+
+    threads: list[ThreadInfo]
+
+
+class PublishedAgentResponse(BaseSchema):
+    """已发布智能体响应 Schema"""
+
+    id: int
+    name: str
+    description: Optional[str] = None
+    version: Optional[str] = None
+    published_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: datetime

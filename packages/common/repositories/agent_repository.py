@@ -1,6 +1,6 @@
-from typing import List
+from typing import List, Optional
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from packages.common.models.agent import Agent, AgentStatus
 from packages.common.repositories.base import BaseRepository
@@ -36,7 +36,7 @@ class AgentRepository(BaseRepository[Agent]):
             .all()
         )
 
-    def get_published_agent(self, agent_id: int) -> Agent | None:
+    def get_published_agent(self, agent_id: int) -> Optional[Agent]:
         """获取已发布的智能体"""
         return (
             self.db.query(self.model)
@@ -44,6 +44,15 @@ class AgentRepository(BaseRepository[Agent]):
                 self.model.id == agent_id,
                 self.model.status == AgentStatus.PUBLISHED,
             )
+            .first()
+        )
+
+    def get_with_published_version(self, agent_id: int) -> Optional[Agent]:
+        """获取智能体，并预加载已发布版本"""
+        return (
+            self.db.query(self.model)
+            .options(joinedload(self.model.published_version))
+            .filter(self.model.id == agent_id)
             .first()
         )
 

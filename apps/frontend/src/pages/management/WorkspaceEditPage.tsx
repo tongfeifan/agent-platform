@@ -33,7 +33,7 @@ export const WorkspaceEditPage = () => {
   } = useGetWorkspaceApiManagementWorkspacesWorkspaceIdGet(workspaceId, {
     query: {
       enabled: workspaceId > 0,
-    },
+    } as any,
   });
 
   useEffect(() => {

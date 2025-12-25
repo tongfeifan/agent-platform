@@ -43,6 +43,8 @@ class AgentConfig(BaseSchema):
 
     tools: List[ToolConfig] = Field(default_factory=list)
     instructions: str  # 系统提示词/指令
+    description: str  # 智能体描述
+    name: str  # 智能体名称
     subagents: List[SubagentConfig] = Field(default_factory=list)
 
 

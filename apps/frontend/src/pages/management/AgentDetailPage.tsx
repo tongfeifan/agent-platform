@@ -1,9 +1,11 @@
-import { Typography, Button, Space, Spin, Row, Col } from 'antd';
+import { Typography, Button, Space, Spin, Row, Col, Dropdown } from 'antd';
+import type { MenuProps } from 'antd';
 import {
   EditOutlined,
   DeleteOutlined,
   RocketOutlined,
   StopOutlined,
+  MoreOutlined,
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
@@ -20,6 +22,33 @@ import type { AgentPublish } from '../../api/management/types';
 
 const { Title } = Typography;
 
+/**
+ * 解析版本号，提取 X.Y 部分
+ * @param version 版本号字符串，格式为 X.Y.Z
+ * @returns X.Y 字符串，如果格式无效返回 null
+ */
+const parseMajorMinor = (version: string | null | undefined): string | null => {
+  if (!version) return null;
+  const match = version.match(/^(\d+)\.(\d+)\.(\d+)$/);
+  if (!match) return null;
+  return `${match[1]}.${match[2]}`;
+};
+
+/**
+ * 获取下一个正式版本号的 X.Y 部分
+ * @param currentVersion 当前版本号，格式为 X.Y.Z
+ * @returns 下一个正式版本号的 X.Y 部分（Y+1），如果格式无效返回 "1.1"
+ */
+const getNextReleaseMajorMinor = (currentVersion: string | null | undefined): string => {
+  if (!currentVersion) return '1.1';
+  const match = currentVersion.match(/^(\d+)\.(\d+)\.(\d+)$/);
+  if (!match) return '1.1';
+  const major = parseInt(match[1], 10);
+  const minor = parseInt(match[2], 10);
+  const nextMinor = minor + 1;
+  return `${major}.${nextMinor}`;
+};
+
 import { useSidebar } from '../../components/layout/Sidebar';
 
 export const AgentDetailPage = () => {
@@ -34,7 +63,7 @@ export const AgentDetailPage = () => {
   const { handleDelete } = useAgentDeleteConfirm({ agent: agent ?? null, onDeleted: () => navigate('/management') });
   const { publishAgent, unpublishAgent, isPublishing, isUnpublishing } = useAgents(agent?.workspace_id ?? null);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
-  const [publishVersion, setPublishVersion] = useState('1.0.0');
+  const [publishVersion, setPublishVersion] = useState<string>('');
   const prevAgentIdRef = useRef<number | null>(null);
 
   // 当 agentId 变化时，刷新所有数据
@@ -46,20 +75,26 @@ export const AgentDetailPage = () => {
     }
   }, [agentId, refreshAgent]);
 
-  const handlePublish = async () => {
-    if (!agent) return;
+  // 当打开发布模态框时，自动填充建议的版本号
+  useEffect(() => {
+    if (publishModalOpen && agent) {
+      const suggestedVersion = getNextReleaseMajorMinor(agent.version);
+      setPublishVersion(suggestedVersion);
+    }
+  }, [publishModalOpen, agent]);
 
-    if (agent.status === 'published') {
-      // Unpublish
-      try {
-        await unpublishAgent(agent.id);
-        refreshAgent();
-      } catch (error) {
-        // Error handled by hook
-      }
-    } else {
-      // Show publish modal
-      setPublishModalOpen(true);
+  const handlePublish = () => {
+    // 始终打开发布模态框
+    setPublishModalOpen(true);
+  };
+
+  const handleUnpublish = async () => {
+    if (!agent) return;
+    try {
+      await unpublishAgent(agent.id);
+      refreshAgent();
+    } catch (error) {
+      // Error handled by hook
     }
   };
 
@@ -67,12 +102,14 @@ export const AgentDetailPage = () => {
     if (!agent) return;
 
     try {
+      // 如果用户输入了 X.Y，则拼接 .0；如果为空，则让后端自动生成
+      const version = publishVersion.trim() ? `${publishVersion.trim()}.0` : undefined;
       const publishData: AgentPublish = {
-        version: publishVersion,
+        version,
       };
       await publishAgent(agent.id, publishData);
       setPublishModalOpen(false);
-      setPublishVersion('1.0.0');
+      setPublishVersion('');
       refreshAgent();
     } catch (error) {
       // Error handled by hook
@@ -148,27 +185,54 @@ export const AgentDetailPage = () => {
               编辑
             </Button>
             <Button
-              icon={agent.status === 'published' ? <StopOutlined /> : <RocketOutlined />}
+              icon={<RocketOutlined />}
               onClick={handlePublish}
-              loading={isPublishing || isUnpublishing}
+              loading={isPublishing}
               disabled={!canPublish}
+              type="primary"
             >
-              {agent.status === 'published' ? '取消发布' : '发布'}
+              发布
             </Button>
           </PermissionGuard>
-          <PermissionGuard
-            requiredRole="owner"
-            workspaceId={currentWorkspace?.id ?? null}
+          <Dropdown
+            menu={{
+              items: [
+                ...(agent.status === 'published' && canPublish
+                  ? [
+                      {
+                        key: 'unpublish',
+                        label: '取消发布',
+                        icon: <StopOutlined />,
+                        onClick: handleUnpublish,
+                        disabled: isUnpublishing,
+                      },
+                    ]
+                  : []),
+                ...(canDelete
+                  ? [
+                      {
+                        key: 'delete',
+                        label: '删除',
+                        icon: <DeleteOutlined />,
+                        danger: true,
+                        onClick: handleDelete,
+                      },
+                    ]
+                  : []),
+              ] as MenuProps['items'],
+            }}
+            trigger={['click']}
+            disabled={
+              (agent.status !== 'published' || !canPublish) && !canDelete
+            }
           >
             <Button
-              danger
-              icon={<DeleteOutlined />}
-              onClick={handleDelete}
-              disabled={!canDelete}
-            >
-              删除
-            </Button>
-          </PermissionGuard>
+              icon={<MoreOutlined />}
+              disabled={
+                (agent.status !== 'published' || !canPublish) && !canDelete
+              }
+            />
+          </Dropdown>
         </Space>
       </div>
 
@@ -189,7 +253,13 @@ export const AgentDetailPage = () => {
 
         {/* Right Column - Chat Debug Area */}
         <Col xs={24} lg={10} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-          {agentId && <AgentChatV3 key={agentId} agentId={agentId} />}
+          {agentId && (
+            <AgentChatV3 
+              key={agentId} 
+              agentId={agentId} 
+              mode="debug"
+            />
+          )}
         </Col>
       </Row>
 
@@ -210,7 +280,7 @@ export const AgentDetailPage = () => {
         onOk={handlePublishConfirm}
         onCancel={() => {
           setPublishModalOpen(false);
-          setPublishVersion('1.0.0');
+          setPublishVersion('');
         }}
         confirmLoading={isPublishing}
         okText="发布"
@@ -218,11 +288,31 @@ export const AgentDetailPage = () => {
       >
         <div style={{ marginBottom: 16 }}>
           <label style={{ display: 'block', marginBottom: 8 }}>版本号：</label>
-          <Input
-            value={publishVersion}
-            onChange={(e) => setPublishVersion(e.target.value)}
-            placeholder="例如：1.0.0"
-          />
+          <Space.Compact style={{ width: '100%' }}>
+            <Input
+              value={publishVersion}
+              onChange={(e) => setPublishVersion(e.target.value)}
+              placeholder="例如：1.1"
+              style={{ flex: 1 }}
+            />
+            <div
+              style={{
+                padding: '4px 11px',
+                background: '#f5f5f5',
+                border: '1px solid #d9d9d9',
+                borderLeft: 0,
+                borderRadius: '0 6px 6px 0',
+                display: 'flex',
+                alignItems: 'center',
+                color: '#8c8c8c',
+              }}
+            >
+              .0
+            </div>
+          </Space.Compact>
+          <div style={{ marginTop: 8, fontSize: '12px', color: '#8c8c8c' }}>
+            留空将自动生成下一个正式版本号
+          </div>
         </div>
       </Modal>
     </div>

@@ -14,6 +14,7 @@ from packages.common.config.system_config import get_system_config
 from packages.common.models.agent import Agent, AgentStatus
 from packages.common.repositories.agent_repository import AgentRepository
 from packages.common.schemas.agent_config import AgentConfig, FullAgentConfig
+from packages.common.utils.version_utils import VersionUtils
 from schemas.agent import AgentCreate, AgentUpdate
 from services.base import BaseService
 from services.workspace_service import WorkspaceService
@@ -29,6 +30,14 @@ class AgentService(BaseService[AgentRepository]):
 
     def validate_agent_config(self, config: AgentConfig) -> None:
         """验证智能体配置（仅验证用户配置部分）"""
+        # 验证名称不为空
+        if not config.name or not config.name.strip():
+            raise ValueError("Name cannot be empty")
+        
+        # 验证描述不为空
+        if not config.description or not config.description.strip():
+            raise ValueError("Description cannot be empty")
+        
         # 验证工具配置
         tool_names = {tool.name for tool in config.tools}
         for subagent in config.subagents:
@@ -68,6 +77,8 @@ class AgentService(BaseService[AgentRepository]):
         else:
             # 如果没有提供配置，创建默认用户配置
             user_config = AgentConfig(
+                name=agent_data.name,
+                description=agent_data.description or "",
                 tools=[],
                 instructions="",
                 subagents=[],
@@ -124,6 +135,13 @@ class AgentService(BaseService[AgentRepository]):
             # 合并用户配置和系统配置
             full_config = merge_configs(user_config, system_config)
             update_data["config"] = self._serialize_config(full_config)
+            
+            # 更新配置时，自动递增调试版本号
+            if agent.version:
+                next_version = VersionUtils.get_next_debug_version(agent.version)
+            else:
+                next_version = "1.0.0"
+            update_data["version"] = next_version
 
         updated_agent = self.repository.update(agent_id, **update_data)
         if not updated_agent:
@@ -138,48 +156,6 @@ class AgentService(BaseService[AgentRepository]):
         self.get_agent(agent_id)
         return self.repository.delete(agent_id)
 
-    def publish_agent(self, agent_id: int, version: str) -> Agent:
-        """发布智能体"""
-        agent = self.get_agent(agent_id)
-        
-        # 检查是否已经是已发布状态
-        if agent.status == AgentStatus.PUBLISHED:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Agent is already published",
-            )
-        
-        # 发布前验证配置必须存在且有效
-        if agent.config is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Agent config is required for publishing",
-            )
-        
-        full_config = self._deserialize_config(agent.config)
-        if full_config is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid agent config",
-            )
-        
-        # 验证用户配置部分
-        user_config = extract_user_config(full_config)
-        self.validate_agent_config(user_config)
-        
-        # 更新状态和版本信息
-        updated_agent = self.repository.update(
-            agent_id,
-            status=AgentStatus.PUBLISHED,
-            version=version,
-            published_at=datetime.now(timezone.utc),
-        )
-        if not updated_agent:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Agent not found",
-            )
-        return updated_agent
 
     def unpublish_agent(self, agent_id: int) -> Agent:
         """取消发布智能体"""
@@ -192,17 +168,19 @@ class AgentService(BaseService[AgentRepository]):
                 detail="Agent is already in draft status",
             )
         
-        # 更新状态为草稿
+        # 更新状态为草稿，清除发布版本关联
         updated_agent = self.repository.update(
             agent_id,
             status=AgentStatus.DRAFT,
             published_at=None,
+            published_version_id=None,
         )
         if not updated_agent:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Agent not found",
             )
+        # 注意：不删除 AgentVersion 记录，保留历史
         return updated_agent
 
     def update_agent_config(self, agent_id: int, user_config: AgentConfig) -> Agent:
@@ -224,10 +202,17 @@ class AgentService(BaseService[AgentRepository]):
         # 合并用户配置和系统配置
         full_config = merge_configs(user_config, system_config)
         
-        # 序列化并更新配置
+        # 更新配置时，自动递增调试版本号
+        if agent.version:
+            next_version = VersionUtils.get_next_debug_version(agent.version)
+        else:
+            next_version = "1.0.0"
+        
+        # 序列化并更新配置和版本号
         updated_agent = self.repository.update(
             agent_id,
             config=self._serialize_config(full_config),
+            version=next_version,
         )
         if not updated_agent:
             raise HTTPException(

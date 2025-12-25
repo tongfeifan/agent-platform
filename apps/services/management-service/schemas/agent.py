@@ -32,9 +32,12 @@ class AgentUpdate(BaseSchema):
 
 
 class AgentPublish(BaseSchema):
-    """发布智能体请求 Schema"""
+    """发布智能体请求 Schema
+    
+    如果 version 为空，则自动生成下一个正式版本号（Y+1，Z=0）
+    """
 
-    version: str
+    version: Optional[str] = None
 
 
 class AgentConfigUpdate(BaseSchema):

@@ -14,5 +14,7 @@ import type { SubagentConfig } from './subagentConfig';
 export interface AgentConfigInput {
   tools?: ToolConfig[];
   instructions: string;
+  description: string;
+  name: string;
   subagents?: SubagentConfig[];
 }

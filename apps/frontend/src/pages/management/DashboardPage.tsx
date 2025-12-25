@@ -34,7 +34,7 @@ export const DashboardPage = () => {
             <Title level={2} style={{ margin: 0 }}>
               欢迎回来，{user?.username || '用户'}！
             </Title>
-            <Text type="secondary">这是您的 Agent Platform 管理面板</Text>
+            <Text type="secondary">这是您的墨鱼搭管理面板</Text>
           </div>
           <PermissionGuard
             requiredRole="developer"

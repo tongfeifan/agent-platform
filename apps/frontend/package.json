@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "generate:api": "orval --config ../../orval.config.js",
-    "generate:api:watch": "orval --config ../../orval.config.js --watch"
+    "generate:api:watch": "orval --config ../../orval.config.js --watch",
+    "clean:api": "orval --clean --config ../../orval.config.js",
+    "generate:api:force": "npm run clean:api && npm run generate:api"
   },
   "dependencies": {
     "@ant-design/x": "^2.1.1",

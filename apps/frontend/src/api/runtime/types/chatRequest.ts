@@ -7,6 +7,7 @@
  */
 import type { ChatRequestQuery } from './chatRequestQuery';
 import type { ChatRequestMessage } from './chatRequestMessage';
+import type { ChatRequestMode } from './chatRequestMode';
 
 /**
  * 聊天请求 Schema（适配 antdesign/x）
@@ -15,4 +16,5 @@ export interface ChatRequest {
   query?: ChatRequestQuery;
   message?: ChatRequestMessage;
   thread_id: string;
+  mode?: ChatRequestMode;
 }

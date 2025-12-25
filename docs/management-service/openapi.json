@@ -759,7 +759,7 @@
           "agents"
         ],
         "summary": "Publish Agent",
-        "description": "发布智能体（需要DEVELOPER权限）",
+        "description": "发布智能体（需要DEVELOPER权限）\n\n如果 version 为空，则自动生成下一个正式版本号（Y+1，Z=0）\n如果指定 version，则验证版本号必须大于当前版本号",
         "operationId": "publish_agent_api_management_agents__agent_id__publish_post",
         "parameters": [
           {
@@ -1287,6 +1287,14 @@
             "type": "string",
             "title": "Instructions"
           },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
           "subagents": {
             "items": {
               "$ref": "#/components/schemas/SubagentConfig"
@@ -1297,7 +1305,9 @@
         },
         "type": "object",
         "required": [
-          "instructions"
+          "instructions",
+          "description",
+          "name"
         ],
         "title": "AgentConfig",
         "description": "智能体配置（仅用户可配置部分）"
@@ -1315,6 +1325,14 @@
             "type": "string",
             "title": "Instructions"
           },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
           "subagents": {
             "items": {
               "$ref": "#/components/schemas/SubagentConfig"
@@ -1325,7 +1343,9 @@
         },
         "type": "object",
         "required": [
-          "instructions"
+          "instructions",
+          "description",
+          "name"
         ],
         "title": "AgentConfig",
         "description": "智能体配置（仅用户可配置部分）"
@@ -1386,16 +1406,20 @@
       "AgentPublish": {
         "properties": {
           "version": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Version"
           }
         },
         "type": "object",
-        "required": [
-          "version"
-        ],
         "title": "AgentPublish",
-        "description": "发布智能体请求 Schema"
+        "description": "发布智能体请求 Schema\n\n如果 version 为空，则自动生成下一个正式版本号（Y+1，Z=0）"
       },
       "AgentResponse": {
         "properties": {

@@ -374,6 +374,9 @@ export const useDeleteAgentApiManagementAgentsAgentIdDelete = <TError = ErrorTyp
     }
     /**
  * 发布智能体（需要DEVELOPER权限）
+
+如果 version 为空，则自动生成下一个正式版本号（Y+1，Z=0）
+如果指定 version，则验证版本号必须大于当前版本号
  * @summary Publish Agent
  */
 export const publishAgentApiManagementAgentsAgentIdPublishPost = (

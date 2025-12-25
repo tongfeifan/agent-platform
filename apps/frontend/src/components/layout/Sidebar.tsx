@@ -70,8 +70,23 @@ export const Sidebar = () => {
           }}
         >
           {!collapsed && (
-            <Text strong style={{ fontSize: 18 }}>
-              Agent Platform
+            <Text 
+              strong 
+              style={{ 
+                fontSize: 18, 
+                cursor: 'pointer',
+                display: 'block',
+                transition: 'color 0.2s'
+              }}
+              onClick={() => navigate('/')}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = '#1890ff';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = 'inherit';
+              }}
+            >
+              墨鱼搭
             </Text>
           )}
         </div>

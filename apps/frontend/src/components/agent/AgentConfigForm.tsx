@@ -31,6 +31,33 @@ export const AgentConfigForm = ({
       onValuesChange={onValuesChange}
     >
       <Form.Item
+        name="name"
+        label="智能体名称"
+        rules={[
+          { required: true, message: '请输入智能体名称' },
+          { max: 255, message: '名称不能超过255个字符' },
+        ]}
+      >
+        <Input placeholder="请输入智能体名称" />
+      </Form.Item>
+
+      <Form.Item
+        name="description"
+        label="智能体描述"
+        rules={[
+          { required: true, message: '请输入智能体描述' },
+          { max: 1000, message: '描述不能超过1000个字符' },
+        ]}
+      >
+        <Input.TextArea
+          rows={3}
+          placeholder="请输入智能体描述"
+          showCount
+          maxLength={1000}
+        />
+      </Form.Item>
+
+      <Form.Item
         name="instructions"
         label="工作手册"
         rules={[

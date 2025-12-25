@@ -5,7 +5,7 @@ import { AgentConfigForm } from './AgentConfigForm';
 import { AgentConfigValidator } from './AgentConfigValidator';
 import { PermissionGuard } from '../permissions/PermissionGuard';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
-import type { AgentConfigInput, AgentConfigUpdate } from '../../api/management/types';
+import type { AgentConfigUpdate } from '../../api/management/types';
 import type { FormInstance } from 'antd';
 
 interface AgentConfigEditorProps {
@@ -22,6 +22,8 @@ const RealTimeValidator = ({
 }) => {
   const [currentConfig, setCurrentConfig] = useState<AgentConfigUpdate>({
     config: {
+      name: '',
+      description: '',
       instructions: '',
       tools: [],
       subagents: [],
@@ -32,6 +34,8 @@ const RealTimeValidator = ({
     const updateConfig = () => {
       setCurrentConfig({
         config: {
+          name: form.getFieldValue('name') || '',
+          description: form.getFieldValue('description') || '',
           instructions: form.getFieldValue('instructions') || '',
           tools: form.getFieldValue('tools') || [],
           subagents: form.getFieldValue('subagents') || [],
@@ -87,6 +91,8 @@ export const AgentConfigEditor = ({ agentId }: AgentConfigEditorProps) => {
   useEffect(() => {
     if (config && isInitialLoadRef.current) {
       form.setFieldsValue({
+        name: config.name || '',
+        description: config.description || '',
         instructions: config.instructions || '',
         tools: config.tools || [],
         subagents: config.subagents || [],
@@ -109,6 +115,8 @@ export const AgentConfigEditor = ({ agentId }: AgentConfigEditorProps) => {
 
           const configUpdate: AgentConfigUpdate = {
             config: {
+              name: values.name,
+              description: values.description,
               instructions: values.instructions,
               tools: values.tools || [],
               subagents: values.subagents || [],

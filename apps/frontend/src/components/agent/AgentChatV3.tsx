@@ -1,4 +1,4 @@
-import React, { createContext, memo, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   GlobalOutlined,
   SyncOutlined,
@@ -8,43 +8,30 @@ import {
   Actions,
   Bubble,
   Sender,
-  Think,
   ThoughtChain,
   XProvider,
 } from '@ant-design/x';
-import XMarkdown, { type ComponentProps } from '@ant-design/x-markdown';
-import type { MessageInfo, TransformMessage, XRequestOptions } from '@ant-design/x-sdk';
+import XMarkdown from '@ant-design/x-markdown';
+import type { MessageInfo } from '@ant-design/x-sdk';
 import {
-  AbstractChatProvider,
-  AbstractXRequestClass,
   useXChat,
 } from '@ant-design/x-sdk';
-import { Flex, Pagination } from 'antd';
+import { Flex } from 'antd';
 
 import { useAuth } from '../../contexts/AuthContext';
 import { useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet } from '../../api/runtime/agents/agents';
-import type { ChatMessage as ApiChatMessage } from '../../api/runtime/types';
 
-// ==================== Types ====================
+// 引入拆分后的模块
+import type { ChatMessage, ExecutionStep } from '../../lib/chat/types';
+import { AgentChatProvider } from '../../lib/chat/provider';
+import { convertHistoryToDefaultMessages, getThoughtChainItems } from '../../lib/chat/utils';
 
-interface AgentChatV3Props {
+// 组件特定的类型定义
+export interface AgentChatV3Props {
   agentId: number;
-}
-
-interface ChatInput {
-  message: string;
-  thread_id: string;
-  userAction?: string;
-}
-
-interface ChatOutput {
-  text: string;
-  thought_chain?: string; // 新增：思维链数据
-}
-
-interface ChatMessage {
-  content: { text: string; ext_text?: string };
-  role: string;
+  threadId?: string; // 可选的会话 ID
+  mode?: 'debug' | 'published'; // 运行模式：debug=编辑态配置，published=已发布配置
+  onMessageSuccess?: () => void; // 消息发送成功后的回调
 }
 
 // ==================== Style ====================
@@ -85,219 +72,6 @@ const styles = {
   },
 };
 
-// ==================== Request & Provider ====================
-
-class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutput> {
-  agentId: number;
-  token: string | null;
-  abortController: AbortController | null = null;
-  _isRequesting = false;
-
-  constructor(agentId: number, token: string | null, baseURL: string, options: XRequestOptions<ChatInput, ChatOutput>) {
-    super(baseURL, options);
-    this.agentId = agentId;
-    this.token = token;
-  }
-
-  get isRequesting(): boolean {
-    return this._isRequesting;
-  }
-
-  get manual(): boolean {
-    return true;
-  }
-
-  get asyncHandler(): Promise<any> {
-    return Promise.resolve();
-  }
-
-  get isTimeout(): boolean {
-    return false;
-  }
-
-  get isStreamTimeout(): boolean {
-    return false;
-  }
-
-  run(params?: ChatInput | undefined): void {
-    if (!params) return;
-
-    this._isRequesting = true;
-    this.abortController = new AbortController();
-    const { callbacks } = this.options;
-
-    // 使用相对路径，通过 Vite 代理转发到 runtime 服务
-    const url = `/api/runtime/agents/${this.agentId}/chat`;
-
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-    };
-    if (this.token) {
-      headers['Authorization'] = `Bearer ${this.token}`;
-    }
-
-    fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        message: params.message,
-        thread_id: params.thread_id,
-      }),
-      signal: this.abortController.signal,
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        if (!response.body) {
-          throw new Error('Response body is null');
-        }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-        let accumulatedText = '';
-        let accumulatedThoughtChain = '';
-
-        const processStream = async (): Promise<void> => {
-          try {
-            while (true) {
-              const { done, value } = await reader.read();
-
-              if (done) {
-                this._isRequesting = false;
-                callbacks?.onSuccess(
-                  [{ text: accumulatedText, thought_chain: accumulatedThoughtChain }],
-                  new Headers()
-                );
-                break;
-              }
-
-              buffer += decoder.decode(value, { stream: true });
-              const lines = buffer.split('\n');
-              buffer = lines.pop() || '';
-
-              for (const line of lines) {
-                if (line.startsWith('data: ')) {
-                  const data = line.slice(6).trim();
-                  if (data) {
-                    try {
-                      const parsed = JSON.parse(data);
-                      if (parsed.text) {
-                        accumulatedText += parsed.text;
-                        callbacks?.onUpdate?.({ text: parsed.text }, new Headers());
-                      }
-                      if (parsed.thought_chain) {
-                        accumulatedThoughtChain += parsed.thought_chain;
-                        // 关键：必须把 thought_chain 也通过 onUpdate 往下游派发，
-                        // 否则 transformMessage/contentRender 拿不到 ext_text，自然也不会展示思考过程
-                        callbacks?.onUpdate?.(
-                          { text: '', thought_chain: parsed.thought_chain } as ChatOutput,
-                          new Headers()
-                        );
-                      }
-                    } catch (e) {
-                      // 如果不是JSON，可能是纯文本
-                      accumulatedText += data;
-                      callbacks?.onUpdate?.({ text: data }, new Headers());
-                    }
-                  }
-                }
-              }
-            }
-          } catch (error) {
-            this._isRequesting = false;
-            callbacks?.onError(error as Error);
-          }
-        };
-
-        processStream();
-      })
-      .catch((error) => {
-        this._isRequesting = false;
-        callbacks?.onError(error);
-      });
-  }
-
-  abort(): void {
-    if (this.abortController) {
-      this.abortController.abort();
-      this.abortController = null;
-    }
-  }
-}
-
-class AgentChatProvider extends AbstractChatProvider<ChatMessage, ChatInput, ChatOutput> {
-  agentId: number;
-  token: string | null;
-  threadId: string;
-
-  constructor(agentId: number, token: string | null, threadId: string, baseURL: string) {
-    super({
-      request: new AgentChatRequest(agentId, token, baseURL, {}),
-    });
-    this.agentId = agentId;
-    this.token = token;
-    this.threadId = threadId;
-  }
-
-  transformParams(requestParams: Partial<ChatInput>, options: XRequestOptions<ChatInput, ChatOutput>): ChatInput {
-    if (typeof requestParams !== 'object') {
-      throw new Error('requestParams must be an object');
-    }
-
-    if (requestParams.userAction === 'retry') {
-      const messages = this.getMessages();
-      const queryMessage = (messages || [])?.reverse().find(({ role }) => {
-        return role === 'user';
-      });
-
-      return {
-        message: queryMessage?.content?.text || '',
-        thread_id: this.threadId,
-        ...(options?.params || {}),
-        ...(requestParams || {}),
-      } as ChatInput;
-    }
-
-    return {
-      message: requestParams.message || '',
-      thread_id: this.threadId,
-      ...(options?.params || {}),
-      ...(requestParams || {}),
-    } as ChatInput;
-  }
-
-  transformLocalMessage(requestParams: Partial<ChatInput>): ChatMessage {
-    return {
-      content: { text: requestParams.message || '' },
-      role: 'user',
-    };
-  }
-
-  transformMessage(info: TransformMessage<ChatMessage, ChatOutput>): ChatMessage {
-    const { originMessage, chunk } = info || {};
-
-    if (!chunk) {
-      return {
-        content: originMessage?.content || { text: '' },
-        role: 'assistant',
-      };
-    }
-
-    const content = originMessage?.content || { text: '', ext_text: '' };
-    const nextText = content.text + (chunk.text || '');
-    const nextExtText = (content.ext_text || '') + (chunk.thought_chain || '');
-    return {
-      content: {
-        text: nextText,
-        ext_text: nextExtText,
-      },
-      role: 'assistant',
-    };
-  }
-}
-
 // ==================== Context ====================
 const ChatContext = createContext<{
   onReload?: ReturnType<typeof useXChat>['onReload'];
@@ -308,38 +82,6 @@ const MessageContext = createContext<{
 }>({} as const);
 
 // ==================== Sub Components ====================
-const ThinkComponent = memo((props: ComponentProps) => {
-  const [title, setTitle] = useState('深度思考中...');
-  const [loading, setLoading] = useState(true);
-  const [expanded, setExpanded] = useState(true);
-  const { chatStatus } = useContext(MessageContext);
-
-  useEffect(() => {
-    if (props.streamStatus === 'done') {
-      setTitle('深度思考完成');
-      setLoading(false);
-      // 思考完成后自动折叠
-      setExpanded(false);
-    } else if (chatStatus === 'abort') {
-      setTitle('思考已中止');
-      setLoading(false);
-    } else if (chatStatus === 'error') {
-      setTitle('思考出错');
-      setLoading(false);
-    }
-  }, [props.streamStatus, chatStatus]);
-
-  return (
-    <Think
-      title={title}
-      loading={loading}
-      expanded={expanded}
-      onExpand={setExpanded}
-    >
-      {props.children}
-    </Think>
-  );
-});
 
 const Footer: React.FC<{
   id?: number | string;
@@ -349,10 +91,6 @@ const Footer: React.FC<{
   const context = useContext(ChatContext);
 
   const Items = [
-    {
-      key: 'pagination',
-      actionRender: <Pagination simple total={1} pageSize={1} />,
-    },
     {
       key: 'retry',
       label: '重新生成',
@@ -376,40 +114,17 @@ const Footer: React.FC<{
   ) : null;
 };
 
-// ==================== Helper Functions ====================
-/**
- * 将 API 返回的聊天历史消息转换为 useXChat 需要的格式
- */
-const convertHistoryToDefaultMessages = (
-  apiMessages: ApiChatMessage[]
-): Array<{ id: number | string; message: ChatMessage; status: 'success' }> => {
-  return apiMessages.map((apiMsg, index) => {
-    const content = apiMsg.content as { text?: string; ext_text?: string };
-    return {
-      id: `history-${index}`, // 为历史消息生成唯一 ID
-      message: {
-        content: {
-          text: content.text || '',
-          ext_text: content.ext_text || '',
-        },
-        role: apiMsg.role,
-      },
-      status: 'success' as const,
-    };
-  });
-};
-
 // ==================== Main Component ====================
-const AgentChatV3: React.FC<AgentChatV3Props> = ({ agentId }) => {
+const AgentChatV3: React.FC<AgentChatV3Props> = ({ agentId, threadId: propThreadId, mode = 'published', onMessageSuccess }) => {
   const { user, token } = useAuth();
-  const threadId = user?.id?.toString() || 'anonymous';
+  const threadId = propThreadId || user?.id?.toString() || 'anonymous';
 
   const [inputValue, setInputValue] = useState('');
 
   // ==================== Load Chat History ====================
   const { data: chatHistory } = useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet(
     agentId,
-    { thread_id: threadId },
+    { thread_id: threadId, mode: mode },
     {
       query: {
         enabled: !!agentId && !!threadId,
@@ -424,10 +139,11 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({ agentId }) => {
       new AgentChatProvider(
         agentId,
         token,
+        mode,
         threadId,
         window.location.origin // 使用当前 origin，实际请求使用相对路径通过 Vite 代理
       ),
-    [agentId, token, threadId]
+    [agentId, token, mode, threadId]
   );
 
   // ==================== Chat Hook ====================
@@ -443,6 +159,16 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({ agentId }) => {
       role: 'assistant',
     }),
   });
+
+  // ==================== Refresh Sidebar Logic ====================
+  const lastIsRequesting = React.useRef(isRequesting);
+  useEffect(() => {
+    // 当请求从 true 变为 false 时，认为消息发送成功（或结束）
+    if (lastIsRequesting.current && !isRequesting) {
+      onMessageSuccess?.();
+    }
+    lastIsRequesting.current = isRequesting;
+  }, [isRequesting, onMessageSuccess]);
 
   // ==================== Load History Messages ====================
   // 使用 useMemo 确保只在数据变化时计算历史消息
@@ -523,18 +249,30 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({ agentId }) => {
       contentRender: (content, { status }) => {
         const normalized =
           typeof content === 'string'
-            ? { text: content, ext_text: '' }
-            : ((content ?? {}) as { text?: string; ext_text?: string });
-        const markdownText = `${normalized.ext_text ? `<think>\n\n${normalized.ext_text}${normalized.text ? '\n\n</think>\n\n' : ''}` : ''}${normalized.text || ''}`;
+            ? { text: content, execution_steps: [] }
+            : ((content ?? {}) as { 
+                text?: string; 
+                execution_steps?: ExecutionStep[];
+              });
+
+        const executionSteps = normalized.execution_steps || [];
+        const thoughtChainItems = getThoughtChainItems(executionSteps, status);
+
         return (
           <MessageContext.Provider value={{ chatStatus: status }}>
-            <XMarkdown
-              content={markdownText as string}
-              components={{
-                think: ThinkComponent,
-              }}
-              streaming={{ hasNextChunk: status === 'updating', enableAnimation: true }}
-            />
+            <div>
+              {thoughtChainItems.length > 0 && (
+                <div style={{ marginBottom: 8 }}>
+                  <ThoughtChain items={thoughtChainItems} />
+                </div>
+              )}
+              {normalized.text && (
+                <XMarkdown 
+                  content={normalized.text}
+                  streaming={{ hasNextChunk: status === 'updating', enableAnimation: true }}
+                />
+              )}
+            </div>
           </MessageContext.Provider>
         );
       },
@@ -581,43 +319,63 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({ agentId }) => {
                 <Flex
                   vertical
                   style={{
-                    maxWidth: 840,
+                    width: '100%',
                     height: '100%',
                     justifyContent: 'center',
                     alignItems: 'center',
+                    paddingBottom: '15vh', // 使其略微偏上
                   }}
-                  gap={16}
+                  gap={24}
                 >
-                  <div style={{ fontSize: 16, color: '#666' }}>
-                    开始与智能体对话
+                  <div style={{ fontSize: 24, fontWeight: 600, color: '#1a1a1a' }}>
+                    有什么我可以帮你的吗？
+                  </div>
+                  <div style={{ width: '100%', maxWidth: 720 }}>
+                    <Sender
+                      value={inputValue}
+                      onSubmit={() => {
+                        handleSend(inputValue);
+                      }}
+                      onChange={setInputValue}
+                      loading={isRequesting}
+                      placeholder="输入消息开始对话..."
+                      style={{ 
+                        boxShadow: '0 2px 12px rgba(0, 0, 0, 0.08)',
+                        borderRadius: 12,
+                        padding: '8px'
+                      }}
+                    />
                   </div>
                 </Flex>
               )}
               </div>
             </div>
 
-            <Flex
-              vertical
-              gap={12}
-              justify="center"
-              style={{
-                marginInline: 24,
-              }}
-            >
-              <Sender
-                value={inputValue}
-                onSubmit={() => {
-                  handleSend(inputValue);
+            {messages?.length > 0 && (
+              <Flex
+                vertical
+                gap={12}
+                justify="center"
+                style={{
+                  marginInline: 24,
+                  paddingBottom: 24,
                 }}
-                onChange={setInputValue}
-                onCancel={() => {
-                  abort();
-                }}
-                loading={isRequesting}
-                style={styles.sender}
-                placeholder="输入消息..."
-              />
-            </Flex>
+              >
+                <Sender
+                  value={inputValue}
+                  onSubmit={() => {
+                    handleSend(inputValue);
+                  }}
+                  onChange={setInputValue}
+                  onCancel={() => {
+                    abort();
+                  }}
+                  loading={isRequesting}
+                  style={styles.sender}
+                  placeholder="输入消息..."
+                />
+              </Flex>
+            )}
           </div>
         </div>
       </ChatContext.Provider>

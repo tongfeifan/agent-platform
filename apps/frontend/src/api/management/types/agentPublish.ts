@@ -5,10 +5,13 @@
  * Agent Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { AgentPublishVersion } from './agentPublishVersion';
 
 /**
  * 发布智能体请求 Schema
+
+如果 version 为空，则自动生成下一个正式版本号（Y+1，Z=0）
  */
 export interface AgentPublish {
-  version: string;
+  version?: AgentPublishVersion;
 }

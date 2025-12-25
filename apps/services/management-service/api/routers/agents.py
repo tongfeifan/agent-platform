@@ -21,6 +21,7 @@ from schemas.agent import (
     AgentUpdate,
 )
 from services.agent_service import AgentService
+from services.publish_service import PublishService
 
 router = APIRouter()
 
@@ -157,11 +158,16 @@ async def publish_agent(
     db: Session = Depends(get_db),
     agent_and_role: tuple[Agent, WorkspaceRole] = Depends(require_agent_write),
 ) -> AgentResponse:
-    """发布智能体（需要DEVELOPER权限）"""
+    """发布智能体（需要DEVELOPER权限）
+    
+    如果 version 为空，则自动生成下一个正式版本号（Y+1，Z=0）
+    如果指定 version，则验证版本号必须大于当前版本号
+    """
     agent, _ = agent_and_role
-    service = AgentService(db)
-    published_agent = service.publish_agent(agent_id, publish_data.version)
-    return _agent_to_response(published_agent, service)
+    publish_service = PublishService(db)
+    agent_service = AgentService(db)
+    published_agent = publish_service.publish_agent(agent_id, publish_data.version)
+    return _agent_to_response(published_agent, agent_service)
 
 
 @router.post("/{agent_id}/unpublish", response_model=AgentResponse)

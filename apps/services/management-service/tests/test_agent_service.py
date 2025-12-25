@@ -264,11 +264,16 @@ class TestAgentService:
         assert "Agent not found" in exc_info.value.detail
 
     def test_publish_agent_success(self, db_session: Session, test_workspace: int):
-        """测试成功发布智能体"""
+        """测试成功发布智能体 - 应创建版本快照"""
         from packages.common.schemas.agent_config import AgentConfig
+        from packages.common.repositories.agent_version_repository import AgentVersionRepository
 
         service = AgentService(db_session)
+        version_repo = AgentVersionRepository(db_session)
+        
         config = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             instructions="Test instructions",
         )
         agent_data = AgentCreate(
@@ -288,13 +293,26 @@ class TestAgentService:
         assert published_agent.version == version
         assert published_agent.published_at is not None
         assert isinstance(published_agent.published_at, datetime)
+        assert published_agent.published_version_id is not None
+        
+        # 验证创建了版本记录
+        agent_version = version_repo.get(published_agent.published_version_id)
+        assert agent_version is not None
+        assert agent_version.agent_id == created_agent.id
+        assert agent_version.version == version
+        assert agent_version.config is not None
 
-    def test_publish_agent_already_published(self, db_session: Session, test_workspace: int):
-        """测试发布已经发布的智能体"""
+    def test_publish_agent_new_version_replaces_old(self, db_session: Session, test_workspace: int):
+        """测试发布新版本会取消旧版本 - 只保留一个发布版本"""
         from packages.common.schemas.agent_config import AgentConfig
+        from packages.common.repositories.agent_version_repository import AgentVersionRepository
 
         service = AgentService(db_session)
+        version_repo = AgentVersionRepository(db_session)
+        
         config = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             instructions="Test instructions",
         )
         agent_data = AgentCreate(
@@ -306,14 +324,28 @@ class TestAgentService:
         created_agent = service.create_agent(agent_data)
         
         # 第一次发布
-        service.publish_agent(created_agent.id, "1.0.0")
+        published_v1 = service.publish_agent(created_agent.id, "1.0.0")
+        v1_version_id = published_v1.published_version_id
         
-        # 尝试再次发布
-        with pytest.raises(HTTPException) as exc_info:
-            service.publish_agent(created_agent.id, "2.0.0")
+        assert published_v1.status == AgentStatus.PUBLISHED
+        assert published_v1.version == "1.0.0"
         
-        assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
-        assert "Agent is already published" in exc_info.value.detail
+        # 发布新版本
+        published_v2 = service.publish_agent(created_agent.id, "2.0.0")
+        
+        assert published_v2.status == AgentStatus.PUBLISHED
+        assert published_v2.version == "2.0.0"
+        assert published_v2.published_version_id != v1_version_id
+        
+        # 验证两个版本记录都存在（历史保留）
+        v1_record = version_repo.get(v1_version_id)
+        v2_record = version_repo.get(published_v2.published_version_id)
+        assert v1_record is not None
+        assert v2_record is not None
+        
+        # 但只有 v2 是当前发布版本
+        agent = service.get_agent(created_agent.id)
+        assert agent.published_version_id == published_v2.published_version_id
 
     def test_publish_agent_not_found(self, db_session: Session):
         """测试发布不存在的智能体"""
@@ -326,11 +358,16 @@ class TestAgentService:
         assert "Agent not found" in exc_info.value.detail
 
     def test_unpublish_agent_success(self, db_session: Session, test_workspace: int):
-        """测试成功取消发布智能体"""
+        """测试成功取消发布智能体 - 清除发布版本关联"""
         from packages.common.schemas.agent_config import AgentConfig
+        from packages.common.repositories.agent_version_repository import AgentVersionRepository
 
         service = AgentService(db_session)
+        version_repo = AgentVersionRepository(db_session)
+        
         config = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             instructions="Test instructions",
         )
         agent_data = AgentCreate(
@@ -342,14 +379,72 @@ class TestAgentService:
         created_agent = service.create_agent(agent_data)
         
         # 先发布
-        service.publish_agent(created_agent.id, "1.0.0")
+        published_agent = service.publish_agent(created_agent.id, "1.0.0")
+        version_id = published_agent.published_version_id
         
         # 取消发布
         unpublished_agent = service.unpublish_agent(created_agent.id)
         
         assert unpublished_agent.status == AgentStatus.DRAFT
         assert unpublished_agent.published_at is None
+        assert unpublished_agent.published_version_id is None
+        
+        # 验证版本记录仍然存在（历史保留）
+        version_record = version_repo.get(version_id)
+        assert version_record is not None
 
+    def test_config_modification_not_affect_published_version(self, db_session: Session, test_workspace: int):
+        """测试配置修改不影响已发布版本 - 验证配置隔离"""
+        from packages.common.schemas.agent_config import AgentConfig
+        from packages.common.repositories.agent_version_repository import AgentVersionRepository
+
+        service = AgentService(db_session)
+        version_repo = AgentVersionRepository(db_session)
+        
+        # 创建并发布
+        config = AgentConfig(
+            name="Original Config",
+            description="Original Description",
+            instructions="Original instructions",
+        )
+        agent_data = AgentCreate(
+            name="Test Agent",
+            description="Test Description",
+            workspace_id=test_workspace,
+            config=config,
+        )
+        created_agent = service.create_agent(agent_data)
+        published_agent = service.publish_agent(created_agent.id, "1.0.0")
+        
+        # 获取已发布版本的配置快照
+        version_record = version_repo.get(published_agent.published_version_id)
+        original_config = version_record.config
+        
+        # 修改 Agent 配置
+        new_config = AgentConfig(
+            name="Modified Config",
+            description="Modified Description",
+            instructions="Modified instructions",
+        )
+        service.update_agent_config(created_agent.id, new_config)
+        
+        # 获取修改后的 Agent
+        updated_agent = service.get_agent(created_agent.id)
+        updated_agent_config = service.get_agent_config(created_agent.id)
+        
+        # 验证 Agent 的配置已修改
+        assert updated_agent_config.name == "Modified Config"
+        
+        # 验证已发布版本的配置未受影响（配置隔离）
+        version_record_after = version_repo.get(published_agent.published_version_id)
+        assert version_record_after.config == original_config
+        
+        # 进一步验证配置内容
+        from packages.common.config.config_manager import deserialize_full_config, extract_user_config
+        published_config = extract_user_config(deserialize_full_config(version_record_after.config))
+        assert published_config.name == "Original Config"
+        assert published_config.instructions == "Original instructions"
+    
     def test_unpublish_agent_already_draft(self, db_session: Session, test_workspace: int):
         """测试取消发布已经是草稿状态的智能体"""
         service = AgentService(db_session)
@@ -383,6 +478,8 @@ class TestAgentService:
 
         service = AgentService(db_session)
         config = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             instructions="Test instructions",
         )
         agent_data = AgentCreate(
@@ -414,6 +511,8 @@ class TestAgentService:
         from packages.common.schemas.agent_config import AgentConfig, ToolConfig
 
         return AgentConfig(
+            name="Sample Agent",
+            description="Sample Description",
             tools=[
                 ToolConfig(
                     name="search",
@@ -461,6 +560,8 @@ class TestAgentService:
 
         service = AgentService(db_session)
         user_config = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             instructions="Test instructions",
         )
         agent_data = AgentCreate(
@@ -483,9 +584,12 @@ class TestAgentService:
         """测试更新智能体时系统配置被保护"""
         from packages.common.config.config_manager import deserialize_full_config, extract_system_config
         from packages.common.config.system_config import get_system_config
+        from packages.common.schemas.agent_config import AgentConfig
 
         service = AgentService(db_session)
         user_config = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             instructions="Initial instructions",
         )
         agent_data = AgentCreate(
@@ -502,6 +606,8 @@ class TestAgentService:
 
         # 更新用户配置
         updated_user_config = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             instructions="Updated instructions",
         )
         update_data = AgentUpdate(config=updated_user_config)
@@ -519,6 +625,8 @@ class TestAgentService:
 
         service = AgentService(db_session)
         invalid_config = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             instructions="",  # 空字符串
         )
 
@@ -541,6 +649,8 @@ class TestAgentService:
 
         service = AgentService(db_session)
         invalid_config = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             tools=[
                 ToolConfig(name="search", type="api", description="Search tool"),
             ],
@@ -631,7 +741,7 @@ class TestAgentService:
         assert exc_info.value.status_code == status.HTTP_404_NOT_FOUND
 
     def test_get_agent_config_no_config(self, db_session: Session, test_workspace: int):
-        """测试获取没有配置的智能体"""
+        """测试获取没有配置的智能体（现在会自动创建默认配置）"""
         service = AgentService(db_session)
         agent_data = AgentCreate(
             name="Test Agent",
@@ -642,10 +752,16 @@ class TestAgentService:
 
         config = service.get_agent_config(created_agent.id)
 
-        assert config is None
+        # 现在即使不提供 config，也会自动创建默认配置
+        assert config is not None
+        assert config.name == "Test Agent"
+        assert config.description == "Test Description"
+        assert config.instructions == ""  # 默认配置的 instructions 是空的
+        assert config.tools == []
+        assert config.subagents == []
 
     def test_publish_agent_without_config(self, db_session: Session, test_workspace: int):
-        """测试发布没有配置的智能体（应该失败）"""
+        """测试发布没有有效配置的智能体（应该失败，因为 instructions 为空）"""
         service = AgentService(db_session)
         agent_data = AgentCreate(
             name="Test Agent",
@@ -654,10 +770,11 @@ class TestAgentService:
         )
         created_agent = service.create_agent(agent_data)
 
-        with pytest.raises(HTTPException) as exc_info:
+        # 现在即使不提供 config，也会自动创建默认配置，但 instructions 是空的
+        # 发布时会因为验证失败而抛出 ValueError
+        with pytest.raises(ValueError) as exc_info:
             service.publish_agent(created_agent.id, "1.0.0")
-        assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
-        assert "Agent config is required for publishing" in exc_info.value.detail
+        assert "Instructions cannot be empty" in str(exc_info.value)
 
     def test_publish_agent_with_config(self, db_session: Session, test_workspace: int, sample_config):
         """测试发布带配置的智能体"""
@@ -710,6 +827,8 @@ class TestAgentService:
 
         service = AgentService(db_session)
         config_with_subagents = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             tools=[
                 ToolConfig(name="search", type="api", description="Search tool"),
                 ToolConfig(name="calculator", type="function", description="Calculator tool"),
@@ -784,6 +903,8 @@ class TestAgentService:
         created_agent = service.create_agent(agent_data)
 
         invalid_config = AgentConfig(
+            name="Test Agent Config",
+            description="Test Description",
             instructions="",  # 无效：空指令
         )
 

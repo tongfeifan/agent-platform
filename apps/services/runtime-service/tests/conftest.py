@@ -117,6 +117,8 @@ def test_workspace(db_session: Session, test_user: User) -> Workspace:
 def sample_agent_config() -> AgentConfig:
     """创建示例智能体配置"""
     return AgentConfig(
+        name="Test Agent",
+        description="Test Description",
         instructions="You are a helpful assistant.",
         tools=[],
         subagents=[],
@@ -152,7 +154,9 @@ def test_agent(db_session: Session, test_workspace: Workspace, sample_agent_conf
 @pytest.fixture
 def published_agent(db_session: Session, test_workspace: Workspace, sample_agent_config: AgentConfig) -> Agent:
     """创建已发布的测试智能体"""
+    from datetime import datetime, timezone
     from packages.common.repositories.agent_repository import AgentRepository
+    from packages.common.models.agent_version import AgentVersion
     
     # 合并用户配置和系统配置
     system_config = get_system_config()
@@ -166,12 +170,30 @@ def published_agent(db_session: Session, test_workspace: Workspace, sample_agent
         name="Published Agent",
         description="Published Description",
         workspace_id=test_workspace.id,
-        status=AgentStatus.PUBLISHED,
+        status=AgentStatus.DRAFT,  # 先创建为 DRAFT
         version="1.0.0",
         config=config_dict,
     )
     db_session.add(agent)
     db_session.commit()
     db_session.refresh(agent)
+    
+    # 创建 AgentVersion 记录（模拟发布过程）
+    agent_version = AgentVersion(
+        agent_id=agent.id,
+        version="1.0.0",
+        config=config_dict,
+        published_at=datetime.now(timezone.utc),
+    )
+    db_session.add(agent_version)
+    db_session.commit()
+    db_session.refresh(agent_version)
+    
+    # 更新 agent 状态为 PUBLISHED 并设置 published_version_id
+    agent.status = AgentStatus.PUBLISHED
+    agent.published_version_id = agent_version.id
+    db_session.commit()
+    db_session.refresh(agent)
+    
     return agent
 

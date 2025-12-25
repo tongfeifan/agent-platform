@@ -20,7 +20,8 @@ help:
 	@echo "  make docs         - Generate API documentation for all services"
 	@echo "  make docs-management - Generate API documentation for management service"
 	@echo "  make docs-runtime    - Generate API documentation for runtime service"
-	@echo "  make generate-frontend-api - Generate frontend API code from OpenAPI docs"
+	@echo "  make clean-frontend-api - Clean generated frontend API code"
+	@echo "  make generate-frontend-api - Generate frontend API code from OpenAPI docs (force regenerate)"
 
 # 安装所有依赖
 install:
@@ -84,8 +85,16 @@ docs-runtime:
 	@echo "Generating API documentation for runtime service..."
 	uv run python scripts/generate_docs.py runtime
 
-# 生成前端API代码
-generate-frontend-api:
+# 清理前端生成的API代码
+clean-frontend-api:
+	@echo "Cleaning generated frontend API code..."
+	@if [ -d "$(FRONTEND_DIR)" ] && [ -f "$(FRONTEND_DIR)/package.json" ]; then \
+		cd $(FRONTEND_DIR) && npx orval --clean --config ../../orval.config.js || true; \
+		echo "Cleaned generated API files"; \
+	fi
+
+# 生成前端API代码（强制重新生成）
+generate-frontend-api: clean-frontend-api
 	@echo "Generating frontend API code from OpenAPI docs..."
 	@if [ -d "$(FRONTEND_DIR)" ] && [ -f "$(FRONTEND_DIR)/package.json" ]; then \
 		cd $(FRONTEND_DIR) && npm run generate:api; \

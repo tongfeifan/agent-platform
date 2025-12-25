@@ -22,8 +22,12 @@ import type {
 import type {
   ChatHistoryResponse,
   ChatRequest,
+  GetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetParams,
   GetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetParams,
-  HTTPValidationError
+  GetPublishedAgentsApiRuntimeAgentsPublishedGetParams,
+  HTTPValidationError,
+  PublishedAgentResponse,
+  ThreadListResponse
 } from '.././types';
 
 import { customInstance } from '../../mutator';
@@ -39,7 +43,80 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
+ * 获取已发布的智能体列表
+ * @summary Get Published Agents
+ */
+export const getPublishedAgentsApiRuntimeAgentsPublishedGet = (
+    params?: GetPublishedAgentsApiRuntimeAgentsPublishedGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PublishedAgentResponse[]>(
+      {url: `/api/runtime/agents/published`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetPublishedAgentsApiRuntimeAgentsPublishedGetQueryKey = (params?: GetPublishedAgentsApiRuntimeAgentsPublishedGetParams,) => {
+    return [
+    `/api/runtime/agents/published`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetPublishedAgentsApiRuntimeAgentsPublishedGetQueryOptions = <TData = Awaited<ReturnType<typeof getPublishedAgentsApiRuntimeAgentsPublishedGet>>, TError = ErrorType<HTTPValidationError>>(params?: GetPublishedAgentsApiRuntimeAgentsPublishedGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentsApiRuntimeAgentsPublishedGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublishedAgentsApiRuntimeAgentsPublishedGetQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublishedAgentsApiRuntimeAgentsPublishedGet>>> = ({ signal }) => getPublishedAgentsApiRuntimeAgentsPublishedGet(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentsApiRuntimeAgentsPublishedGet>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublishedAgentsApiRuntimeAgentsPublishedGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPublishedAgentsApiRuntimeAgentsPublishedGet>>>
+export type GetPublishedAgentsApiRuntimeAgentsPublishedGetQueryError = ErrorType<HTTPValidationError>
+
+
+/**
+ * @summary Get Published Agents
+ */
+
+export function useGetPublishedAgentsApiRuntimeAgentsPublishedGet<TData = Awaited<ReturnType<typeof getPublishedAgentsApiRuntimeAgentsPublishedGet>>, TError = ErrorType<HTTPValidationError>>(
+ params?: GetPublishedAgentsApiRuntimeAgentsPublishedGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentsApiRuntimeAgentsPublishedGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublishedAgentsApiRuntimeAgentsPublishedGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+/**
  * 与智能体聊天（流式响应，适配 antdesign/x）
+
+mode 参数说明：
+- "published": 使用已发布版本的配置（默认）
+- "debug": 使用当前编辑态的配置（用于调试未发布的 agent）
  * @summary Chat Agent
  */
 export const chatAgentApiRuntimeAgentsAgentIdChatPost = (
@@ -106,6 +183,10 @@ export const useChatAgentApiRuntimeAgentsAgentIdChatPost = <TError = ErrorType<H
     }
     /**
  * 获取聊天历史
+
+mode 参数说明：
+- "debug": 获取调试模式的聊天记录（默认）
+- "published": 获取发布模式的聊天记录
  * @summary Get Chat History
  */
 export const getChatHistoryApiRuntimeAgentsAgentIdChathistoryGet = (
@@ -167,6 +248,79 @@ export function useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet<TData = A
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetQueryOptions(agentId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+/**
+ * 获取智能体的会话列表
+ * @summary Get Agent Threads
+ */
+export const getAgentThreadsApiRuntimeAgentsAgentIdThreadsGet = (
+    agentId: number,
+    params?: GetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<ThreadListResponse>(
+      {url: `/api/runtime/agents/${agentId}/threads`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey = (agentId?: number,
+    params?: GetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetParams,) => {
+    return [
+    `/api/runtime/agents/${agentId}/threads`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryOptions = <TData = Awaited<ReturnType<typeof getAgentThreadsApiRuntimeAgentsAgentIdThreadsGet>>, TError = ErrorType<HTTPValidationError>>(agentId: number,
+    params?: GetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentThreadsApiRuntimeAgentsAgentIdThreadsGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey(agentId,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentThreadsApiRuntimeAgentsAgentIdThreadsGet>>> = ({ signal }) => getAgentThreadsApiRuntimeAgentsAgentIdThreadsGet(agentId,params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(agentId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentThreadsApiRuntimeAgentsAgentIdThreadsGet>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentThreadsApiRuntimeAgentsAgentIdThreadsGet>>>
+export type GetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryError = ErrorType<HTTPValidationError>
+
+
+/**
+ * @summary Get Agent Threads
+ */
+
+export function useGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGet<TData = Awaited<ReturnType<typeof getAgentThreadsApiRuntimeAgentsAgentIdThreadsGet>>, TError = ErrorType<HTTPValidationError>>(
+ agentId: number,
+    params?: GetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentThreadsApiRuntimeAgentsAgentIdThreadsGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryOptions(agentId,params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

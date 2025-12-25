@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.routers import api_router
 from packages.common.config.env import load_env
 from packages.common.database.init_db import init_db
-from services.utils import clean_invalid_proxies
+from services.proxy_utils import clean_invalid_proxies
 
 # 在导入其他模块之前加载环境变量
 load_env()

@@ -34,10 +34,13 @@ class Agent(BaseModel):
     )
     version = Column(String(50), nullable=True)
     published_at = Column(DateTime, nullable=True)
+    published_version_id = Column(Integer, ForeignKey("agent_versions.id"), nullable=True, index=True)
 
-    # 配置字段 - 使用 JSON 存储完整配置
+    # 配置字段 - 使用 JSON 存储完整配置（编辑态）
     config = Column(JSON, nullable=True)
 
     # 关系
     workspace = relationship("Workspace", back_populates="agents")
+    versions = relationship("AgentVersion", back_populates="agent", foreign_keys="AgentVersion.agent_id")
+    published_version = relationship("AgentVersion", foreign_keys=[published_version_id], uselist=False)
 
