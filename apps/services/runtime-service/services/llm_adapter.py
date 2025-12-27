@@ -171,7 +171,7 @@ def create_subagents(
 
 
 def create_checkpointer() -> Any:
-    """创建 checkpointer，根据环境选择 SQLite 或 PostgreSQL
+    """创建 checkpointer，根据环境选择 SQLite 或 MySQL
     
     注意：SqliteSaver.from_conn_string() 返回一个 context manager。
     为了在整个 agent 生命周期内保持 checkpointer 打开，我们使用 MemorySaver 作为替代。
@@ -179,6 +179,9 @@ def create_checkpointer() -> Any:
     
     Returns:
         Checkpointer 实例
+        
+    Raises:
+        ValueError: 如果 DATABASE_URL 格式不支持
     """
     database_url = os.getenv("DATABASE_URL")
     
@@ -186,18 +189,29 @@ def create_checkpointer() -> Any:
         # 开发环境：使用 MemorySaver（内存存储，不持久化）
         from langgraph.checkpoint.memory import MemorySaver
         return MemorySaver()
-    else:
-        # 生产环境：使用 PostgreSQL（延迟导入）
+    elif database_url.startswith("mysql"):
+        # 生产环境：使用 MySQL（延迟导入）
         try:
-            from langgraph.checkpoint.postgres import PostgresSaver
+            from langgraph.checkpoint.mysql.pymysql import PyMySQLSaver
         except ImportError as e:
             raise ImportError(
-                "PostgreSQL checkpointer requires psycopg. "
-                "Install it with: uv pip install psycopg-binary"
+                "MySQL checkpointer requires langgraph-checkpoint-mysql. "
+                "Install it with: uv pip install langgraph-checkpoint-mysql"
             ) from e
         
-        engine = create_engine(database_url, pool_pre_ping=True)
-        return PostgresSaver(engine)
+        checkpointer = PyMySQLSaver.from_conn_string(database_url)
+        # 首次使用时创建表
+        try:
+            checkpointer.setup()
+        except Exception:
+            # 如果表已存在，忽略错误
+            pass
+        return checkpointer
+    else:
+        raise ValueError(
+            f"Unsupported database URL format: {database_url}. "
+            "Supported formats: sqlite:///... or mysql://..."
+        )
 
 
 def create_tools_from_config(tool_configs: list[ToolConfig]) -> list[Any]:

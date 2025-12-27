@@ -14,7 +14,7 @@ dependencies = [
     "langchain-community>=0.0.20",
     "langgraph>=0.0.20",
     "langgraph-checkpoint-sqlite>=0.0.5",
-    "langgraph-checkpoint-postgres>=0.0.5",
+    "langgraph-checkpoint-mysql>=0.1.0",
     "deepagents>=0.1.0",
     "langsmith>=0.1.0",
     "common",

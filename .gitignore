@@ -20,3 +20,7 @@ docs/*/index.html
 .env
 .env.local
 .env.*.local
+
+# Ops directory - sensitive files
+ops/.env
+ops/data/

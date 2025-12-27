@@ -5,8 +5,9 @@ description = "Common database package for agent platform"
 requires-python = ">=3.12"
 dependencies = [
     "sqlalchemy>=2.0.0",
-    "psycopg2-binary>=2.9.0",
+    "pymysql>=1.1.0",
     "python-dotenv>=1.0.0",
+    "alembic>=1.13.0",
 ]
 
 [build-system]

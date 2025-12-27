@@ -2,13 +2,11 @@ import { Typography, Input, Button, Select, Space, message } from 'antd';
 import { ThunderboltOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { useAgents } from '../../hooks/useAgents';
 import { usePermissions } from '../../hooks/usePermissions';
 import { PermissionGuard } from '../../components/permissions/PermissionGuard';
 import { AgentCreateModal } from '../../components/agent/AgentCreateModal';
-import { QUERY_KEYS } from '../../constants';
 import type { AgentCreate } from '../../api/management/types';
 
 const { Title, Text } = Typography;
@@ -22,7 +20,6 @@ const MODEL_OPTIONS = [
 
 export const AgentCreatePage = () => {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   const { createAgent, isCreating, refreshAgents } = useAgents(currentWorkspace?.id ?? null);
   const { canEdit } = usePermissions(currentWorkspace?.id ?? null);

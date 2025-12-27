@@ -91,7 +91,7 @@ make test        # 运行测试
 
 - FastAPI - Web 框架
 - SQLAlchemy - ORM
-- SQLite (开发) / PostgreSQL (生产)
+- SQLite (开发) / MySQL (生产)
 - uv - Python 包管理
 
 ## 环境变量

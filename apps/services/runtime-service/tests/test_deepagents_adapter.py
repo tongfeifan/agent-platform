@@ -388,16 +388,16 @@ class TestCreateCheckpointer:
         
         assert checkpointer is not None
 
-    def test_create_checkpointer_postgres(self, monkeypatch):
-        """测试创建 PostgreSQL checkpointer"""
-        monkeypatch.setenv("DATABASE_URL", "postgresql://user:pass@localhost/db")
+    def test_create_checkpointer_mysql(self, monkeypatch):
+        """测试创建 MySQL checkpointer"""
+        monkeypatch.setenv("DATABASE_URL", "mysql://user:pass@localhost/db")
         
         try:
             checkpointer = create_checkpointer()
             assert checkpointer is not None
         except ImportError:
-            # 如果没有安装 psycopg，这是预期的
-            pytest.skip("PostgreSQL checkpointer requires psycopg")
+            # 如果没有安装 langgraph-checkpoint-mysql，这是预期的
+            pytest.skip("MySQL checkpointer requires langgraph-checkpoint-mysql")
 
 
 class TestCreateDeepAgentFromConfig:

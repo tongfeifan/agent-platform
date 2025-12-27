@@ -15,7 +15,7 @@ import type {
   AgentResponse,
 } from '../api/management/types';
 import { message } from 'antd';
-import { createMutationErrorHandler, isPermissionError, extractErrorMessage } from '../utils/errorHandler';
+import { createMutationErrorHandler } from '../utils/errorHandler';
 import { QUERY_KEYS } from '../constants';
 
 export const useAgents = (workspaceId: number | null) => {

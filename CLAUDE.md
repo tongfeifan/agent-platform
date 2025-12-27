@@ -11,7 +11,7 @@ Agent Platform is a Python 3.12+ monorepo using uv workspace with two FastAPI mi
 
 **Note**: Project documentation in README.md is primarily in Chinese and may be outdated (e.g., frontend is fully implemented).
 
-Services communicate via shared SQLite database (development) with PostgreSQL readiness.
+Services communicate via shared SQLite database (development) with MySQL readiness for production.
 
 ## Development Commands
 
@@ -68,7 +68,7 @@ agent-platform/
 - Database initialized automatically on startup via FastAPI lifespan
 - Default SQLite database file (`agent_platform.db`) located in `packages/common/` directory
 - All services share the same database file for communication
-- For production, set `DATABASE_URL` environment variable to use PostgreSQL
+- For production, set `DATABASE_URL` environment variable to use MySQL (format: `mysql://user:password@host:port/dbname`)
 - Models defined in `packages/common/models/` with SQLAlchemy `Base` class
 - Database migration scripts are in `scripts/` directory (e.g., `migrate_add_agent_version.py`, `migrate_add_chat_message_table.py`)
 
@@ -79,7 +79,7 @@ agent-platform/
 - Both services call `load_env()` at the start of their `main.py` files
 - **Note**: Some environment variables in the actual `.env` file may use `LANGSMITH_` prefix, but code references use `LANGCHAIN_` prefix
 - Available configuration options:
-  - `DATABASE_URL`: Database connection string (defaults to SQLite in `packages/common/`)
+  - `DATABASE_URL`: Database connection string (defaults to SQLite in `packages/common/`, production format: `mysql://user:password@host:port/dbname`)
   - `DEFAULT_LLM_PROVIDER`: Default LLM provider (openai, anthropic, volcengine)
   - `DEFAULT_LLM_MODEL`: Default LLM model name
   - `DEFAULT_LLM_API_KEY`: Default LLM API key (optional, can also be set in agent config)
@@ -139,7 +139,7 @@ agent-platform/
   - `mode="published"`: Loads frozen configuration from `AgentVersion` snapshot
   - `mode="debug"`: Loads editable configuration from `Agent.config`
 - **DeepAgents Integration**: Uses LangGraph and DeepAgents library for agent execution
-- **Checkpointer Configuration**: Supports both `MemorySaver` (default) and `PostgresSaver` for conversation state persistence
+- **Checkpointer Configuration**: Supports `MemorySaver` (default for SQLite) and `PyMySQLSaver` (for MySQL) for conversation state persistence
 - **Tool Creation**: Dynamically creates tools from agent configuration with proper parameter validation
 - **Subagent Support**: Creates nested agent graphs from subagent configurations
 - **Streaming Architecture**: Asynchronous streaming with Server-Sent Events (SSE), processes multiple stream modes simultaneously

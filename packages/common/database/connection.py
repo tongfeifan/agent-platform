@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 
 # 根据环境变量选择数据库
 # 默认使用 SQLite（开发环境）
-# 生产环境设置 DATABASE_URL 环境变量，格式: postgresql://user:password@host:port/dbname
+# 生产环境设置 DATABASE_URL 环境变量，格式: mysql://user:password@host:port/dbname
 default_database_url = os.getenv("DATABASE_URL")
 if default_database_url is None:
     # 如果没有设置 DATABASE_URL，使用公共包目录的绝对路径
@@ -26,7 +26,7 @@ if database_url.startswith("sqlite"):
         echo=False,
     )
 else:
-    # PostgreSQL 配置
+    # MySQL 配置
     engine = create_engine(
         database_url,
         pool_pre_ping=True,
