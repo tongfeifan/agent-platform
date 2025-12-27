@@ -1,8 +1,7 @@
-from packages.common.database.connection import engine
-from packages.common.models.base import Base
+from packages.common.database.migration import run_migrations
 
 
 def init_db() -> None:
-    """初始化数据库，创建所有表"""
-    Base.metadata.create_all(bind=engine)
+    """初始化数据库，运行所有 migration 确保数据库结构是最新的"""
+    run_migrations()
 
