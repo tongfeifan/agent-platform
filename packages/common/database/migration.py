@@ -17,6 +17,9 @@ def get_database_url() -> str:
     """从环境变量获取数据库连接 URL"""
     database_url = os.getenv("DATABASE_URL")
     if database_url:
+        # 如果使用 MySQL 但没有指定驱动，自动使用 pymysql
+        if database_url.startswith("mysql://") and not database_url.startswith("mysql+pymysql://"):
+            database_url = database_url.replace("mysql://", "mysql+pymysql://", 1)
         return database_url
     
     # 如果没有设置 DATABASE_URL，使用默认 SQLite 路径
