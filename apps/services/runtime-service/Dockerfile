@@ -1,0 +1,20 @@
+FROM python:3.12-alpine AS base
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock ./
+COPY packages/common ./packages/common
+COPY apps/services/runtime-service ./apps/services/runtime-service
+
+RUN uv sync --frozen --no-dev
+
+WORKDIR /app/apps/services/runtime-service
+
+ENV PYTHONPATH=/app
+
+EXPOSE 8001
+
+CMD ["uv", "run", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001"]
+

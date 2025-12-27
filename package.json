@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "@cloudbase/framework-plugin-container": "^1.9.7",
+    "@cloudbase/framework-plugin-website": "^1.9.7"
+  }
+}

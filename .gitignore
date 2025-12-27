@@ -24,3 +24,4 @@ docs/*/index.html
 # Ops directory - sensitive files
 ops/.env
 ops/data/
+node_modules
