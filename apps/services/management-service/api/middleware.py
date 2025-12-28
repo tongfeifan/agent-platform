@@ -4,10 +4,10 @@ from fastapi import Request, status
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from core.security import decode_access_token
+from core.cloudbase_auth import CloudBaseAuthError, verify_access_token
 from packages.common.database.session import get_db
 from packages.common.models.user import User
-from packages.common.repositories.user_repository import UserRepository
+from services.user_service import UserService
 
 
 # 公开路径列表（不需要认证）
@@ -16,8 +16,6 @@ PUBLIC_PATHS = {
     "/docs",
     "/redoc",
     "/openapi.json",
-    "/api/management/users/register",
-    "/api/management/users/login",
 }
 
 
@@ -62,49 +60,30 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
         token = authorization.replace("Bearer ", "")
 
-        # 解码token
-        payload = decode_access_token(token)
-        if payload is None:
-            return JSONResponse(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                content={"detail": "Could not validate credentials"},
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-
-        # 获取用户ID
-        user_id_str: Optional[str] = payload.get("sub")
-        if user_id_str is None:
-            return JSONResponse(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                content={"detail": "Could not validate credentials"},
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-
+        # 验证 CloudBase token
         try:
-            user_id = int(user_id_str)
-        except (ValueError, TypeError):
+            cloudbase_user_info = verify_access_token(token)
+        except CloudBaseAuthError as e:
             return JSONResponse(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                content={"detail": "Invalid user ID in token"},
+                content={"detail": f"Could not validate credentials: {str(e)}"},
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
-        # 从数据库获取用户
+        # 从数据库获取或创建用户
         db_gen = get_db()
         db = next(db_gen)
         try:
-            repository = UserRepository(db)
-            user = repository.get(user_id)
-            if user is None:
-                return JSONResponse(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    content={"detail": "User not found"},
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
+            user_service = UserService(db)
+            user = user_service.get_or_create_user_by_cloudbase_uid(
+                cloudbase_uid=cloudbase_user_info.uid,
+                email=cloudbase_user_info.email,
+                phone_number=cloudbase_user_info.phone_number,
+            )
 
             # 将用户信息存储到请求状态中
             request.state.user = user
-            request.state.user_id = user_id
+            request.state.user_id = user.id
 
             response = await call_next(request)
             return response

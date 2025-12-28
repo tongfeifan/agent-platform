@@ -1,32 +1,83 @@
 import { Form, Input, Button, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { useRegisterApiManagementUsersRegisterPost } from '../../api/management/users/users';
+import { useState, useRef } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import type { UserRegister } from '../../api/management/types';
+import { auth } from '../../utils/cloudbase';
 import { handleError } from '../../utils/errorHandler';
+
+// 缓存 verificationInfo 的类型
+interface VerificationInfo {
+  verification_id: string;
+  is_user?: boolean;
+}
 
 export const RegisterForm = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const { mutate: registerMutate, isPending } = useRegisterApiManagementUsersRegisterPost();
+  const [isPending, setIsPending] = useState(false);
+  const [verificationId, setVerificationId] = useState<string | null>(null);
+  // 使用 ref 保存完整的 verificationInfo（用于登录）
+  const verificationInfoRef = useRef<VerificationInfo | null>(null);
 
-  const onFinish = (values: UserRegister & { confirmPassword: string }) => {
-    const { confirmPassword, ...registerData } = values;
-    registerMutate(
-      { data: registerData },
-      {
-        onSuccess: (user) => {
-          message.success('注册成功');
-          // 注册成功后需要登录获取 token
-          // 这里先跳转到登录页，让用户登录
-          // 或者可以自动调用登录 API（如果后端支持）
-          navigate('/login', { state: { username: user.username } });
-        },
-        onError: (error: unknown) => {
-          handleError(error, '注册失败，请重试');
-        },
+  const handleGetVerificationCode = async (phoneNumber: string) => {
+    try {
+      const verification = await auth.getVerification({
+        phone_number: phoneNumber,
+      });
+      setVerificationId(verification.verification_id);
+      // 保存完整的 verificationInfo
+      verificationInfoRef.current = verification;
+      message.success('验证码已发送');
+    } catch (error: unknown) {
+      handleError(error, '发送验证码失败，请重试');
+    }
+  };
+
+  const onFinish = async (values: { phone_number: string; verification_code: string; name?: string }) => {
+    if (!verificationId || !verificationInfoRef.current) {
+      message.error('请先获取验证码');
+      return;
+    }
+
+    setIsPending(true);
+    try {
+      const verificationInfo = verificationInfoRef.current;
+
+      if (verificationInfo.is_user) {
+        // 用户已存在，直接登录
+        await auth.signInWithSms({
+          verificationInfo,
+          verificationCode: values.verification_code,
+          phoneNum: values.phone_number,
+        });
+        message.success('该手机号已注册，已自动登录');
+      } else {
+        // 新用户，先验证验证码，再注册
+        const verificationTokenRes = await auth.verify({
+          verification_id: verificationId,
+          verification_code: values.verification_code,
+        });
+
+        await auth.signUp({
+          phone_number: values.phone_number,
+          verification_code: values.verification_code,
+          verification_token: verificationTokenRes.verification_token,
+          name: values.name,
+        });
+        message.success('注册成功');
       }
-    );
+
+      // 获取 accessToken
+      const { accessToken } = await auth.getAccessToken();
+      if (accessToken) {
+        login(accessToken);
+        navigate('/management');
+      }
+    } catch (error: unknown) {
+      handleError(error, '注册失败，请重试');
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return (
@@ -38,59 +89,43 @@ export const RegisterForm = () => {
       style={{ maxWidth: 400 }}
     >
       <Form.Item
-        label="用户名"
-        name="username"
+        label="手机号"
+        name="phone_number"
         rules={[
-          { required: true, message: '请输入用户名' },
-          { min: 3, message: '用户名至少3个字符' },
+          { required: true, message: '请输入手机号' },
+          { pattern: /^\+86\s?\d{11}$/, message: '请输入正确的手机号格式（+86 138xxxxxxxxx）' },
         ]}
       >
-        <Input placeholder="请输入用户名" />
+        <Input
+          placeholder="+86 138xxxxxxxxx"
+          addonAfter={
+            <Button
+              type="link"
+              onClick={async () => {
+                const phoneNumber = (document.querySelector('input[name="phone_number"]') as HTMLInputElement)?.value;
+                if (phoneNumber) {
+                  await handleGetVerificationCode(phoneNumber);
+                } else {
+                  message.error('请先输入手机号');
+                }
+              }}
+            >
+              获取验证码
+            </Button>
+          }
+        />
       </Form.Item>
 
       <Form.Item
-        label="邮箱"
-        name="email"
-        rules={[
-          { required: true, message: '请输入邮箱' },
-          { type: 'email', message: '请输入有效的邮箱地址' },
-        ]}
+        label="验证码"
+        name="verification_code"
+        rules={[{ required: true, message: '请输入验证码' }]}
       >
-        <Input placeholder="请输入邮箱" />
+        <Input placeholder="请输入验证码" maxLength={6} />
       </Form.Item>
 
-      <Form.Item label="全名" name="full_name">
-        <Input placeholder="请输入全名（可选）" />
-      </Form.Item>
-
-      <Form.Item
-        label="密码"
-        name="password"
-        rules={[
-          { required: true, message: '请输入密码' },
-          { min: 6, message: '密码至少6个字符' },
-        ]}
-      >
-        <Input.Password placeholder="请输入密码" />
-      </Form.Item>
-
-      <Form.Item
-        label="确认密码"
-        name="confirmPassword"
-        dependencies={['password']}
-        rules={[
-          { required: true, message: '请确认密码' },
-          ({ getFieldValue }) => ({
-            validator(_, value) {
-              if (!value || getFieldValue('password') === value) {
-                return Promise.resolve();
-              }
-              return Promise.reject(new Error('两次输入的密码不一致'));
-            },
-          }),
-        ]}
-      >
-        <Input.Password placeholder="请再次输入密码" />
+      <Form.Item label="昵称" name="name">
+        <Input placeholder="请输入昵称（可选）" />
       </Form.Item>
 
       <Form.Item>
@@ -101,4 +136,3 @@ export const RegisterForm = () => {
     </Form>
   );
 };
-

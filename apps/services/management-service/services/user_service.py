@@ -69,3 +69,73 @@ class UserService(BaseService[UserRepository]):
         """根据ID获取用户"""
         return self.repository.get(user_id)
 
+    def get_or_create_user_by_cloudbase_uid(
+        self, cloudbase_uid: str, email: Optional[str] = None, phone_number: Optional[str] = None
+    ) -> User:
+        """
+        根据 CloudBase uid 获取或创建用户
+        
+        Args:
+            cloudbase_uid: CloudBase 用户 ID
+            email: 用户邮箱（可选）
+            phone_number: 用户手机号（可选）
+            
+        Returns:
+            User: 用户对象
+        """
+        # 先尝试通过 cloudbase_uid 查找
+        user = self.repository.get_by_cloudbase_uid(cloudbase_uid)
+        if user:
+            # 用户已存在，直接返回
+            return user
+        
+        # 用户不存在，创建新用户
+        # 生成用户名（使用邮箱或手机号或 uid）
+        if email:
+            username = email.split("@")[0]
+        elif phone_number:
+            username = phone_number.replace("+", "").replace(" ", "").replace("-", "")
+        else:
+            username = f"user_{cloudbase_uid[:8]}"
+        
+        # 确保用户名唯一
+        base_username = username
+        counter = 1
+        while self.repository.get_by_username(username):
+            username = f"{base_username}_{counter}"
+            counter += 1
+        
+        # 确保邮箱唯一（如果提供了）
+        if email and self.repository.get_by_email(email):
+            # 如果邮箱已存在，使用该用户
+            existing_user = self.repository.get_by_email(email)
+            if existing_user:
+                # 更新 cloudbase_uid
+                existing_user.cloudbase_uid = cloudbase_uid
+                self.db.commit()
+                self.db.refresh(existing_user)
+                return existing_user
+        
+        # 创建新用户（email 是必填字段，如果没有提供则使用默认值）
+        user_email = email or f"{cloudbase_uid}@cloudbase.local"
+        user = self.repository.create(
+            username=username,
+            email=user_email,
+            cloudbase_uid=cloudbase_uid,
+            hashed_password=None,  # 不再使用密码
+        )
+        
+        # 自动为用户创建个人工作空间
+        from schemas.workspace import WorkspaceCreate
+        from services.workspace_service import WorkspaceService
+        
+        workspace_service = WorkspaceService(self.db)
+        workspace_data = WorkspaceCreate(
+            name=f"{username}'s Personal Workspace",
+            description="Personal Workspace",
+            is_personal=True,
+        )
+        workspace_service.create_workspace(workspace_data, user.id)
+        
+        return user
+

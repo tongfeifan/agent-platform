@@ -1,15 +1,15 @@
 import { Form, Input, Button, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { useEffect, useRef } from 'react';
-import { useLoginApiManagementUsersLoginPost } from '../../api/management/users/users';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import type { UserLogin } from '../../api/management/types';
+import { auth } from '../../utils/cloudbase';
 import { handleError } from '../../utils/errorHandler';
 
 export const LoginForm = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated, isLoading } = useAuth();
-  const { mutate: loginMutate, isPending } = useLoginApiManagementUsersLoginPost();
+  const [isPending, setIsPending] = useState(false);
+  const [verificationId, setVerificationId] = useState<string | null>(null);
   const loginSuccessRef = useRef(false);
 
   // 监听认证状态，登录成功后等待用户信息加载完成再跳转
@@ -20,25 +20,51 @@ export const LoginForm = () => {
     }
   }, [isAuthenticated, isLoading, navigate]);
 
-  const onFinish = (values: UserLogin) => {
-    loginMutate(
-      { data: values },
-      {
-        onSuccess: (response) => {
-          // 登录成功后，设置 token，AuthContext 会自动获取用户信息
-          if (response.access_token) {
-            login(response.access_token);
-            message.success('登录成功');
-            loginSuccessRef.current = true;
-            // 检查是否已经认证（虽然不太可能，因为 login 会清除 user）
-            // 主要依赖 useEffect 监听 isAuthenticated 变化后跳转
-          }
-        },
-        onError: (error: unknown) => {
-          handleError(error, '登录失败，请检查用户名和密码');
-        },
+  const handleGetVerificationCode = async (phoneNumber: string) => {
+    try {
+      const verification = await auth.getVerification({
+        phone_number: phoneNumber,
+      });
+      setVerificationId(verification.verification_id);
+      message.success('验证码已发送');
+    } catch (error: unknown) {
+      handleError(error, '发送验证码失败，请重试');
+    }
+  };
+
+  const onFinish = async (values: { phone_number: string; verification_code: string }) => {
+    if (!verificationId) {
+      message.error('请先获取验证码');
+      return;
+    }
+
+    setIsPending(true);
+    try {
+      // 使用已保存的 verificationId 进行登录
+      // CloudBase signInWithSms 需要 verificationInfo 对象
+      const verificationInfo = {
+        verification_id: verificationId,
+      };
+
+      // 使用短信验证码登录
+      await auth.signInWithSms({
+        verificationInfo,
+        verificationCode: values.verification_code,
+        phoneNum: values.phone_number,
+      });
+
+      // 获取 accessToken
+      const { accessToken } = await auth.getAccessToken();
+      if (accessToken) {
+        login(accessToken);
+        message.success('登录成功');
+        loginSuccessRef.current = true;
       }
-    );
+    } catch (error: unknown) {
+      handleError(error, '登录失败，请检查验证码');
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return (
@@ -50,19 +76,39 @@ export const LoginForm = () => {
       style={{ maxWidth: 400 }}
     >
       <Form.Item
-        label="用户名"
-        name="username"
-        rules={[{ required: true, message: '请输入用户名' }]}
+        label="手机号"
+        name="phone_number"
+        rules={[
+          { required: true, message: '请输入手机号' },
+          { pattern: /^\+86\s?\d{11}$/, message: '请输入正确的手机号格式（+86 138xxxxxxxxx）' },
+        ]}
       >
-        <Input placeholder="请输入用户名" />
+        <Input
+          placeholder="+86 138xxxxxxxxx"
+          addonAfter={
+            <Button
+              type="link"
+              onClick={async () => {
+                const phoneNumber = (document.querySelector('input[name="phone_number"]') as HTMLInputElement)?.value;
+                if (phoneNumber) {
+                  await handleGetVerificationCode(phoneNumber);
+                } else {
+                  message.error('请先输入手机号');
+                }
+              }}
+            >
+              获取验证码
+            </Button>
+          }
+        />
       </Form.Item>
 
       <Form.Item
-        label="密码"
-        name="password"
-        rules={[{ required: true, message: '请输入密码' }]}
+        label="验证码"
+        name="verification_code"
+        rules={[{ required: true, message: '请输入验证码' }]}
       >
-        <Input.Password placeholder="请输入密码" />
+        <Input placeholder="请输入验证码" maxLength={6} />
       </Form.Item>
 
       <Form.Item>
@@ -73,4 +119,3 @@ export const LoginForm = () => {
     </Form>
   );
 };
-

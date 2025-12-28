@@ -72,8 +72,8 @@ def custom_openapi():
         "HTTPBearer": {
             "type": "http",
             "scheme": "bearer",
-            "bearerFormat": "JWT",
-            "description": "在请求头中传递JWT token，格式: Authorization: Bearer <token>",
+            "bearerFormat": "CloudBase accessToken",
+            "description": "在请求头中传递 CloudBase accessToken，格式: Authorization: Bearer <accessToken>",
         }
     }
     
@@ -83,8 +83,6 @@ def custom_openapi():
         "/docs",
         "/redoc",
         "/openapi.json",
-        "/api/management/users/register",
-        "/api/management/users/login",
     }
     
     for path, path_item in openapi_schema["paths"].items():

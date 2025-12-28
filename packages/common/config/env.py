@@ -85,3 +85,29 @@ def get_env_int(key: str, default: Optional[int] = None) -> Optional[int]:
     except ValueError:
         return default
 
+
+def get_cloudbase_env() -> str:
+    """
+    获取 CloudBase 环境 ID
+    
+    Returns:
+        CloudBase 环境 ID
+    
+    Raises:
+        ValueError: 如果环境变量未设置
+    """
+    env = get_env("CLOUDBASE_ENV")
+    if not env:
+        raise ValueError("CLOUDBASE_ENV environment variable is required")
+    return env
+
+
+def get_cloudbase_region() -> str:
+    """
+    获取 CloudBase 地域
+    
+    Returns:
+        CloudBase 地域，默认为 ap-shanghai
+    """
+    return get_env("CLOUDBASE_REGION", "ap-shanghai")
+

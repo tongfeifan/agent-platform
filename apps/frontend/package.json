@@ -17,6 +17,7 @@
     "@ant-design/x": "^2.1.1",
     "@ant-design/x-markdown": "^2.1.1",
     "@ant-design/x-sdk": "^2.1.1",
+    "@cloudbase/js-sdk": "^2.23.3",
     "@tanstack/react-query": "^5.90.12",
     "antd": "^6.1.1",
     "axios": "^1.13.2",

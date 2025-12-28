@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import type { UserResponse } from '../api/management/types';
 import { tokenStorage, userStorage } from '../utils/storage';
 import { useGetCurrentUserInfoApiManagementUsersMeGet } from '../api/management/users/users';
+import { auth } from '../utils/cloudbase';
 
 interface AuthContextType {
   user: UserResponse | null;
@@ -62,7 +63,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await auth.signOut();
+    } catch (error) {
+      console.error('CloudBase signOut error:', error);
+    }
     tokenStorage.remove();
     userStorage.remove();
     setToken(null);
