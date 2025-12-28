@@ -19,8 +19,11 @@ WORKDIR /app/apps/services/management-service
 # 设置 PYTHONPATH 以支持 workspace 导入
 ENV PYTHONPATH=/app
 
+# 将虚拟环境的 bin 目录添加到 PATH
+ENV PATH="/app/.venv/bin:$PATH"
+
 EXPOSE 8000
 
-# 使用 uv run 启动服务
-CMD ["uv", "run", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# 直接使用虚拟环境中的 uvicorn，避免 uv run 重新同步
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 

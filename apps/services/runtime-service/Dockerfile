@@ -14,7 +14,11 @@ WORKDIR /app/apps/services/runtime-service
 
 ENV PYTHONPATH=/app
 
+# 将虚拟环境的 bin 目录添加到 PATH
+ENV PATH="/app/.venv/bin:$PATH"
+
 EXPOSE 8001
 
-CMD ["uv", "run", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001"]
+# 直接使用虚拟环境中的 uvicorn，避免 uv run 重新同步
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001"]
 
