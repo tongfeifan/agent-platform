@@ -21,14 +21,12 @@ export const LoginForm = () => {
     }
   }, [isAuthenticated, isLoading, navigate]);
 
-  // 将用户输入的纯数字手机号转换为 +86 格式
+  // 将手机号标准化为 CloudBase 期望的格式：`+86 186xxxxxxxx`
+  // 表单里只要求输入 11 位数字，但这里也兼容用户粘贴带国家码/空格的情况。
   const formatPhoneNumber = (phone: string): string => {
-    // 移除所有非数字字符
-    const digits = phone.replace(/\D/g, '');
-    // 如果以 86 开头，移除它（避免重复）
-    const cleanDigits = digits.startsWith('86') ? digits.slice(2) : digits;
-    // 返回 +86 格式
-    return `+86${cleanDigits}`;
+    const digits = (phone ?? '').replace(/\D/g, '');
+    const last11 = digits.length >= 11 ? digits.slice(-11) : digits;
+    return `+86 ${last11}`;
   };
 
   const handleGetVerificationCode = async (phoneNumber: string) => {
