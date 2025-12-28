@@ -8,6 +8,7 @@ import { handleError } from '../../utils/errorHandler';
 export const LoginForm = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated, isLoading } = useAuth();
+  const [form] = Form.useForm();
   const [isPending, setIsPending] = useState(false);
   const [verificationId, setVerificationId] = useState<string | null>(null);
   const loginSuccessRef = useRef(false);
@@ -20,10 +21,21 @@ export const LoginForm = () => {
     }
   }, [isAuthenticated, isLoading, navigate]);
 
+  // 将用户输入的纯数字手机号转换为 +86 格式
+  const formatPhoneNumber = (phone: string): string => {
+    // 移除所有非数字字符
+    const digits = phone.replace(/\D/g, '');
+    // 如果以 86 开头，移除它（避免重复）
+    const cleanDigits = digits.startsWith('86') ? digits.slice(2) : digits;
+    // 返回 +86 格式
+    return `+86${cleanDigits}`;
+  };
+
   const handleGetVerificationCode = async (phoneNumber: string) => {
     try {
+      const formattedPhone = formatPhoneNumber(phoneNumber);
       const verification = await auth.getVerification({
-        phone_number: phoneNumber,
+        phone_number: formattedPhone,
       });
       setVerificationId(verification.verification_id);
       message.success('验证码已发送');
@@ -65,8 +77,24 @@ export const LoginForm = () => {
     }
   };
 
+  const handleGetCode = async () => {
+    try {
+      // 先验证手机号字段
+      await form.validateFields(['phone_number']);
+      const phoneNumber = form.getFieldValue('phone_number');
+      if (phoneNumber && /^\d{11}$/.test(phoneNumber)) {
+        await handleGetVerificationCode(phoneNumber);
+      } else {
+        message.error('请输入11位手机号');
+      }
+    } catch (error) {
+      // 验证失败，Form 会自动显示错误信息
+    }
+  };
+
   return (
     <Form
+      form={form}
       name="login"
       onFinish={onFinish}
       layout="vertical"
@@ -78,26 +106,21 @@ export const LoginForm = () => {
         name="phone_number"
         rules={[
           { required: true, message: '请输入手机号' },
-          { pattern: /^\+86\s?\d{11}$/, message: '请输入正确的手机号格式（+86 138xxxxxxxxx）' },
+          { pattern: /^\d{11}$/, message: '请输入11位手机号' },
         ]}
       >
         <Input
-          placeholder="+86 138xxxxxxxxx"
+          placeholder="138xxxxxxxxx"
+          addonBefore="+86"
           addonAfter={
             <Button
               type="link"
-              onClick={async () => {
-                const phoneNumber = (document.querySelector('input[name="phone_number"]') as HTMLInputElement)?.value;
-                if (phoneNumber) {
-                  await handleGetVerificationCode(phoneNumber);
-                } else {
-                  message.error('请先输入手机号');
-                }
-              }}
+              onClick={handleGetCode}
             >
               获取验证码
             </Button>
           }
+          maxLength={11}
         />
       </Form.Item>
 

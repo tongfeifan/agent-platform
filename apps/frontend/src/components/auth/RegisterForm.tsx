@@ -14,15 +14,27 @@ interface VerificationInfo {
 export const RegisterForm = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const [form] = Form.useForm();
   const [isPending, setIsPending] = useState(false);
   const [verificationId, setVerificationId] = useState<string | null>(null);
   // 使用 ref 保存完整的 verificationInfo（用于判断是否已注册）
   const verificationInfoRef = useRef<VerificationInfo | null>(null);
 
+  // 将用户输入的纯数字手机号转换为 +86 格式
+  const formatPhoneNumber = (phone: string): string => {
+    // 移除所有非数字字符
+    const digits = phone.replace(/\D/g, '');
+    // 如果以 86 开头，移除它（避免重复）
+    const cleanDigits = digits.startsWith('86') ? digits.slice(2) : digits;
+    // 返回 +86 格式
+    return `+86${cleanDigits}`;
+  };
+
   const handleGetVerificationCode = async (phoneNumber: string) => {
     try {
+      const formattedPhone = formatPhoneNumber(phoneNumber);
       const verification = await auth.getVerification({
-        phone_number: phoneNumber,
+        phone_number: formattedPhone,
       });
       setVerificationId(verification.verification_id);
       // 保存完整的 verificationInfo
@@ -42,6 +54,7 @@ export const RegisterForm = () => {
     setIsPending(true);
     try {
       const verificationInfo = verificationInfoRef.current;
+      const formattedPhone = formatPhoneNumber(values.phone_number);
 
       // 先验证验证码，获取 verification_token（注册/登录都需要）
       const verificationTokenRes = await auth.verify({
@@ -58,7 +71,7 @@ export const RegisterForm = () => {
       } else {
         // 新用户注册（手机号验证码注册）
         await auth.signUp({
-          phone_number: values.phone_number,
+          phone_number: formattedPhone,
           verification_code: values.verification_code,
           verification_token: verificationTokenRes.verification_token,
           name: values.name,
@@ -79,8 +92,24 @@ export const RegisterForm = () => {
     }
   };
 
+  const handleGetCode = async () => {
+    try {
+      // 先验证手机号字段
+      await form.validateFields(['phone_number']);
+      const phoneNumber = form.getFieldValue('phone_number');
+      if (phoneNumber && /^\d{11}$/.test(phoneNumber)) {
+        await handleGetVerificationCode(phoneNumber);
+      } else {
+        message.error('请输入11位手机号');
+      }
+    } catch (error) {
+      // 验证失败，Form 会自动显示错误信息
+    }
+  };
+
   return (
     <Form
+      form={form}
       name="register"
       onFinish={onFinish}
       layout="vertical"
@@ -92,26 +121,21 @@ export const RegisterForm = () => {
         name="phone_number"
         rules={[
           { required: true, message: '请输入手机号' },
-          { pattern: /^\+86\s?\d{11}$/, message: '请输入正确的手机号格式（+86 138xxxxxxxxx）' },
+          { pattern: /^\d{11}$/, message: '请输入11位手机号' },
         ]}
       >
         <Input
-          placeholder="+86 138xxxxxxxxx"
+          placeholder="138xxxxxxxxx"
+          addonBefore="+86"
           addonAfter={
             <Button
               type="link"
-              onClick={async () => {
-                const phoneNumber = (document.querySelector('input[name="phone_number"]') as HTMLInputElement)?.value;
-                if (phoneNumber) {
-                  await handleGetVerificationCode(phoneNumber);
-                } else {
-                  message.error('请先输入手机号');
-                }
-              }}
+              onClick={handleGetCode}
             >
               获取验证码
             </Button>
           }
+          maxLength={11}
         />
       </Form.Item>
 
