@@ -17,6 +17,9 @@ RUN uv sync --frozen --no-dev
 # 设置 PYTHONPATH 以支持 workspace 导入
 ENV PYTHONPATH=/app
 
+# 云托管探针会在启动阶段频繁探测端口；migration 可能阻塞 lifespan 导致端口未监听从而被重启
+ENV DB_MIGRATIONS_MODE=background
+
 # 将虚拟环境的 bin 目录添加到 PATH
 ENV PATH="/app/.venv/bin:$PATH"
 
