@@ -40,17 +40,15 @@ export const LoginForm = () => {
 
     setIsPending(true);
     try {
-      // 使用已保存的 verificationId 进行登录
-      // CloudBase signInWithSms 需要 verificationInfo 对象
-      const verificationInfo = {
+      // 先验证验证码，获取 verification_token
+      const verificationTokenRes = await auth.verify({
         verification_id: verificationId,
-      };
+        verification_code: values.verification_code,
+      });
 
-      // 使用短信验证码登录
-      await auth.signInWithSms({
-        verificationInfo,
-        verificationCode: values.verification_code,
-        phoneNum: values.phone_number,
+      // 使用验证码 token 登录（手机号验证码登录）
+      await auth.signIn({
+        verification_token: verificationTokenRes.verification_token,
       });
 
       // 获取 accessToken

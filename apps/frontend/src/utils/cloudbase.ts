@@ -15,5 +15,6 @@ export const app = cloudbase.init({
 });
 
 // 导出 auth 对象供全局使用
-export const auth = app.auth();
+// SDK 的类型定义不覆盖全部登录方法（如短信验证码流程），这里保持为 any，避免生产构建被类型阻塞
+export const auth: any = app.auth();
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import type { ThoughtChainItemType } from '@ant-design/x';
 import XMarkdown from '@ant-design/x-markdown';
 import type { 

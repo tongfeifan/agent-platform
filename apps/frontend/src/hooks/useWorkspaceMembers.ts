@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
 import {
+  getGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGetQueryKey,
   useGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGet,
   useGrantPermissionApiManagementWorkspacesWorkspaceIdMembersPost,
   useUpdatePermissionApiManagementWorkspacesWorkspaceIdMembersUserIdPut,
@@ -24,6 +25,7 @@ export const useWorkspaceMembers = (workspaceId: number | null) => {
     workspaceId ?? 0,
     {
       query: {
+        queryKey: getGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGetQueryKey(workspaceId ?? 0),
         enabled: !!workspaceId,
       },
     }

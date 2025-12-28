@@ -1,6 +1,9 @@
 import { useMemo, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGet } from '../api/management/permissions/permissions';
+import {
+  getGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGetQueryKey,
+  useGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGet,
+} from '../api/management/permissions/permissions';
 import type { WorkspaceRole } from '../api/management/types';
 import { ROLE_HIERARCHY } from '../constants';
 
@@ -11,6 +14,7 @@ export const usePermissions = (workspaceId: number | null) => {
     workspaceId ?? 0,
     {
       query: {
+        queryKey: getGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGetQueryKey(workspaceId ?? 0),
         enabled: !!workspaceId && !!user,
       },
     }

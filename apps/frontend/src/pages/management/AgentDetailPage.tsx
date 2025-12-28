@@ -23,18 +23,6 @@ import type { AgentPublish } from '../../api/management/types';
 const { Title } = Typography;
 
 /**
- * 解析版本号，提取 X.Y 部分
- * @param version 版本号字符串，格式为 X.Y.Z
- * @returns X.Y 字符串，如果格式无效返回 null
- */
-const parseMajorMinor = (version: string | null | undefined): string | null => {
-  if (!version) return null;
-  const match = version.match(/^(\d+)\.(\d+)\.(\d+)$/);
-  if (!match) return null;
-  return `${match[1]}.${match[2]}`;
-};
-
-/**
  * 获取下一个正式版本号的 X.Y 部分
  * @param currentVersion 当前版本号，格式为 X.Y.Z
  * @returns 下一个正式版本号的 X.Y 部分（Y+1），如果格式无效返回 "1.1"

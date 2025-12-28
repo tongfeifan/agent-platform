@@ -5,7 +5,7 @@ import type { WorkspaceMemberDetailResponse } from '../../api/management/types';
 import { WorkspaceRoleBadge } from './WorkspaceRoleBadge';
 import { useWorkspaceMembers } from '../../hooks/useWorkspaceMembers';
 import { useAuth } from '../../contexts/AuthContext';
-import { WorkspaceRole } from '../../api/management/types/workspaceRole';
+import type { WorkspaceRole } from '../../api/management/types/workspaceRole';
 
 interface WorkspaceMembersTableProps {
   workspaceId: number;
@@ -55,11 +55,7 @@ export const WorkspaceMembersTable = ({
       dataIndex: 'full_name',
       key: 'full_name',
       render: (fullName: WorkspaceMemberDetailResponse['full_name']) => {
-        if (!fullName) return '-';
-        if (typeof fullName === 'string') return fullName;
-        return fullName.first_name && fullName.last_name
-          ? `${fullName.first_name} ${fullName.last_name}`
-          : fullName.first_name || fullName.last_name || '-';
+        return fullName || '-';
       },
     },
     {

@@ -1,7 +1,6 @@
 import { Card, Typography, Descriptions, Tag, Space } from 'antd';
 import { CalendarOutlined } from '@ant-design/icons';
 import type { AgentResponse } from '../../api/management/types';
-import { AgentStatus } from '../../api/management/types/agentStatus';
 import { AGENT_STATUS_CONFIG } from '../../constants';
 
 const { Title, Text } = Typography;

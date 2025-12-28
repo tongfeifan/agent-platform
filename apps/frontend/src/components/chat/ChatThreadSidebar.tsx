@@ -1,7 +1,9 @@
-import React from 'react';
-import { List, Button, Typography, Space, Tooltip } from 'antd';
+import { List, Button, Typography, Space } from 'antd';
 import { PlusOutlined, MessageOutlined, ClockCircleOutlined } from '@ant-design/icons';
-import { useGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGet } from '../../api/runtime/agents/agents';
+import {
+  getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey,
+  useGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGet,
+} from '../../api/runtime/agents/agents';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/zh-cn';
@@ -26,11 +28,12 @@ export const ChatThreadSidebar: React.FC<ChatThreadSidebarProps> = ({
   onThreadChange,
   onNewThread,
 }) => {
-  const { data: threadData, isLoading, refetch } = useGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGet(
+  const { data: threadData, isLoading } = useGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGet(
     agentId,
     { mode: mode },
     {
       query: {
+        queryKey: getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey(agentId, { mode }),
         enabled: !!agentId,
         refetchOnWindowFocus: true,
       }

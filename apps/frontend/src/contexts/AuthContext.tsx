@@ -1,7 +1,11 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import type { UserResponse } from '../api/management/types';
 import { tokenStorage, userStorage } from '../utils/storage';
-import { useGetCurrentUserInfoApiManagementUsersMeGet } from '../api/management/users/users';
+import {
+  getGetCurrentUserInfoApiManagementUsersMeGetQueryKey,
+  useGetCurrentUserInfoApiManagementUsersMeGet,
+} from '../api/management/users/users';
 import { auth } from '../utils/cloudbase';
 
 interface AuthContextType {
@@ -36,6 +40,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { data: currentUser, isLoading } = useGetCurrentUserInfoApiManagementUsersMeGet(
     {
       query: {
+        queryKey: getGetCurrentUserInfoApiManagementUsersMeGetQueryKey(),
         enabled: !!token && !user,
         retry: false,
       },

@@ -1,9 +1,12 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import type { WorkspaceResponse } from '../api/management/types';
 import { workspaceStorage } from '../utils/storage';
-import { useGetWorkspacesApiManagementWorkspacesGet } from '../api/management/workspaces/workspaces';
+import {
+  getGetWorkspacesApiManagementWorkspacesGetQueryKey,
+  useGetWorkspacesApiManagementWorkspacesGet,
+} from '../api/management/workspaces/workspaces';
 import { useAuth } from './AuthContext';
-import { QUERY_KEYS } from '../constants';
 
 interface WorkspaceContextType {
   currentWorkspace: WorkspaceResponse | null;
@@ -16,7 +19,7 @@ interface WorkspaceContextType {
 const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined);
 
 export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [currentWorkspaceId, setCurrentWorkspaceId] = useState<number | null>(() => {
     return workspaceStorage.get();
   });
@@ -27,6 +30,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     refetch,
   } = useGetWorkspacesApiManagementWorkspacesGet(undefined, {
     query: {
+      queryKey: getGetWorkspacesApiManagementWorkspacesGetQueryKey(undefined),
       enabled: isAuthenticated,
     },
   });

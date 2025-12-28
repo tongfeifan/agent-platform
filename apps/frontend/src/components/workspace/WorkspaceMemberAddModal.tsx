@@ -2,9 +2,9 @@ import { Modal, Form, Input, Select, AutoComplete, message } from 'antd';
 import { useState } from 'react';
 import { useWorkspaceMembers } from '../../hooks/useWorkspaceMembers';
 import {
+  getGetUserByUsernameApiManagementUsersByUsernameGetQueryKey,
   useGetUserByUsernameApiManagementUsersByUsernameGet,
 } from '../../api/management/users/users';
-import type { WorkspaceRole } from '../../api/management/types';
 
 interface WorkspaceMemberAddModalProps {
   open: boolean;
@@ -33,6 +33,7 @@ export const WorkspaceMemberAddModal = ({
     { username },
     {
       query: {
+        queryKey: getGetUserByUsernameApiManagementUsersByUsernameGetQueryKey({ username }),
         enabled: false,
       },
     }
@@ -123,7 +124,7 @@ export const WorkspaceMemberAddModal = ({
               setUsername(value);
               handleSearch(value);
             }}
-            loading={isSearching}
+            notFoundContent={isSearching ? '搜索中...' : null}
             options={
               userFound && user
                 ? [

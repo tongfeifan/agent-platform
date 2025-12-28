@@ -1,4 +1,5 @@
-import axios, { AxiosError, type AxiosRequestConfig } from 'axios';
+import axios, { AxiosError } from 'axios';
+import type { AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
 import { tokenStorage } from '../utils/storage';
 import { isAuthError } from '../utils/errorHandler';
 
@@ -11,10 +12,17 @@ const axiosInstance = axios.create({
 
 // 请求拦截器：自动添加 Token
 axiosInstance.interceptors.request.use(
-  (config: AxiosRequestConfig) => {
+  (config: InternalAxiosRequestConfig) => {
     const token = tokenStorage.get();
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (token) {
+      // Axios v1 中 headers 可能是 AxiosHeaders，优先使用 set
+      const headersAny = config.headers as any;
+      if (headersAny && typeof headersAny.set === 'function') {
+        headersAny.set('Authorization', `Bearer ${token}`);
+      } else {
+        config.headers = config.headers ?? ({} as any);
+        (config.headers as any).Authorization = `Bearer ${token}`;
+      }
     }
     return config;
   },

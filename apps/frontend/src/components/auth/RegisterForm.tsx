@@ -16,7 +16,7 @@ export const RegisterForm = () => {
   const { login } = useAuth();
   const [isPending, setIsPending] = useState(false);
   const [verificationId, setVerificationId] = useState<string | null>(null);
-  // 使用 ref 保存完整的 verificationInfo（用于登录）
+  // 使用 ref 保存完整的 verificationInfo（用于判断是否已注册）
   const verificationInfoRef = useRef<VerificationInfo | null>(null);
 
   const handleGetVerificationCode = async (phoneNumber: string) => {
@@ -43,21 +43,20 @@ export const RegisterForm = () => {
     try {
       const verificationInfo = verificationInfoRef.current;
 
+      // 先验证验证码，获取 verification_token（注册/登录都需要）
+      const verificationTokenRes = await auth.verify({
+        verification_id: verificationId,
+        verification_code: values.verification_code,
+      });
+
       if (verificationInfo.is_user) {
         // 用户已存在，直接登录
-        await auth.signInWithSms({
-          verificationInfo,
-          verificationCode: values.verification_code,
-          phoneNum: values.phone_number,
+        await auth.signIn({
+          verification_token: verificationTokenRes.verification_token,
         });
         message.success('该手机号已注册，已自动登录');
       } else {
-        // 新用户，先验证验证码，再注册
-        const verificationTokenRes = await auth.verify({
-          verification_id: verificationId,
-          verification_code: values.verification_code,
-        });
-
+        // 新用户注册（手机号验证码注册）
         await auth.signUp({
           phone_number: values.phone_number,
           verification_code: values.verification_code,
