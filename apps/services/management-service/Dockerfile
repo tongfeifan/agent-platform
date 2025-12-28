@@ -10,11 +10,9 @@ COPY pyproject.toml uv.lock ./
 COPY packages/common ./packages/common
 COPY apps/services/management-service ./apps/services/management-service
 
-# 使用 uv 安装依赖（workspace 模式，frozen 使用 lock 文件）
-RUN uv sync --frozen --no-dev
-
-# 设置工作目录
+# 切换到 management-service 目录，uv 会自动识别 workspace 并安装该项目及其所有依赖（包括 uvicorn 和 common）
 WORKDIR /app/apps/services/management-service
+RUN uv sync --frozen --no-dev
 
 # 设置 PYTHONPATH 以支持 workspace 导入
 ENV PYTHONPATH=/app

@@ -8,9 +8,9 @@ COPY pyproject.toml uv.lock ./
 COPY packages/common ./packages/common
 COPY apps/services/runtime-service ./apps/services/runtime-service
 
-RUN uv sync --frozen --no-dev
-
+# 切换到 runtime-service 目录，uv 会自动识别 workspace 并安装该项目及其所有依赖（包括 uvicorn 和 common）
 WORKDIR /app/apps/services/runtime-service
+RUN uv sync --frozen --no-dev
 
 ENV PYTHONPATH=/app
 
