@@ -1,11 +1,10 @@
 import enum
-from datetime import datetime
-from typing import Any, Dict, Optional
 
 from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import foreign, relationship
 
 from packages.common.models.base import BaseModel
+from packages.common.models.agent_version import AgentVersion
 
 
 class AgentStatus(enum.Enum):
@@ -34,7 +33,8 @@ class Agent(BaseModel):
     )
     version = Column(String(50), nullable=True)
     published_at = Column(DateTime, nullable=True)
-    published_version_id = Column(Integer, ForeignKey("agent_versions.id"), nullable=True, index=True)
+    # 不使用数据库外键兜底（避免循环外键/迁移复杂度），由应用层保证一致性
+    published_version_id = Column(Integer, nullable=True, index=True)
 
     # 配置字段 - 使用 JSON 存储完整配置（编辑态）
     config = Column(JSON, nullable=True)
@@ -42,5 +42,10 @@ class Agent(BaseModel):
     # 关系
     workspace = relationship("Workspace", back_populates="agents")
     versions = relationship("AgentVersion", back_populates="agent", foreign_keys="AgentVersion.agent_id")
-    published_version = relationship("AgentVersion", foreign_keys=[published_version_id], uselist=False)
+    published_version = relationship(
+        "AgentVersion",
+        primaryjoin=lambda: Agent.published_version_id == foreign(AgentVersion.id),  # type: ignore[name-defined]
+        uselist=False,
+        viewonly=True,
+    )
 
