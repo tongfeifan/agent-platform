@@ -1,4 +1,8 @@
-FROM python:3.12-alpine AS base
+# NOTE:
+# runtime-service depends on `langgraph-checkpoint-sqlite` -> `sqlite-vec`.
+# `sqlite-vec` does NOT ship musllinux (Alpine) wheels, so it cannot be installed on python:alpine.
+# Use a glibc-based image so manylinux wheels work.
+FROM python:3.12-slim AS base
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
