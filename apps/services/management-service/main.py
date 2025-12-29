@@ -13,9 +13,13 @@ from api.routers import api_router
 from packages.common.config.env import load_env
 from packages.common.database.init_db import init_db
 from packages.common.utils.http_logging import setup_http_logging
+from packages.common.utils.logging_config import setup_logging
 
 # 在导入其他模块之前加载环境变量
 load_env()
+
+# 初始化全局日志（包含每日滚动文件）
+setup_logging("management-service")
 
 # 初始化全局 HTTP 调用日志
 setup_http_logging()
@@ -24,11 +28,7 @@ setup_http_logging()
 # 说明：
 # - 仅有“启动/迁移”日志是正常的：FastAPI 默认不会为每个请求打印 access log，也不会自动打印你代码里返回的 500。
 # - 这里统一配置 root logger，并加全局异常处理器，保证任何未捕获异常都有 traceback。
-LOG_LEVEL = os.getenv("LOG_LEVEL", os.getenv("UVICORN_LOG_LEVEL", "INFO")).upper()
-logging.basicConfig(
-    level=getattr(logging, LOG_LEVEL, logging.INFO),
-    format="%(levelname)s %(asctime)s [%(name)s] %(message)s",
-)
+# 已通过 setup_logging() 完成配置
 
 # 定义安全方案（用于OpenAPI文档）
 security_scheme = HTTPBearer()

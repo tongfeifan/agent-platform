@@ -13,10 +13,14 @@ from api.middleware import RequestLoggingMiddleware
 from packages.common.config.env import load_env
 from packages.common.database.init_db import init_db
 from packages.common.utils.http_logging import setup_http_logging
+from packages.common.utils.logging_config import setup_logging
 from services.proxy_utils import clean_invalid_proxies
 
 # 在导入其他模块之前加载环境变量
 load_env()
+
+# 初始化全局日志（包含每日滚动文件）
+setup_logging("runtime-service")
 
 # 初始化全局 HTTP 调用日志
 setup_http_logging()
@@ -38,11 +42,7 @@ else:
 # ---- Logging (CloudBase 云托管只收集 stdout/stderr；确保我们把关键日志打出来) ----
 # - 默认 FastAPI 不会打印 access log（这是 uvicorn 的功能）
 # - 未捕获异常如果没 logger.exception，容器日志里往往看不到 traceback
-LOG_LEVEL = os.getenv("LOG_LEVEL", os.getenv("UVICORN_LOG_LEVEL", "INFO")).upper()
-logging.basicConfig(
-    level=getattr(logging, LOG_LEVEL, logging.INFO),
-    format="%(levelname)s %(asctime)s [%(name)s] %(message)s",
-)
+# 已通过 setup_logging() 完成配置
 
 logger = logging.getLogger(__name__)
 
