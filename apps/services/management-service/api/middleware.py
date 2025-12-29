@@ -7,7 +7,6 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from core.cloudbase_auth import CloudBaseAuthError, verify_access_token
 from packages.common.database.session import get_db
-from packages.common.models.user import User
 from services.user_service import UserService
 from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 
@@ -125,7 +124,6 @@ class AuthMiddleware(BaseHTTPMiddleware):
                 )
 
             # 将用户信息存储到请求状态中
-            request.state.user = user
             request.state.user_id = user.id
 
             response = await call_next(request)

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from packages.common.models.agent import Agent, AgentStatus
 from schemas.agent import AgentCreate, AgentUpdate
 from services.agent_service import AgentService
+from services.publish_service import PublishService
 from services.user_service import UserService
 from services.workspace_service import WorkspaceService
 
@@ -269,8 +270,9 @@ class TestAgentService:
         from packages.common.repositories.agent_version_repository import AgentVersionRepository
 
         service = AgentService(db_session)
+        publish_service = PublishService(db_session)
         version_repo = AgentVersionRepository(db_session)
-        
+    
         config = AgentConfig(
             name="Test Agent Config",
             description="Test Description",
@@ -287,8 +289,8 @@ class TestAgentService:
         assert created_agent.status == AgentStatus.DRAFT
         
         version = "1.0.0"
-        published_agent = service.publish_agent(created_agent.id, version)
-        
+        published_agent = publish_service.publish_agent(created_agent.id, version)
+
         assert published_agent.status == AgentStatus.PUBLISHED
         assert published_agent.version == version
         assert published_agent.published_at is not None
@@ -308,6 +310,7 @@ class TestAgentService:
         from packages.common.repositories.agent_version_repository import AgentVersionRepository
 
         service = AgentService(db_session)
+        publish_service = PublishService(db_session)
         version_repo = AgentVersionRepository(db_session)
         
         config = AgentConfig(
@@ -324,14 +327,14 @@ class TestAgentService:
         created_agent = service.create_agent(agent_data)
         
         # 第一次发布
-        published_v1 = service.publish_agent(created_agent.id, "1.0.0")
+        published_v1 = publish_service.publish_agent(created_agent.id, "1.0.0")
         v1_version_id = published_v1.published_version_id
         
         assert published_v1.status == AgentStatus.PUBLISHED
         assert published_v1.version == "1.0.0"
         
         # 发布新版本
-        published_v2 = service.publish_agent(created_agent.id, "2.0.0")
+        published_v2 = publish_service.publish_agent(created_agent.id, "2.0.0")
         
         assert published_v2.status == AgentStatus.PUBLISHED
         assert published_v2.version == "2.0.0"
@@ -349,10 +352,10 @@ class TestAgentService:
 
     def test_publish_agent_not_found(self, db_session: Session):
         """测试发布不存在的智能体"""
-        service = AgentService(db_session)
+        publish_service = PublishService(db_session)
         
         with pytest.raises(HTTPException) as exc_info:
-            service.publish_agent(999, "1.0.0")
+            publish_service.publish_agent(999, "1.0.0")
         
         assert exc_info.value.status_code == status.HTTP_404_NOT_FOUND
         assert "Agent not found" in exc_info.value.detail
@@ -363,6 +366,7 @@ class TestAgentService:
         from packages.common.repositories.agent_version_repository import AgentVersionRepository
 
         service = AgentService(db_session)
+        publish_service = PublishService(db_session)
         version_repo = AgentVersionRepository(db_session)
         
         config = AgentConfig(
@@ -379,7 +383,7 @@ class TestAgentService:
         created_agent = service.create_agent(agent_data)
         
         # 先发布
-        published_agent = service.publish_agent(created_agent.id, "1.0.0")
+        published_agent = publish_service.publish_agent(created_agent.id, "1.0.0")
         version_id = published_agent.published_version_id
         
         # 取消发布
@@ -399,6 +403,7 @@ class TestAgentService:
         from packages.common.repositories.agent_version_repository import AgentVersionRepository
 
         service = AgentService(db_session)
+        publish_service = PublishService(db_session)
         version_repo = AgentVersionRepository(db_session)
         
         # 创建并发布
@@ -414,7 +419,7 @@ class TestAgentService:
             config=config,
         )
         created_agent = service.create_agent(agent_data)
-        published_agent = service.publish_agent(created_agent.id, "1.0.0")
+        published_agent = publish_service.publish_agent(created_agent.id, "1.0.0")
         
         # 获取已发布版本的配置快照
         version_record = version_repo.get(published_agent.published_version_id)
@@ -477,6 +482,7 @@ class TestAgentService:
         from packages.common.schemas.agent_config import AgentConfig
 
         service = AgentService(db_session)
+        publish_service = PublishService(db_session)
         config = AgentConfig(
             name="Test Agent Config",
             description="Test Description",
@@ -491,7 +497,7 @@ class TestAgentService:
         created_agent = service.create_agent(agent_data)
         
         # 发布
-        published = service.publish_agent(created_agent.id, "1.0.0")
+        published = publish_service.publish_agent(created_agent.id, "1.0.0")
         assert published.status == AgentStatus.PUBLISHED
         
         # 取消发布
@@ -499,7 +505,7 @@ class TestAgentService:
         assert unpublished.status == AgentStatus.DRAFT
         
         # 再次发布
-        republished = service.publish_agent(created_agent.id, "2.0.0")
+        republished = publish_service.publish_agent(created_agent.id, "2.0.0")
         assert republished.status == AgentStatus.PUBLISHED
         assert republished.version == "2.0.0"
 
@@ -763,6 +769,7 @@ class TestAgentService:
     def test_publish_agent_without_config(self, db_session: Session, test_workspace: int):
         """测试发布没有有效配置的智能体（应该失败，因为 instructions 为空）"""
         service = AgentService(db_session)
+        publish_service = PublishService(db_session)
         agent_data = AgentCreate(
             name="Test Agent",
             description="Test Description",
@@ -771,14 +778,16 @@ class TestAgentService:
         created_agent = service.create_agent(agent_data)
 
         # 现在即使不提供 config，也会自动创建默认配置，但 instructions 是空的
-        # 发布时会因为验证失败而抛出 ValueError
-        with pytest.raises(ValueError) as exc_info:
-            service.publish_agent(created_agent.id, "1.0.0")
-        assert "Instructions cannot be empty" in str(exc_info.value)
+        # 发布时会因为验证失败而抛出 HTTPException (400)
+        with pytest.raises(HTTPException) as exc_info:
+            publish_service.publish_agent(created_agent.id, "1.0.0")
+        assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+        assert "Instructions cannot be empty" in str(exc_info.value.detail)
 
     def test_publish_agent_with_config(self, db_session: Session, test_workspace: int, sample_config):
         """测试发布带配置的智能体"""
         service = AgentService(db_session)
+        publish_service = PublishService(db_session)
         agent_data = AgentCreate(
             name="Test Agent",
             description="Test Description",
@@ -787,7 +796,7 @@ class TestAgentService:
         )
         created_agent = service.create_agent(agent_data)
 
-        published_agent = service.publish_agent(created_agent.id, "1.0.0")
+        published_agent = publish_service.publish_agent(created_agent.id, "1.0.0")
 
         assert published_agent.status == AgentStatus.PUBLISHED
         assert published_agent.version == "1.0.0"

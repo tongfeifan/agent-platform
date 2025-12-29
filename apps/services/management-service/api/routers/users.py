@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from api.dependencies import get_current_user, get_db
+from packages.common.models.user import User
 from packages.common.repositories.user_repository import UserRepository
 from schemas.user import UserResponse
 
@@ -10,10 +11,9 @@ router = APIRouter()
 
 @router.get("/me", response_model=UserResponse)
 async def get_current_user_info(
-    request: Request,
+    current_user: User = Depends(get_current_user),
 ) -> UserResponse:
     """获取当前已登录的用户信息"""
-    current_user = get_current_user(request)
     return UserResponse.model_validate(current_user)
 
 
