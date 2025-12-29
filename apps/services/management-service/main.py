@@ -35,6 +35,7 @@ logger = logging.getLogger(__name__)
 async def _run_init_db_in_background() -> None:
     try:
         await asyncio.to_thread(init_db)
+        logger.info("Database initialization (migrations) finished")
     except Exception:
         logger.exception("Database initialization (migrations) failed")
 
@@ -45,6 +46,7 @@ async def lifespan(app: FastAPI):
     # 启动时初始化数据库
     # - blocking: 在启动阶段完成 migration（默认，适合本地开发）
     # - background: 后台执行 migration，避免探针在 migration 期间因端口未监听而重启容器（适合云托管）
+    logger.error("test1test111111111")
     migrations_mode = os.getenv("DB_MIGRATIONS_MODE", "blocking").strip().lower()
     if migrations_mode in {"background", "async", "non-blocking", "nonblocking"}:
         logger.info("DB migrations mode=background (will run in background task)")
