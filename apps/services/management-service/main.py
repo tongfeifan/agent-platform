@@ -69,7 +69,15 @@ app = FastAPI(
 @app.exception_handler(Exception)
 async def _unhandled_exception_handler(request: Request, exc: Exception):
     logger.exception("Unhandled exception: %s %s", request.method, request.url.path)
-    return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": f"Internal Server Error: {type(exc).__name__}",
+            "message": str(exc),
+            "path": request.url.path,
+            "method": request.method
+        }
+    )
 
 # 配置OpenAPI文档中的安全方案
 app.openapi_schema = None  # 清除缓存，强制重新生成
