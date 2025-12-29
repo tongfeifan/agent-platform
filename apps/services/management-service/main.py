@@ -5,6 +5,8 @@ import logging
 import os
 from fastapi import FastAPI
 from fastapi.security import HTTPBearer
+from fastapi import Request
+from fastapi.responses import JSONResponse
 
 from api.middleware import AuthMiddleware
 from api.routers import api_router
@@ -13,6 +15,16 @@ from packages.common.database.init_db import init_db
 
 # 在导入其他模块之前加载环境变量
 load_env()
+
+# ---- Logging (CloudBase 云托管只收集 stdout/stderr；确保我们把关键日志打出来) ----
+# 说明：
+# - 仅有“启动/迁移”日志是正常的：FastAPI 默认不会为每个请求打印 access log，也不会自动打印你代码里返回的 500。
+# - 这里统一配置 root logger，并加全局异常处理器，保证任何未捕获异常都有 traceback。
+LOG_LEVEL = os.getenv("LOG_LEVEL", os.getenv("UVICORN_LOG_LEVEL", "INFO")).upper()
+logging.basicConfig(
+    level=getattr(logging, LOG_LEVEL, logging.INFO),
+    format="%(levelname)s %(asctime)s [%(name)s] %(message)s",
+)
 
 # 定义安全方案（用于OpenAPI文档）
 security_scheme = HTTPBearer()
@@ -35,8 +47,10 @@ async def lifespan(app: FastAPI):
     # - background: 后台执行 migration，避免探针在 migration 期间因端口未监听而重启容器（适合云托管）
     migrations_mode = os.getenv("DB_MIGRATIONS_MODE", "blocking").strip().lower()
     if migrations_mode in {"background", "async", "non-blocking", "nonblocking"}:
+        logger.info("DB migrations mode=background (will run in background task)")
         asyncio.create_task(_run_init_db_in_background())
     else:
+        logger.info("DB migrations mode=blocking (will run before startup completes)")
         init_db()
     yield
     # 关闭时的清理工作（如果需要）
@@ -48,6 +62,12 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+# 记录未捕获异常（否则很多 500 只会变成“Internal Server Error”，容器日志里看不到 traceback）
+@app.exception_handler(Exception)
+async def _unhandled_exception_handler(request: Request, exc: Exception):
+    logger.exception("Unhandled exception: %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
 
 # 配置OpenAPI文档中的安全方案
 app.openapi_schema = None  # 清除缓存，强制重新生成

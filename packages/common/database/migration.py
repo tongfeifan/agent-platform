@@ -4,13 +4,33 @@
 """
 import os
 import sys
+import logging
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from sqlalchemy import create_engine, text
 
 from packages.common.config.env import load_env
 from packages.common.models import Base
+
+
+logger = logging.getLogger(__name__)
+
+
+def _redact_db_url(url: str) -> str:
+    """Redact credentials in DATABASE_URL for logging."""
+    # very small helper; keep it robust without extra deps
+    if "@" not in url or "://" not in url:
+        return url
+    scheme, rest = url.split("://", 1)
+    if "@" not in rest:
+        return url
+    creds, hostpart = rest.split("@", 1)
+    if ":" in creds:
+        user = creds.split(":", 1)[0]
+        return f"{scheme}://{user}:***@{hostpart}"
+    return f"{scheme}://***@{hostpart}"
 
 
 def get_database_url() -> str:
@@ -70,8 +90,45 @@ def run_migrations() -> None:
     
     # 获取 Alembic 配置
     alembic_config = get_alembic_config()
+    database_url = get_database_url()
+
+    # 额外打印一些“确定性”信息，方便云托管排查：连接到哪个库、当前库名、迁移后是否真的生效
+    try:
+        logger.info("Running migrations with DATABASE_URL=%s", _redact_db_url(database_url))
+        # 用同一个 url 做只读探测（不会修改任何数据）
+        engine = create_engine(database_url, pool_pre_ping=True)
+        with engine.connect() as conn:
+            # MySQL: SELECT DATABASE() / SQLite: returns null -> ok
+            db_name = conn.execute(text("SELECT DATABASE()")).scalar()  # type: ignore[arg-type]
+            logger.info("Migration DB probe: database=%s", db_name)
+    except Exception:
+        logger.exception("Migration DB probe failed (continuing to run alembic anyway)")
     
     # 使用 Alembic command API 运行 migration
     # upgrade 命令会自动检测并执行所有待执行的 migration
     command.upgrade(alembic_config, "head")
+
+    # 迁移后验收：打印当前 revision，并检查 cloudbase_uid 列是否存在（如果是 MySQL / SQLite 都适用）
+    try:
+        engine = create_engine(database_url, pool_pre_ping=True)
+        with engine.connect() as conn:
+            rev = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
+            logger.info("Migrations finished. alembic_version=%s", rev)
+            # Column existence check (works for MySQL and SQLite)
+            # MySQL: information_schema, SQLite: pragma_table_info
+            try:
+                col = conn.execute(
+                    text(
+                        "SELECT COLUMN_NAME FROM information_schema.COLUMNS "
+                        "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'cloudbase_uid'"
+                    )
+                ).scalar()
+                logger.info("Schema check: users.cloudbase_uid exists=%s", bool(col))
+            except Exception:
+                # likely not MySQL; try SQLite pragma
+                rows = conn.execute(text("PRAGMA table_info('users')")).fetchall()
+                exists = any(r[1] == "cloudbase_uid" for r in rows)
+                logger.info("Schema check: users.cloudbase_uid exists=%s", exists)
+    except Exception:
+        logger.exception("Migration post-check failed")
 

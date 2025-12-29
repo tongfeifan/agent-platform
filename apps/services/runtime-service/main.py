@@ -4,7 +4,9 @@ import logging
 import os
 
 from fastapi import FastAPI
+from fastapi import Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from api.routers import api_router
 from packages.common.config.env import load_env
@@ -28,6 +30,15 @@ if os.getenv("LANGCHAIN_API_KEY") and os.getenv("LANGCHAIN_TRACING_V2", "false")
 else:
     _langsmith_enabled = False
 
+# ---- Logging (CloudBase 云托管只收集 stdout/stderr；确保我们把关键日志打出来) ----
+# - 默认 FastAPI 不会打印 access log（这是 uvicorn 的功能）
+# - 未捕获异常如果没 logger.exception，容器日志里往往看不到 traceback
+LOG_LEVEL = os.getenv("LOG_LEVEL", os.getenv("UVICORN_LOG_LEVEL", "INFO")).upper()
+logging.basicConfig(
+    level=getattr(logging, LOG_LEVEL, logging.INFO),
+    format="%(levelname)s %(asctime)s [%(name)s] %(message)s",
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -46,8 +57,10 @@ async def lifespan(app: FastAPI):
     # - background: 后台执行 migration，避免探针在 migration 期间因端口未监听而重启容器（适合云托管）
     migrations_mode = os.getenv("DB_MIGRATIONS_MODE", "blocking").strip().lower()
     if migrations_mode in {"background", "async", "non-blocking", "nonblocking"}:
+        logger.info("DB migrations mode=background (will run in background task)")
         asyncio.create_task(_run_init_db_in_background())
     else:
+        logger.info("DB migrations mode=blocking (will run before startup completes)")
         init_db()
     yield
     # 关闭时的清理工作（如果需要）
@@ -59,6 +72,12 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+# 记录未捕获异常（否则很多 500 只会变成“Internal Server Error”，容器日志里看不到 traceback）
+@app.exception_handler(Exception)
+async def _unhandled_exception_handler(request: Request, exc: Exception):
+    logger.exception("Unhandled exception: %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
 
 # 配置 CORS 中间件（必须在注册路由之前）
 app.add_middleware(
