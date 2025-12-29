@@ -8,7 +8,7 @@ from fastapi.security import HTTPBearer
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from api.middleware import AuthMiddleware
+from api.middleware import AuthMiddleware, RequestLoggingMiddleware
 from api.routers import api_router
 from packages.common.config.env import load_env
 from packages.common.database.init_db import init_db
@@ -121,6 +121,8 @@ app.openapi = custom_openapi
 
 # 添加认证中间件（必须在注册路由之前）
 app.add_middleware(AuthMiddleware)
+# 添加请求日志中间件（包装在认证中间件外层）
+app.add_middleware(RequestLoggingMiddleware)
 
 # 注册路由
 app.include_router(api_router)

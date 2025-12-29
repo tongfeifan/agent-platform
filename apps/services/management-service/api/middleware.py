@@ -1,3 +1,4 @@
+import time
 from typing import Optional
 import logging
 
@@ -8,7 +9,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from core.cloudbase_auth import CloudBaseAuthError, verify_access_token
 from packages.common.database.session import get_db
 from services.user_service import UserService
-from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, OperationalError
 
 
 # 公开路径列表（不需要认证）
@@ -34,8 +35,40 @@ def is_public_path(path: str) -> bool:
     return False
 
 
+class RequestLoggingMiddleware(BaseHTTPMiddleware):
+    """请求日志中间件 - 记录所有请求的输入输出"""
+
+    async def dispatch(self, request: Request, call_next):
+        start_time = time.time()
+        path = request.url.path
+        method = request.method
+        query_params = str(request.query_params)
+        
+        request_info = f"{method} {path}"
+        if query_params:
+            request_info += f"?{query_params}"
+            
+        logging.info(f"==> [Request] {request_info}")
+
+        try:
+            response = await call_next(request)
+            
+            process_time = (time.time() - start_time) * 1000
+            user_id = getattr(request.state, "user_id", "Guest")
+            
+            logging.info(
+                f"<== [Response] {request_info} - User: {user_id} - "
+                f"Status: {response.status_code} - Time: {process_time:.2f}ms"
+            )
+            return response
+        except Exception as e:
+            process_time = (time.time() - start_time) * 1000
+            logging.exception(f"Unhandled error during {request_info}: {str(e)} (Time: {process_time:.2f}ms)")
+            raise
+
+
 class AuthMiddleware(BaseHTTPMiddleware):
-    """认证中间件 - 所有接口都需要登录"""
+    """认证中间件 - 处理 CloudBase 鉴权"""
 
     async def dispatch(self, request: Request, call_next):
         # 检查是否是公开路径
@@ -92,25 +125,9 @@ class AuthMiddleware(BaseHTTPMiddleware):
                         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                         content={"detail": "Auth user mapping failed (integrity error)"},
                     )
-            except OperationalError as e:
-                # 最常见：数据库 schema 没跑迁移（例如缺少 users.cloudbase_uid）
+            except OperationalError:
                 db.rollback()
-                msg = str(e).lower()
                 logging.exception("AuthMiddleware DB operational error while mapping CloudBase user")
-                if "no such column" in msg or "unknown column" in msg:
-                    return JSONResponse(
-                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                        content={
-                            "detail": "Database schema mismatch. Please run alembic migrations (upgrade head)."
-                        },
-                    )
-                return JSONResponse(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    content={"detail": "Database error while authenticating"},
-                )
-            except SQLAlchemyError:
-                db.rollback()
-                logging.exception("AuthMiddleware DB error while mapping CloudBase user")
                 return JSONResponse(
                     status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                     content={"detail": "Database error while authenticating"},
@@ -125,13 +142,10 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
             # 将用户信息存储到请求状态中
             request.state.user_id = user.id
-
-            response = await call_next(request)
-            return response
+            return await call_next(request)
         finally:
             try:
-                next(db_gen, None)  # 完成生成器
+                next(db_gen, None)
             except StopIteration:
                 pass
             db.close()
-

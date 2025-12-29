@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.routers import api_router
+from api.middleware import RequestLoggingMiddleware
 from packages.common.config.env import load_env
 from packages.common.database.init_db import init_db
 from services.proxy_utils import clean_invalid_proxies
@@ -87,6 +88,9 @@ app.add_middleware(
     allow_methods=["*"],  # 允许所有 HTTP 方法（包括 OPTIONS）
     allow_headers=["*"],  # 允许所有请求头
 )
+
+# 添加请求日志中间件
+app.add_middleware(RequestLoggingMiddleware)
 
 # 配置 LangSmith tracing middleware（如果启用了 LangSmith）
 if _langsmith_enabled:
