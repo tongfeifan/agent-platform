@@ -42,7 +42,7 @@ axiosInstance.interceptors.response.use(
       // 注意：在 axios 拦截器中无法使用 React Router，所以使用 window.location
       // 这是合理的，因为 401 错误通常需要完全重新加载应用状态
       const currentPath = window.location.pathname;
-      if (currentPath !== '/login' && currentPath !== '/register') {
+      if (currentPath !== '/login') {
         window.location.href = '/login';
       }
     }

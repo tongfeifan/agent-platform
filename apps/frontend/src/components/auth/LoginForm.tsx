@@ -11,6 +11,9 @@ export const LoginForm = () => {
   const [form] = Form.useForm();
   const [isPending, setIsPending] = useState(false);
   const [verificationId, setVerificationId] = useState<string | null>(null);
+  const [isUser, setIsUser] = useState<boolean | null>(null);
+  const [requestedPhoneDigits, setRequestedPhoneDigits] = useState<string | null>(null);
+  const verificationInfoRef = useRef<{ verification_id?: string; is_user?: boolean } | null>(null);
   const loginSuccessRef = useRef(false);
 
   // 监听认证状态，登录成功后等待用户信息加载完成再跳转
@@ -36,40 +39,66 @@ export const LoginForm = () => {
         phone_number: formattedPhone,
       });
       setVerificationId(verification.verification_id);
+      verificationInfoRef.current = verification;
+      setIsUser(Boolean(verification.is_user));
+      setRequestedPhoneDigits((phoneNumber ?? '').replace(/\D/g, '').slice(-11));
       message.success('验证码已发送');
     } catch (error: unknown) {
       handleError(error, '发送验证码失败，请重试');
     }
   };
 
-  const onFinish = async (values: { phone_number: string; verification_code: string }) => {
-    if (!verificationId) {
+  const onFinish = async (values: { phone_number: string; verification_code: string; name?: string }) => {
+    if (!verificationId || !verificationInfoRef.current) {
       message.error('请先获取验证码');
+      return;
+    }
+
+    const currentDigits = (values.phone_number ?? '').replace(/\D/g, '').slice(-11);
+    if (requestedPhoneDigits && currentDigits !== requestedPhoneDigits) {
+      message.error('手机号已变更，请重新获取验证码');
+      setVerificationId(null);
+      verificationInfoRef.current = null;
+      setIsUser(null);
+      setRequestedPhoneDigits(null);
+      form.setFieldsValue({ verification_code: '' });
       return;
     }
 
     setIsPending(true);
     try {
+      const formattedPhone = formatPhoneNumber(values.phone_number);
+
       // 先验证验证码，获取 verification_token
       const verificationTokenRes = await auth.verify({
         verification_id: verificationId,
         verification_code: values.verification_code,
       });
 
-      // 使用验证码 token 登录（手机号验证码登录）
-      await auth.signIn({
-        verification_token: verificationTokenRes.verification_token,
-      });
+      // 已注册：登录；未注册：注册（注册成功会自动登录）
+      if (verificationInfoRef.current?.is_user) {
+        await auth.signIn({
+          username: formattedPhone,
+          verification_token: verificationTokenRes.verification_token,
+        });
+      } else {
+        await auth.signUp({
+          phone_number: formattedPhone,
+          verification_code: values.verification_code,
+          verification_token: verificationTokenRes.verification_token,
+          name: values.name,
+        });
+      }
 
       // 获取 accessToken
       const { accessToken } = await auth.getAccessToken();
       if (accessToken) {
         login(accessToken);
-        message.success('登录成功');
+        message.success(verificationInfoRef.current?.is_user ? '登录成功' : '注册成功');
         loginSuccessRef.current = true;
       }
     } catch (error: unknown) {
-      handleError(error, '登录失败，请检查验证码');
+      handleError(error, '操作失败，请检查验证码');
     } finally {
       setIsPending(false);
     }
@@ -130,9 +159,15 @@ export const LoginForm = () => {
         <Input placeholder="请输入验证码" maxLength={6} />
       </Form.Item>
 
+      {isUser === false && (
+        <Form.Item label="昵称" name="name">
+          <Input placeholder="请输入昵称（可选）" />
+        </Form.Item>
+      )}
+
       <Form.Item>
         <Button type="primary" htmlType="submit" block loading={isPending}>
-          登录
+          {isUser === false ? '注册并登录' : '登录'}
         </Button>
       </Form.Item>
     </Form>

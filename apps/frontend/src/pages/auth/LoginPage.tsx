@@ -1,5 +1,5 @@
 import { Card, Typography, Space } from 'antd';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { LoginForm } from '../../components/auth/LoginForm';
 
 const { Title, Text } = Typography;
@@ -37,14 +37,9 @@ export const LoginPage = () => {
             >
               墨鱼搭
             </Title>
-            <Text type="secondary">登录您的账户</Text>
+            <Text type="secondary">短信验证码登录 / 未注册将自动创建账号</Text>
           </div>
           <LoginForm />
-          <div style={{ textAlign: 'center' }}>
-            <Text>
-              还没有账户？ <Link to="/register">立即注册</Link>
-            </Text>
-          </div>
         </Space>
       </Card>
     </div>

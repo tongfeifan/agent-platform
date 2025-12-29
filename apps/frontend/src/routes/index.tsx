@@ -1,6 +1,5 @@
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { LoginPage } from '../pages/auth/LoginPage';
-import { RegisterPage } from '../pages/auth/RegisterPage';
 import { HomePage } from '../pages/HomePage';
 import { DashboardPage } from '../pages/management/DashboardPage';
 import { WorkspaceEditPage } from '../pages/management/WorkspaceEditPage';
@@ -29,7 +28,8 @@ export const AppRoutes = () => {
 
       {/* 认证路由 */}
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      {/* 不再提供独立注册页：统一到登录页（登录即注册） */}
+      <Route path="/register" element={<Navigate to="/login" replace />} />
 
       {/* 管理板块路由（需要认证） */}
       <Route path="/management" element={<ManagementLayout />}>
