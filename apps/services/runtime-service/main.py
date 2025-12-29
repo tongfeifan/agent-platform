@@ -12,10 +12,14 @@ from api.routers import api_router
 from api.middleware import RequestLoggingMiddleware
 from packages.common.config.env import load_env
 from packages.common.database.init_db import init_db
+from packages.common.utils.http_logging import setup_http_logging
 from services.proxy_utils import clean_invalid_proxies
 
 # 在导入其他模块之前加载环境变量
 load_env()
+
+# 初始化全局 HTTP 调用日志
+setup_http_logging()
 
 # 清除或修复代理配置（避免代理配置错误导致 LLM API 调用失败）
 clean_invalid_proxies(use_logger=False)
