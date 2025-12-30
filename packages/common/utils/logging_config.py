@@ -56,9 +56,12 @@ def setup_logging(service_name: str) -> None:
     # 记录初始化信息
     logging.info(f"Logging initialized. Level: {log_level_str}, File: {log_file}")
     
-    # 接管 uvicorn 的日志（可选，为了让格式统一）
+    # 接管 uvicorn 的日志
     for logger_name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
         l = logging.getLogger(logger_name)
-        l.handlers = root_logger.handlers
-        l.propagate = False
+        # 清除 uvicorn 默认的 handlers
+        if l.hasHandlers():
+            l.handlers.clear()
+        # 让它向上传播到根日志记录器，从而使用我们配置的 handlers
+        l.propagate = True
 

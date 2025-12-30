@@ -24,6 +24,7 @@ axiosInstance.interceptors.request.use(
         (config.headers as any).Authorization = `Bearer ${token}`;
       }
     }
+
     return config;
   },
   (error) => {

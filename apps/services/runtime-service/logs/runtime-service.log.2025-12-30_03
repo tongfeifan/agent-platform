@@ -1,0 +1,242 @@
+INFO 2025-12-30 02:17:54,166 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 02:17:54,167 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:19:07,926 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 02:19:07,927 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:20:55,353 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 02:20:55,354 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:20:55,376 [uvicorn.error] Started server process [91735]
+INFO 2025-12-30 02:20:55,376 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:20:55,377 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:20:55,378 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:20:55,378 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:23:02,214 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 02:23:02,215 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:23:02,238 [uvicorn.error] Started server process [93839]
+INFO 2025-12-30 02:23:02,238 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:23:02,238 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:23:02,240 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:23:02,240 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:23:02,240 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:28:22,868 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 02:28:22,868 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:28:22,889 [uvicorn.error] Started server process [99049]
+INFO 2025-12-30 02:28:22,889 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:28:22,889 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:28:22,890 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:28:22,890 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:28:22,891 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:28:26,409 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 02:28:26,409 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:28:26,429 [uvicorn.error] Started server process [99215]
+INFO 2025-12-30 02:28:26,429 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:28:26,429 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:28:26,431 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:28:26,431 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:28:26,431 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:06:56,348 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 03:06:56,349 [root] Global HTTP client logging initialized
+INFO 2025-12-30 03:06:56,371 [uvicorn.error] Started server process [37238]
+INFO 2025-12-30 03:06:56,371 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:06:56,371 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:06:56,373 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:06:56,373 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:06:56,373 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:06:56,375 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:06:56,375 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:06:56,377 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:06:56,377 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:06:56,377 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:06:56,377 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:06:56,378 [uvicorn.error] Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO 2025-12-30 03:07:09,341 [root] ==> [Request] GET /api/runtime/agents/published
+INFO 2025-12-30 03:07:09,380 [root] <== [Response] GET /api/runtime/agents/published - User: Guest - Status: 200 - Time: 48.90ms
+INFO 2025-12-30 03:07:09,380 [uvicorn.access] 127.0.0.1:49857 - "GET /api/runtime/agents/published HTTP/1.1" 200
+INFO 2025-12-30 03:13:35,536 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:13:35,640 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:13:35,643 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:13:35,644 [uvicorn.error] Finished server process [37238]
+INFO 2025-12-30 03:13:39,484 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 03:13:39,484 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:13:39,506 [uvicorn.error] Started server process [43682]
+INFO 2025-12-30 03:13:39,506 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:13:39,507 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:13:39,509 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:13:39,509 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:13:39,510 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:13:39,512 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:13:39,512 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:13:39,515 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:13:39,515 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:13:39,515 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:13:39,515 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:13:39,516 [uvicorn.error] Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO 2025-12-30 03:15:11,369 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:15:11,471 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:15:11,471 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:15:11,472 [uvicorn.error] Finished server process [43682]
+INFO 2025-12-30 03:15:14,547 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 03:15:14,547 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:15:14,581 [uvicorn.error] Started server process [45151]
+INFO 2025-12-30 03:15:14,583 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:15:14,584 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:15:14,585 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:15:14,585 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:15:14,586 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:15:14,587 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:15:14,587 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:15:14,589 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:15:14,590 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:15:14,590 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:15:14,590 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:15:14,591 [uvicorn.error] Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO 2025-12-30 03:15:37,778 [root] ==> [Request] GET /api/runtime/agents/published
+INFO 2025-12-30 03:15:37,822 [root] <== [Response] GET /api/runtime/agents/published - User: Guest - Status: 200 - Time: 43.85ms
+INFO 2025-12-30 03:15:37,822 [uvicorn.access] 127.0.0.1:53266 - "GET /api/runtime/agents/published HTTP/1.1" 200
+INFO 2025-12-30 03:21:02,949 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:21:03,061 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:21:03,066 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:21:03,066 [uvicorn.error] Finished server process [45151]
+INFO 2025-12-30 03:21:05,396 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 03:21:05,397 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:21:05,419 [uvicorn.error] Started server process [50775]
+INFO 2025-12-30 03:21:05,419 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:21:05,419 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:21:05,421 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:21:05,421 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:21:05,422 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:21:05,424 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:21:05,424 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:21:05,427 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:21:05,427 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:21:05,427 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:21:05,427 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:21:05,428 [uvicorn.error] Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO 2025-12-30 03:26:13,690 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:26:13,806 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:26:13,814 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:26:13,816 [uvicorn.error] Finished server process [50775]
+INFO 2025-12-30 03:26:19,862 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 03:26:19,862 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:26:20,111 [uvicorn.error] Started server process [55645]
+INFO 2025-12-30 03:26:20,112 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:26:20,112 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:26:20,120 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:26:20,121 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:26:20,127 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:26:20,140 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:26:20,140 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:26:20,148 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:26:20,149 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:26:20,149 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:26:20,149 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:26:20,150 [uvicorn.error] Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO 2025-12-30 03:27:03,928 [root] ==> [Request] GET /api/runtime/agents/published
+INFO 2025-12-30 03:27:03,949 [root] <== [Response] GET /api/runtime/agents/published - User: Guest - Status: 200 - Time: 21.87ms
+INFO 2025-12-30 03:27:03,949 [uvicorn.access] 127.0.0.1:58049 - "GET /api/runtime/agents/published HTTP/1.1" 200
+INFO 2025-12-30 03:31:22,645 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:31:22,751 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:31:22,752 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:31:22,754 [uvicorn.error] Finished server process [55645]
+INFO 2025-12-30 03:31:26,285 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 03:31:26,285 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:31:26,308 [uvicorn.error] Started server process [60602]
+INFO 2025-12-30 03:31:26,308 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:31:26,308 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:31:26,309 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:31:26,309 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:31:26,310 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:31:26,312 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:31:26,312 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:31:26,316 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:31:26,316 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:31:26,316 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:31:26,316 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:31:26,317 [uvicorn.error] Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO 2025-12-30 03:31:35,322 [root] ==> [Request] GET /api/runtime/agents/published
+INFO 2025-12-30 03:31:35,353 [root] <== [Response] GET /api/runtime/agents/published - User: Guest - Status: 200 - Time: 31.19ms
+INFO 2025-12-30 03:31:35,353 [uvicorn.access] 127.0.0.1:59774 - "GET /api/runtime/agents/published HTTP/1.1" 200
+INFO 2025-12-30 03:36:05,284 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:36:05,402 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:36:05,412 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:36:05,414 [uvicorn.error] Finished server process [60602]
+INFO 2025-12-30 03:36:08,791 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 03:36:08,791 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:36:08,818 [uvicorn.error] Started server process [64897]
+INFO 2025-12-30 03:36:08,818 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:36:08,819 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:36:08,820 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:36:08,820 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:36:08,820 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:36:08,822 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:36:08,822 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:36:08,824 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:36:08,824 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:36:08,824 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:36:08,825 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:36:08,825 [uvicorn.error] Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO 2025-12-30 03:36:49,801 [root] ==> [Request] GET /api/runtime/agents/published
+INFO 2025-12-30 03:36:49,852 [root] <== [Response] GET /api/runtime/agents/published - User: Guest - Status: 200 - Time: 51.28ms
+INFO 2025-12-30 03:36:49,853 [uvicorn.access] 127.0.0.1:61777 - "GET /api/runtime/agents/published HTTP/1.1" 200
+INFO 2025-12-30 03:39:22,381 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:39:22,486 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:39:22,487 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:39:22,488 [uvicorn.error] Finished server process [64897]
+INFO 2025-12-30 03:39:25,486 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 03:39:25,486 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:39:25,508 [uvicorn.error] Started server process [68213]
+INFO 2025-12-30 03:39:25,508 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:39:25,508 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:39:25,509 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:39:25,509 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:39:25,510 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:39:25,512 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:39:25,512 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:39:25,515 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:39:25,515 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:39:25,516 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:39:25,516 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:39:25,516 [uvicorn.error] Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO 2025-12-30 03:46:04,432 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:46:04,760 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:46:04,858 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:46:04,863 [uvicorn.error] Finished server process [68213]
+INFO 2025-12-30 03:46:07,466 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 03:46:07,466 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:46:07,487 [uvicorn.error] Started server process [74184]
+INFO 2025-12-30 03:46:07,487 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:46:07,488 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:46:07,489 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:46:07,489 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:46:07,490 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:46:07,491 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:46:07,491 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:46:07,493 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:46:07,493 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:46:07,494 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:46:07,494 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:46:07,494 [uvicorn.error] Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO 2025-12-30 03:46:20,966 [root] ==> [Request] GET /api/runtime/agents/published
+INFO 2025-12-30 03:46:20,996 [root] <== [Response] GET /api/runtime/agents/published - User: Guest - Status: 200 - Time: 30.45ms
+INFO 2025-12-30 03:46:20,996 [uvicorn.access] 127.0.0.1:49587 - "GET /api/runtime/agents/published HTTP/1.1" 200
+INFO 2025-12-30 03:51:05,231 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:51:05,339 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:51:05,342 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:51:05,344 [uvicorn.error] Finished server process [74184]
+INFO 2025-12-30 03:51:08,114 [root] Logging initialized. Level: INFO, File: logs/runtime-service.log
+INFO 2025-12-30 03:51:08,115 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:51:08,140 [uvicorn.error] Started server process [78975]
+INFO 2025-12-30 03:51:08,140 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:51:08,140 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:51:08,141 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:51:08,141 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:51:08,142 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:51:08,143 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:51:08,144 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:51:08,146 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:51:08,146 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:51:08,147 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:51:08,147 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:51:08,147 [uvicorn.error] Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO 2025-12-30 03:51:28,940 [root] ==> [Request] GET /api/runtime/agents/published
+INFO 2025-12-30 03:51:28,968 [root] <== [Response] GET /api/runtime/agents/published - User: Guest - Status: 200 - Time: 28.29ms
+INFO 2025-12-30 03:51:28,968 [uvicorn.access] 127.0.0.1:51708 - "GET /api/runtime/agents/published HTTP/1.1" 200

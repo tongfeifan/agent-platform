@@ -6,4 +6,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type WorkspaceMemberDetailResponseFullName = string | null;
+export type UserResponseEmail = string | null;

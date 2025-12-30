@@ -39,8 +39,8 @@ class WorkspaceMemberDetailResponse(BaseSchema):
     user_id: int
     role: WorkspaceRole
     username: str
-    email: str
-    full_name: Optional[str] = None
+    email: Optional[str] = None
+    nick_name: str
     created_at: datetime
     updated_at: datetime
 

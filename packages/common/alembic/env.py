@@ -30,7 +30,12 @@ config = context.config
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if config.config_file_name is not None:
+# IMPORTANT:
+# - Our services configure logging at process startup (stdout + rotating file).
+# - Alembic's default fileConfig() will reset root logger (e.g. root level WARNING in alembic.ini),
+#   which makes application INFO "business logs" disappear after migrations.
+# - Therefore, we disable Alembic logging reconfiguration by default. If needed, opt-in via env var.
+if config.config_file_name is not None and os.getenv("ALEMBIC_CONFIGURE_LOGGING", "false").lower() == "true":
     fileConfig(config.config_file_name)
 
 # add your model's MetaData object here

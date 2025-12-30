@@ -1,0 +1,888 @@
+INFO 2025-12-30 02:17:53,667 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:17:53,667 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:19:07,420 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:19:07,421 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:20:54,878 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:20:54,878 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:20:54,928 [uvicorn.error] Started server process [91736]
+INFO 2025-12-30 02:20:54,928 [uvicorn.error] Waiting for application startup.
+ERROR 2025-12-30 02:20:54,928 [__main__] test1test111111111
+INFO 2025-12-30 02:20:54,928 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:20:54,929 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:20:54,937 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:23:01,720 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:23:01,720 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:23:01,780 [uvicorn.error] Started server process [93840]
+INFO 2025-12-30 02:23:01,780 [uvicorn.error] Waiting for application startup.
+ERROR 2025-12-30 02:23:01,780 [__main__] test1test111111111
+INFO 2025-12-30 02:23:01,780 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:23:01,782 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:23:01,782 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:23:01,786 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:28:22,298 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:28:22,298 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:28:22,361 [uvicorn.error] Started server process [99050]
+INFO 2025-12-30 02:28:22,361 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:28:22,361 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:28:22,363 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:28:22,363 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:28:22,366 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:28:25,987 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:28:25,987 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:28:26,026 [uvicorn.error] Started server process [99214]
+INFO 2025-12-30 02:28:26,027 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:28:26,027 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:28:26,028 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:28:26,028 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:28:26,029 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:33:31,414 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:33:31,414 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:33:31,415 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:33:31,415 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:33:31,419 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:34:24,247 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:34:24,247 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:34:24,291 [uvicorn.error] Started server process [5098]
+INFO 2025-12-30 02:34:24,291 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:34:24,291 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:34:24,292 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:34:24,293 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:34:24,293 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:34:24,294 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:37:16,755 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:37:16,755 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:37:16,796 [uvicorn.error] Started server process [7816]
+INFO 2025-12-30 02:37:16,796 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:37:16,797 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:37:16,797 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:37:16,798 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:37:16,798 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:37:16,799 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:38:52,481 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:38:52,481 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:38:52,520 [uvicorn.error] Started server process [9732]
+INFO 2025-12-30 02:38:52,520 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:38:52,520 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:38:52,521 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:38:52,522 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:38:52,522 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:38:52,523 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:39:42,465 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:39:42,465 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:39:42,505 [uvicorn.error] Started server process [10601]
+INFO 2025-12-30 02:39:42,505 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:39:42,505 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:39:42,505 [__main__] Middleware order: ['AuthMiddleware', 'RequestLoggingMiddleware']
+INFO 2025-12-30 02:39:42,505 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:39:42,507 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:39:42,507 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:39:42,507 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:40:31,680 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:40:31,680 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:40:31,722 [uvicorn.error] Started server process [11434]
+INFO 2025-12-30 02:40:31,722 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:40:31,722 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:40:31,722 [__main__] Middleware order: ['AuthMiddleware', 'RequestLoggingMiddleware']
+INFO 2025-12-30 02:40:31,722 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:40:31,724 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:40:31,724 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:40:31,725 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:41:12,501 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:41:12,501 [request] Request logger initialized
+INFO 2025-12-30 02:41:12,501 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:41:12,540 [uvicorn.error] Started server process [12156]
+INFO 2025-12-30 02:41:12,540 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:41:12,540 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:41:12,540 [request] Request logger initialized
+INFO 2025-12-30 02:41:12,540 [__main__] Middleware order: ['AuthMiddleware', 'RequestLoggingMiddleware']
+INFO 2025-12-30 02:41:12,540 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:41:12,542 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:41:12,542 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:41:12,543 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:41:47,649 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:41:47,650 [request] Request logger initialized
+INFO 2025-12-30 02:41:47,650 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:41:47,697 [uvicorn.error] Started server process [12749]
+INFO 2025-12-30 02:41:47,697 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:41:47,697 [request] RequestLoggingMiddleware invoked: type=lifespan path=None
+INFO 2025-12-30 02:41:47,697 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:41:47,697 [request] Request logger initialized
+INFO 2025-12-30 02:41:47,697 [__main__] Middleware order: ['AuthMiddleware', 'RequestLoggingMiddleware']
+INFO 2025-12-30 02:41:47,697 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:41:47,699 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:41:47,699 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:41:47,699 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:43:14,723 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:43:14,723 [request] Request logger initialized
+INFO 2025-12-30 02:43:14,723 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:43:14,762 [uvicorn.error] Started server process [14220]
+INFO 2025-12-30 02:43:14,762 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:43:14,762 [request] RequestLoggingMiddleware invoked: type=lifespan path=None
+INFO 2025-12-30 02:43:14,762 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:43:14,762 [request] Request logger initialized
+INFO 2025-12-30 02:43:14,762 [__main__] Middleware order: ['AuthMiddleware', 'RequestLoggingMiddleware']
+INFO 2025-12-30 02:43:14,762 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:43:14,764 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:43:14,764 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:43:14,765 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:45:05,036 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:45:05,036 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:45:05,090 [uvicorn.error] Started server process [15960]
+INFO 2025-12-30 02:45:05,090 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:45:05,091 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:45:05,091 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:45:05,093 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:45:05,093 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:45:05,097 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:46:13,760 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:46:13,760 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:46:13,800 [uvicorn.error] Started server process [17158]
+INFO 2025-12-30 02:46:13,800 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:46:13,800 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:46:13,800 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:46:13,802 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:46:13,802 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:46:13,802 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:46:49,686 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:46:49,687 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:47:15,404 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:47:15,404 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:48:01,673 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:48:01,674 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:48:01,713 [uvicorn.error] Started server process [19262]
+INFO 2025-12-30 02:48:01,713 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:48:01,713 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:48:01,713 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:48:01,715 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:48:01,715 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:48:01,715 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:48:41,555 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:48:41,555 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:48:41,603 [uvicorn.error] Started server process [19987]
+INFO 2025-12-30 02:48:41,603 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:48:41,603 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:48:41,603 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:48:41,605 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:48:41,605 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:48:41,607 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 02:52:34,309 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 02:52:34,310 [root] Global HTTP client logging initialized
+INFO 2025-12-30 02:52:34,366 [uvicorn.error] Started server process [23594]
+INFO 2025-12-30 02:52:34,366 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 02:52:34,367 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 02:52:34,368 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 02:52:34,368 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 02:52:34,373 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:00:48,331 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:00:48,331 [root] Global HTTP client logging initialized
+INFO 2025-12-30 03:00:48,395 [uvicorn.error] Started server process [31241]
+INFO 2025-12-30 03:00:48,395 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:00:48,396 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:00:48,397 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:00:48,398 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:00:48,401 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:00:48,404 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:00:48,404 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:00:48,408 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:00:48,408 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:00:48,409 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:00:48,409 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:00:48,412 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:01:01,554 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:01:01,561 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 10.52ms
+INFO 2025-12-30 03:01:01,562 [uvicorn.access] 127.0.0.1:63770 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:01:01,856 [root] ==> [Request] GET /favicon.ico
+INFO 2025-12-30 03:01:01,857 [root] <== [Response] GET /favicon.ico - User: Guest - Status: 401 - Time: 1.19ms
+INFO 2025-12-30 03:01:01,857 [uvicorn.access] 127.0.0.1:63770 - "GET /favicon.ico HTTP/1.1" 401
+INFO 2025-12-30 03:06:53,248 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:06:53,362 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:06:53,373 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:06:53,374 [uvicorn.error] Finished server process [31241]
+INFO 2025-12-30 03:06:55,729 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:06:55,730 [root] Global HTTP client logging initialized
+INFO 2025-12-30 03:06:55,790 [uvicorn.error] Started server process [37237]
+INFO 2025-12-30 03:06:55,790 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:06:55,790 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:06:55,792 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:06:55,792 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:06:55,794 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:06:55,797 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:06:55,797 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:06:55,802 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:06:55,802 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:06:55,802 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:06:55,803 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:06:55,804 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:07:36,155 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:07:36,157 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 1.90ms
+INFO 2025-12-30 03:07:36,157 [uvicorn.access] 127.0.0.1:50078 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:13:35,489 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:13:35,594 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:13:35,599 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:13:35,602 [uvicorn.error] Finished server process [37237]
+INFO 2025-12-30 03:13:38,981 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:13:38,981 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:13:39,052 [uvicorn.error] Started server process [43683]
+INFO 2025-12-30 03:13:39,052 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:13:39,052 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:13:39,054 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:13:39,054 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:13:39,056 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:13:39,059 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:13:39,059 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:13:39,064 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:13:39,064 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:13:39,064 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:13:39,065 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:13:39,066 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:15:11,369 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:15:11,471 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:15:11,471 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:15:11,471 [uvicorn.error] Finished server process [43683]
+INFO 2025-12-30 03:15:14,054 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:15:14,054 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:15:14,097 [uvicorn.error] Started server process [45150]
+INFO 2025-12-30 03:15:14,097 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:15:14,097 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:15:14,099 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:15:14,099 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:15:14,100 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:15:14,101 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:15:14,102 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:15:14,105 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:15:14,106 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:15:14,106 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:15:14,106 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:15:14,109 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:16:05,102 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:16:05,104 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 2.07ms
+INFO 2025-12-30 03:16:05,104 [uvicorn.access] 127.0.0.1:53450 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:21:02,934 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:21:03,042 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:21:03,044 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:21:03,045 [uvicorn.error] Finished server process [45150]
+INFO 2025-12-30 03:21:04,877 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:21:04,877 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:21:04,934 [uvicorn.error] Started server process [50774]
+INFO 2025-12-30 03:21:04,953 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:21:04,954 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:21:04,956 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:21:04,956 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:21:04,960 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:21:04,963 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:21:04,963 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:21:04,973 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:21:04,974 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:21:04,974 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:21:04,974 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:21:04,976 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:22:14,568 [root] ==> [Request] GET /api/management/workspaces/
+INFO 2025-12-30 03:22:14,573 [root] <== [Response] GET /api/management/workspaces/ - User: Guest - Status: 401 - Time: 5.34ms
+INFO 2025-12-30 03:22:14,573 [uvicorn.access] 127.0.0.1:56147 - "GET /api/management/workspaces/ HTTP/1.1" 401
+INFO 2025-12-30 03:22:15,634 [root] ==> [Request] GET /api/management/workspaces/
+INFO 2025-12-30 03:22:15,635 [root] <== [Response] GET /api/management/workspaces/ - User: Guest - Status: 401 - Time: 0.55ms
+INFO 2025-12-30 03:22:15,635 [uvicorn.access] 127.0.0.1:56159 - "GET /api/management/workspaces/ HTTP/1.1" 401
+INFO 2025-12-30 03:22:54,809 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:22:54,815 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 6.05ms
+INFO 2025-12-30 03:22:54,817 [uvicorn.access] 127.0.0.1:56410 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:26:13,644 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:26:13,753 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:26:13,759 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:26:13,761 [uvicorn.error] Finished server process [50774]
+INFO 2025-12-30 03:26:18,518 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:26:18,518 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:26:18,580 [uvicorn.error] Started server process [55646]
+INFO 2025-12-30 03:26:18,580 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:26:18,580 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:26:18,581 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:26:18,581 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:26:18,584 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:26:18,586 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:26:18,586 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:26:18,591 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:26:18,591 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:26:18,591 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:26:18,592 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:26:18,594 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:27:28,761 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:27:28,876 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current
+INFO 2025-12-30 03:27:28,876 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:27:28,876 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:27:28,991 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current "HTTP/1.1 401 Unauthorized"
+INFO 2025-12-30 03:27:28,991 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current - Status: 401 - Time: 115.52ms
+INFO 2025-12-30 03:27:28,991 [http_client] [Outgoing Response Headers]
+date: Mon, 29 Dec 2025 19:27:29 GMT
+content-type: application/json
+content-length: 123
+connection: keep-alive
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+x-request-id: 20eb81ee-5b61-4937-9861-ae77f130cd03
+INFO 2025-12-30 03:27:28,991 [http_client] [Outgoing Response Body]
+{"error":"unauthenticated","error_code":16,"error_description":"please add Authorization: Bearer {access_token} in header"}
+INFO 2025-12-30 03:27:28,992 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 231.36ms
+INFO 2025-12-30 03:27:28,992 [uvicorn.access] 127.0.0.1:58250 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:31:22,647 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:31:22,758 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:31:22,764 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:31:22,765 [uvicorn.error] Finished server process [55646]
+INFO 2025-12-30 03:31:25,766 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:31:25,766 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:31:25,820 [uvicorn.error] Started server process [60601]
+INFO 2025-12-30 03:31:25,820 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:31:25,820 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:31:25,822 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:31:25,822 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:31:25,823 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:31:25,826 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:31:25,826 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:31:25,835 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:31:25,839 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:31:25,842 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:31:25,842 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:31:25,845 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:32:00,932 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:32:01,029 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current
+INFO 2025-12-30 03:32:01,029 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:32:01,029 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:32:01,098 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current "HTTP/1.1 401 Unauthorized"
+INFO 2025-12-30 03:32:01,098 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current - Status: 401 - Time: 69.69ms
+INFO 2025-12-30 03:32:01,098 [http_client] [Outgoing Response Headers]
+date: Mon, 29 Dec 2025 19:32:01 GMT
+content-type: application/json
+content-length: 123
+connection: keep-alive
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+x-request-id: e359ed6a-6091-43dd-b05f-83ff514454e4
+INFO 2025-12-30 03:32:01,098 [http_client] [Outgoing Response Body]
+{"error":"unauthenticated","error_code":16,"error_description":"please add Authorization: Bearer {access_token} in header"}
+INFO 2025-12-30 03:32:01,121 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current
+INFO 2025-12-30 03:32:01,121 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:32:01,121 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:32:01,196 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current "HTTP/1.1 404 Not Found"
+INFO 2025-12-30 03:32:01,197 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current - Status: 404 - Time: 76.46ms
+INFO 2025-12-30 03:32:01,197 [http_client] [Outgoing Response Headers]
+date: Mon, 29 Dec 2025 19:32:01 GMT
+content-type: application/json
+content-length: 72
+connection: keep-alive
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 999
+x-ratelimit-reset: 479
+x-ratelimit-resource: authv1usercurrentcloud17g8clj4m983cac84183192225195
+x-request-id: abd0a02d-8aa2-451c-ab54-347cfdd9e1e4
+INFO 2025-12-30 03:32:01,198 [http_client] [Outgoing Response Body]
+{"error":"not_found","error_code":5,"error_description":"API NOT FOUND"}
+INFO 2025-12-30 03:32:01,199 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 267.12ms
+INFO 2025-12-30 03:32:01,199 [uvicorn.access] 127.0.0.1:59941 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:34:01,022 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:34:01,114 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current
+INFO 2025-12-30 03:34:01,115 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:34:01,115 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:34:01,205 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current "HTTP/1.1 401 Unauthorized"
+INFO 2025-12-30 03:34:01,207 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current - Status: 401 - Time: 92.54ms
+INFO 2025-12-30 03:34:01,207 [http_client] [Outgoing Response Headers]
+date: Mon, 29 Dec 2025 19:34:01 GMT
+content-type: application/json
+content-length: 123
+connection: keep-alive
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+x-request-id: 12b56b3e-f084-4d21-9f5b-0885f7a47185
+INFO 2025-12-30 03:34:01,207 [http_client] [Outgoing Response Body]
+{"error":"unauthenticated","error_code":16,"error_description":"please add Authorization: Bearer {access_token} in header"}
+INFO 2025-12-30 03:34:01,629 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current
+INFO 2025-12-30 03:34:01,633 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:34:01,635 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:34:01,749 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current "HTTP/1.1 404 Not Found"
+INFO 2025-12-30 03:34:01,758 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current - Status: 404 - Time: 130.45ms
+INFO 2025-12-30 03:34:01,759 [http_client] [Outgoing Response Headers]
+date: Mon, 29 Dec 2025 19:34:01 GMT
+content-type: application/json
+content-length: 72
+connection: keep-alive
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 998
+x-ratelimit-reset: 359
+x-ratelimit-resource: authv1usercurrentcloud17g8clj4m983cac84183192225195
+x-request-id: d9298169-312d-494d-a9df-87a1e0e2a287
+INFO 2025-12-30 03:34:01,759 [http_client] [Outgoing Response Body]
+{"error":"not_found","error_code":5,"error_description":"API NOT FOUND"}
+INFO 2025-12-30 03:34:01,763 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 741.54ms
+INFO 2025-12-30 03:34:01,764 [uvicorn.access] 127.0.0.1:60728 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:34:25,219 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:34:25,224 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 4.34ms
+INFO 2025-12-30 03:34:25,225 [uvicorn.access] 127.0.0.1:60905 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:36:05,279 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:36:05,384 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:36:05,389 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:36:05,391 [uvicorn.error] Finished server process [60601]
+INFO 2025-12-30 03:36:08,227 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:36:08,227 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:36:08,281 [uvicorn.error] Started server process [64896]
+INFO 2025-12-30 03:36:08,281 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:36:08,281 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:36:08,284 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:36:08,284 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:36:08,288 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:36:08,295 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:36:08,295 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:36:08,302 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:36:08,302 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:36:08,303 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:36:08,303 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:36:08,305 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:37:22,431 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:37:22,540 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current
+INFO 2025-12-30 03:37:22,540 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:37:22,540 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:37:22,617 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current "HTTP/1.1 401 Unauthorized"
+INFO 2025-12-30 03:37:22,618 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current - Status: 401 - Time: 77.60ms
+INFO 2025-12-30 03:37:22,618 [http_client] [Outgoing Response Headers]
+date: Mon, 29 Dec 2025 19:37:22 GMT
+content-type: application/json
+content-length: 123
+connection: keep-alive
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+x-request-id: 117a16e0-423e-46b5-bc07-b10e3bfffbef
+INFO 2025-12-30 03:37:22,618 [http_client] [Outgoing Response Body]
+{"error":"unauthenticated","error_code":16,"error_description":"please add Authorization: Bearer {access_token} in header"}
+INFO 2025-12-30 03:37:22,639 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current
+INFO 2025-12-30 03:37:22,639 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:37:22,639 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:37:22,712 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current "HTTP/1.1 404 Not Found"
+INFO 2025-12-30 03:37:22,714 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current - Status: 404 - Time: 74.77ms
+INFO 2025-12-30 03:37:22,715 [http_client] [Outgoing Response Headers]
+date: Mon, 29 Dec 2025 19:37:22 GMT
+content-type: application/json
+content-length: 72
+connection: keep-alive
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 997
+x-ratelimit-reset: 158
+x-ratelimit-resource: authv1usercurrentcloud17g8clj4m983cac84183192225195
+x-request-id: da1f729e-e05d-4dff-b634-0e0f4f4fcb34
+INFO 2025-12-30 03:37:22,715 [http_client] [Outgoing Response Body]
+{"error":"not_found","error_code":5,"error_description":"API NOT FOUND"}
+INFO 2025-12-30 03:37:22,720 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 289.84ms
+INFO 2025-12-30 03:37:22,720 [uvicorn.access] 127.0.0.1:62038 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:39:22,423 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:39:22,525 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:39:22,530 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:39:22,531 [uvicorn.error] Finished server process [64896]
+INFO 2025-12-30 03:39:24,929 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:39:24,929 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:39:24,980 [uvicorn.error] Started server process [68212]
+INFO 2025-12-30 03:39:24,981 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:39:24,981 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:39:24,982 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:39:24,982 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:39:24,983 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:39:24,985 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:39:24,985 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:39:24,990 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:39:24,990 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:39:24,990 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:39:24,990 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:39:24,991 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:39:56,350 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:39:56,498 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current
+INFO 2025-12-30 03:39:56,499 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:39:56,499 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:39:56,578 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current "HTTP/1.1 401 Unauthorized"
+INFO 2025-12-30 03:39:56,578 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current - Status: 401 - Time: 79.72ms
+INFO 2025-12-30 03:39:56,579 [http_client] [Outgoing Response Headers]
+date: Mon, 29 Dec 2025 19:39:56 GMT
+content-type: application/json
+content-length: 123
+connection: keep-alive
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+x-request-id: 465e6116-ed61-43ba-9341-bfeba0aaf815
+INFO 2025-12-30 03:39:56,579 [http_client] [Outgoing Response Body]
+{"error":"unauthenticated","error_code":16,"error_description":"please add Authorization: Bearer {access_token} in header"}
+INFO 2025-12-30 03:39:56,599 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current
+INFO 2025-12-30 03:39:56,599 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:39:56,599 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:39:56,687 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current "HTTP/1.1 404 Not Found"
+INFO 2025-12-30 03:39:56,687 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.ap-shanghai.tcb-api.tencentcloudapi.com/auth/v1/user/current - Status: 404 - Time: 88.21ms
+INFO 2025-12-30 03:39:56,687 [http_client] [Outgoing Response Headers]
+date: Mon, 29 Dec 2025 19:39:56 GMT
+content-type: application/json
+content-length: 72
+connection: keep-alive
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 996
+x-ratelimit-reset: 4
+x-ratelimit-resource: authv1usercurrentcloud17g8clj4m983cac84183192225195
+x-request-id: 10b24789-224e-4a36-a44e-d4faa8ba9820
+INFO 2025-12-30 03:39:56,687 [http_client] [Outgoing Response Body]
+{"error":"not_found","error_code":5,"error_description":"API NOT FOUND"}
+INFO 2025-12-30 03:39:56,688 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 338.21ms
+INFO 2025-12-30 03:39:56,688 [uvicorn.access] 127.0.0.1:63073 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:46:04,312 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:46:04,660 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:46:04,717 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:46:04,730 [uvicorn.error] Finished server process [68212]
+INFO 2025-12-30 03:46:06,992 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:46:06,992 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:46:07,045 [uvicorn.error] Started server process [74185]
+INFO 2025-12-30 03:46:07,045 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:46:07,045 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:46:07,047 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:46:07,047 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:46:07,050 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:46:07,052 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:46:07,052 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:46:07,056 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:46:07,056 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:46:07,057 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:46:07,057 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:46:07,058 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:46:45,520 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:46:45,849 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 03:46:45,849 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:46:45,849 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:46:46,187 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 03:46:46,188 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 338.81ms
+INFO 2025-12-30 03:46:46,188 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 146
+content-type: application/json
+date: Mon, 29 Dec 2025 19:46:46 GMT
+x-cloudbase-request-id: e566268c-a84d-4b91-bb7e-8797afe94006
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 9
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 998
+x-ratelimit-reset: 194
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac84183192225195
+x-request-id: e566268c-a84d-4b91-bb7e-8797afe94006
+x-upstream-status-code: 200
+x-upstream-timecost: 9
+server: tcbgw
+INFO 2025-12-30 03:46:46,188 [http_client] [Outgoing Response Body]
+{"sub":"2005657965721288704","name":"18606540963","phone_number":"+86 18606540963","created_at":"2025-12-29T15:11:37.008Z","first_pwd_login":true}
+INFO 2025-12-30 03:46:46,190 [root] <== [Response] GET /api/management/users/me - User: Guest - Status: 401 - Time: 674.31ms
+INFO 2025-12-30 03:46:46,190 [uvicorn.access] 127.0.0.1:49756 - "GET /api/management/users/me HTTP/1.1" 401
+INFO 2025-12-30 03:51:05,226 [uvicorn.error] Shutting down
+INFO 2025-12-30 03:51:05,335 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 03:51:05,338 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 03:51:05,338 [uvicorn.error] Finished server process [74185]
+INFO 2025-12-30 03:51:07,585 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 03:51:07,585 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 03:51:07,644 [uvicorn.error] Started server process [78976]
+INFO 2025-12-30 03:51:07,644 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 03:51:07,645 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 03:51:07,646 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 03:51:07,646 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 03:51:07,649 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 03:51:07,652 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 03:51:07,652 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 03:51:07,656 [packages.common.database.migration] Migrations finished. alembic_version=62cfcffc34f9
+INFO 2025-12-30 03:51:07,656 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 03:51:07,657 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 03:51:07,657 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 03:51:07,659 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 03:51:58,887 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 03:51:58,988 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 03:51:58,988 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:51:58,988 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:51:59,143 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 03:51:59,143 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 155.54ms
+INFO 2025-12-30 03:51:59,143 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 146
+content-type: application/json
+date: Mon, 29 Dec 2025 19:51:59 GMT
+x-cloudbase-request-id: e4a7a44c-d194-4914-8c30-903b9c78536b
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 8
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 998
+x-ratelimit-reset: 481
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac84183192225195
+x-request-id: e4a7a44c-d194-4914-8c30-903b9c78536b
+x-upstream-status-code: 200
+x-upstream-timecost: 8
+server: tcbgw
+INFO 2025-12-30 03:51:59,143 [http_client] [Outgoing Response Body]
+{"sub":"2005657965721288704","name":"18606540963","phone_number":"+86 18606540963","created_at":"2025-12-29T15:11:37.008Z","first_pwd_login":true}
+INFO 2025-12-30 03:51:59,180 [root] <== [Response] GET /api/management/users/me - User: 1 - Status: 200 - Time: 293.23ms
+INFO 2025-12-30 03:51:59,180 [uvicorn.access] 127.0.0.1:51908 - "GET /api/management/users/me HTTP/1.1" 200
+INFO 2025-12-30 03:51:59,214 [root] ==> [Request] GET /api/management/workspaces/
+INFO 2025-12-30 03:51:59,241 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 03:51:59,241 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:51:59,241 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:52:00,175 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 03:52:00,176 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 934.74ms
+INFO 2025-12-30 03:52:00,176 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 146
+content-type: application/json
+date: Mon, 29 Dec 2025 19:51:59 GMT
+x-cloudbase-request-id: aff9142c-2af4-40cf-a47e-343ecad4d8ab
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 21
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 997
+x-ratelimit-reset: 481
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac84183192225195
+x-request-id: aff9142c-2af4-40cf-a47e-343ecad4d8ab
+x-upstream-status-code: 200
+x-upstream-timecost: 21
+server: tcbgw
+INFO 2025-12-30 03:52:00,176 [http_client] [Outgoing Response Body]
+{"sub":"2005657965721288704","name":"18606540963","phone_number":"+86 18606540963","created_at":"2025-12-29T15:11:37.008Z","first_pwd_login":true}
+INFO 2025-12-30 03:52:00,185 [root] <== [Response] GET /api/management/workspaces/ - User: 1 - Status: 200 - Time: 970.75ms
+INFO 2025-12-30 03:52:00,185 [uvicorn.access] 127.0.0.1:51914 - "GET /api/management/workspaces/ HTTP/1.1" 200
+INFO 2025-12-30 03:52:00,290 [root] ==> [Request] GET /api/management/workspaces/1/members
+INFO 2025-12-30 03:52:00,324 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 03:52:00,324 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:52:00,324 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:52:00,418 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 03:52:00,418 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 93.97ms
+INFO 2025-12-30 03:52:00,418 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 146
+content-type: application/json
+date: Mon, 29 Dec 2025 19:52:00 GMT
+x-cloudbase-request-id: 13a2e4d8-3788-4a1f-8afb-e60edf32e4da
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 11
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 996
+x-ratelimit-reset: 480
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac84183192225195
+x-request-id: 13a2e4d8-3788-4a1f-8afb-e60edf32e4da
+x-upstream-status-code: 200
+x-upstream-timecost: 11
+server: tcbgw
+INFO 2025-12-30 03:52:00,418 [http_client] [Outgoing Response Body]
+{"sub":"2005657965721288704","name":"18606540963","phone_number":"+86 18606540963","created_at":"2025-12-29T15:11:37.008Z","first_pwd_login":true}
+INFO 2025-12-30 03:52:00,420 [root] ==> [Request] GET /api/management/agents/?workspace_id=1
+INFO 2025-12-30 03:52:00,442 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 03:52:00,442 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 03:52:00,442 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 03:52:00,518 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 03:52:00,518 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 76.44ms
+INFO 2025-12-30 03:52:00,518 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 146
+content-type: application/json
+date: Mon, 29 Dec 2025 19:52:00 GMT
+x-cloudbase-request-id: 3858f270-a574-4791-97ee-a959386a6b47
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 7
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 995
+x-ratelimit-reset: 480
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac84183192225195
+x-request-id: 3858f270-a574-4791-97ee-a959386a6b47
+x-upstream-status-code: 200
+x-upstream-timecost: 7
+server: tcbgw
+INFO 2025-12-30 03:52:00,518 [http_client] [Outgoing Response Body]
+{"sub":"2005657965721288704","name":"18606540963","phone_number":"+86 18606540963","created_at":"2025-12-29T15:11:37.008Z","first_pwd_login":true}
+INFO 2025-12-30 03:52:00,525 [root] <== [Response] GET /api/management/agents/?workspace_id=1 - User: 1 - Status: 200 - Time: 104.83ms
+INFO 2025-12-30 03:52:00,525 [uvicorn.access] 127.0.0.1:51930 - "GET /api/management/agents/?workspace_id=1 HTTP/1.1" 200
+INFO 2025-12-30 03:52:00,525 [root] <== [Response] GET /api/management/workspaces/1/members - User: 1 - Status: 200 - Time: 235.42ms
+INFO 2025-12-30 03:52:00,525 [uvicorn.access] 127.0.0.1:51929 - "GET /api/management/workspaces/1/members HTTP/1.1" 200
+INFO 2025-12-30 04:14:00,310 [root] ==> [Request] GET /api/management/workspaces/
+INFO 2025-12-30 04:14:00,603 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 04:14:00,604 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 04:14:00,605 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 04:14:01,088 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 04:14:01,090 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 487.23ms
+INFO 2025-12-30 04:14:01,090 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 146
+content-type: application/json
+date: Mon, 29 Dec 2025 20:14:01 GMT
+x-cloudbase-request-id: 100d9933-05d3-4281-a69d-64699fe8c4fe
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 10
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 999
+x-ratelimit-reset: 359
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac84183192225195
+x-request-id: 100d9933-05d3-4281-a69d-64699fe8c4fe
+x-upstream-status-code: 200
+x-upstream-timecost: 10
+server: tcbgw
+INFO 2025-12-30 04:14:01,090 [http_client] [Outgoing Response Body]
+{"sub":"2005657965721288704","name":"18606540963","phone_number":"+86 18606540963","created_at":"2025-12-29T15:11:37.008Z","first_pwd_login":true}
+INFO 2025-12-30 04:14:01,186 [root] <== [Response] GET /api/management/workspaces/ - User: 1 - Status: 200 - Time: 899.32ms
+INFO 2025-12-30 04:14:01,187 [uvicorn.access] 127.0.0.1:53682 - "GET /api/management/workspaces/ HTTP/1.1" 200
+INFO 2025-12-30 04:14:01,727 [root] ==> [Request] GET /api/management/workspaces/1/members
+INFO 2025-12-30 04:14:01,750 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 04:14:01,750 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 04:14:01,750 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 04:14:01,934 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 04:14:01,934 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 184.09ms
+INFO 2025-12-30 04:14:01,934 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 146
+content-type: application/json
+date: Mon, 29 Dec 2025 20:14:02 GMT
+x-cloudbase-request-id: 8a6e6182-fb9a-471f-8f6e-a8dcf25ba067
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 19
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 998
+x-ratelimit-reset: 358
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac84183192225195
+x-request-id: 8a6e6182-fb9a-471f-8f6e-a8dcf25ba067
+x-upstream-status-code: 200
+x-upstream-timecost: 19
+server: tcbgw
+INFO 2025-12-30 04:14:01,934 [http_client] [Outgoing Response Body]
+{"sub":"2005657965721288704","name":"18606540963","phone_number":"+86 18606540963","created_at":"2025-12-29T15:11:37.008Z","first_pwd_login":true}
+INFO 2025-12-30 04:14:01,938 [root] ==> [Request] GET /api/management/agents/?workspace_id=1
+INFO 2025-12-30 04:14:01,970 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 04:14:01,970 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 04:14:01,970 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 04:14:02,123 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 04:14:02,123 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 153.33ms
+INFO 2025-12-30 04:14:02,123 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 146
+content-type: application/json
+date: Mon, 29 Dec 2025 20:14:02 GMT
+x-cloudbase-request-id: b836c8c7-f4f8-470b-a6d5-cc2b9c048e5e
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 9
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 997
+x-ratelimit-reset: 358
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac84183192225195
+x-request-id: b836c8c7-f4f8-470b-a6d5-cc2b9c048e5e
+x-upstream-status-code: 200
+x-upstream-timecost: 9
+server: tcbgw
+INFO 2025-12-30 04:14:02,123 [http_client] [Outgoing Response Body]
+{"sub":"2005657965721288704","name":"18606540963","phone_number":"+86 18606540963","created_at":"2025-12-29T15:11:37.008Z","first_pwd_login":true}
+INFO 2025-12-30 04:14:02,133 [root] <== [Response] GET /api/management/agents/?workspace_id=1 - User: 1 - Status: 200 - Time: 195.53ms
+INFO 2025-12-30 04:14:02,135 [uvicorn.access] 127.0.0.1:53738 - "GET /api/management/agents/?workspace_id=1 HTTP/1.1" 200
+INFO 2025-12-30 04:14:02,140 [root] <== [Response] GET /api/management/workspaces/1/members - User: 1 - Status: 200 - Time: 412.88ms
+INFO 2025-12-30 04:14:02,140 [uvicorn.access] 127.0.0.1:53737 - "GET /api/management/workspaces/1/members HTTP/1.1" 200

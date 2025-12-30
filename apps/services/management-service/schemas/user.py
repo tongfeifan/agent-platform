@@ -8,8 +8,8 @@ class UserBase(BaseSchema):
     """用户基础 Schema"""
 
     username: str
-    email: str
-    full_name: Optional[str] = None
+    email: Optional[str] = None
+    nick_name: str
 
 
 class UserRegister(UserBase):

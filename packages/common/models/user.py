@@ -10,8 +10,8 @@ class User(BaseModel):
     __tablename__ = "users"
 
     username = Column(String(100), unique=True, index=True, nullable=False)
-    email = Column(String(255), unique=True, index=True, nullable=False)
-    full_name = Column(String(255), nullable=True)
+    email = Column(String(255), unique=True, index=True, nullable=True)
+    nick_name = Column(String(255), nullable=False)
     hashed_password = Column(String(255), nullable=True)
     cloudbase_uid = Column(String(255), unique=True, index=True, nullable=True)
 

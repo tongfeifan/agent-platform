@@ -26,8 +26,15 @@ export const AgentCreateModal = ({ open, onCancel, onSuccess }: AgentCreateModal
 
       const agentData: AgentCreate = {
         name: values.name,
-        description: values.description || undefined,
+        description: values.description,
         workspace_id: currentWorkspace.id,
+        config: {
+          name: values.name,
+          description: values.description,
+          instructions: values.instructions,
+          tools: [],
+          subagents: [],
+        },
       };
 
       const newAgent = await createAgent(agentData);
@@ -64,16 +71,31 @@ export const AgentCreateModal = ({ open, onCancel, onSuccess }: AgentCreateModal
         >
           <Input placeholder="请输入智能体名称" />
         </Form.Item>
-        <Form.Item name="description" label="描述">
+        <Form.Item
+          name="description"
+          label="智能体描述"
+          rules={[{ required: true, message: '请输入智能体描述' }]}
+        >
           <Input.TextArea
-            placeholder="请输入智能体描述（可选）"
-            rows={4}
+            placeholder="请输入智能体描述"
+            rows={3}
             showCount
-            maxLength={500}
+            maxLength={1000}
+          />
+        </Form.Item>
+        <Form.Item
+          name="instructions"
+          label="工作手册"
+          rules={[{ required: true, message: '请输入工作手册' }]}
+        >
+          <Input.TextArea
+            placeholder="请输入智能体的系统提示词/工作手册"
+            rows={6}
+            showCount
+            maxLength={10000}
           />
         </Form.Item>
       </Form>
     </Modal>
   );
 };
-

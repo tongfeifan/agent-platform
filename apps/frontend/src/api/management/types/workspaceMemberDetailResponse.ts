@@ -6,7 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { WorkspaceRole } from './workspaceRole';
-import type { WorkspaceMemberDetailResponseFullName } from './workspaceMemberDetailResponseFullName';
+import type { WorkspaceMemberDetailResponseEmail } from './workspaceMemberDetailResponseEmail';
 
 /**
  * 工作空间成员详情响应 Schema（包含用户信息）
@@ -17,8 +17,8 @@ export interface WorkspaceMemberDetailResponse {
   user_id: number;
   role: WorkspaceRole;
   username: string;
-  email: string;
-  full_name?: WorkspaceMemberDetailResponseFullName;
+  email?: WorkspaceMemberDetailResponseEmail;
+  nick_name: string;
   created_at: string;
   updated_at: string;
 }

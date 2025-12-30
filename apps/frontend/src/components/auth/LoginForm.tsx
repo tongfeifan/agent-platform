@@ -160,8 +160,12 @@ export const LoginForm = () => {
       </Form.Item>
 
       {isUser === false && (
-        <Form.Item label="昵称" name="name">
-          <Input placeholder="请输入昵称（可选）" />
+        <Form.Item
+          label="昵称"
+          name="name"
+          rules={[{ required: true, message: '请输入昵称' }]}
+        >
+          <Input placeholder="请输入昵称" />
         </Form.Item>
       )}
 

@@ -8,7 +8,7 @@ from services.user_service import UserService
 def test_get_current_user_loads_user_from_db_session(db_session):
     service = UserService(db_session)
     user = service.register_user(
-        UserRegister(username="dep_user", email="dep_user@example.com", password="password123")
+        UserRegister(username="dep_user", email="dep_user@example.com", nick_name="Dep User", password="password123")
     )
 
     request = Request(scope={"type": "http"})

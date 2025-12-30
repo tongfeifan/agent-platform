@@ -76,7 +76,7 @@ def test_user(db_session: Session) -> User:
     user = User(
         username="testuser",
         email="test@example.com",
-        full_name="Test User",
+        nick_name="Test User",
         hashed_password="hashed_password",
     )
     db_session.add(user)

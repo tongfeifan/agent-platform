@@ -11,6 +11,7 @@ interface AgentDetailProps {
 
 export const AgentDetail = ({ agent }: AgentDetailProps) => {
   const statusConfig = AGENT_STATUS_CONFIG[agent.status];
+  const description = agent.config?.description ?? agent.description;
 
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
@@ -23,9 +24,9 @@ export const AgentDetail = ({ agent }: AgentDetailProps) => {
             <Tag color={statusConfig.color}>{statusConfig.text}</Tag>
           </div>
 
-          {agent.description && (
+          {description && (
             <Text type="secondary" style={{ display: 'block' }}>
-              {agent.description}
+              {description}
             </Text>
           )}
 
@@ -72,4 +73,3 @@ export const AgentDetail = ({ agent }: AgentDetailProps) => {
     </Space>
   );
 };
-

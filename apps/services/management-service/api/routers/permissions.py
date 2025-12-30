@@ -111,7 +111,7 @@ async def get_workspace_members(
                     role=member.role,
                     username=user.username,
                     email=user.email,
-                    full_name=user.full_name,
+                    nick_name=user.nick_name,
                     created_at=member.created_at,
                     updated_at=member.updated_at,
                 )

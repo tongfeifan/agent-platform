@@ -11,7 +11,6 @@ from packages.common.database.session import get_db
 from services.user_service import UserService
 from sqlalchemy.exc import IntegrityError, OperationalError
 
-
 # 公开路径列表（不需要认证）
 PUBLIC_PATHS = {
     "/",
@@ -114,6 +113,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
                     cloudbase_uid=cloudbase_user_info.uid,
                     email=cloudbase_user_info.email,
                     phone_number=cloudbase_user_info.phone_number,
+                    nick_name=cloudbase_user_info.nick_name,
                 )
             except IntegrityError:
                 # 唯一约束冲突/并发创建等场景：回滚并重试一次查询

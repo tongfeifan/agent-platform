@@ -1,0 +1,29 @@
+INFO 2025-12-30 10:15:24,240 [root] ==> [Request] GET /api/management/workspaces/
+INFO 2025-12-30 10:15:24,288 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 10:15:24,288 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 10:15:24,288 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 10:15:24,570 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 401 Unauthorized"
+INFO 2025-12-30 10:15:24,571 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 401 - Time: 282.92ms
+INFO 2025-12-30 10:15:24,572 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 108
+content-type: application/json
+date: Tue, 30 Dec 2025 02:15:24 GMT
+x-cloudbase-request-id: 2e900f66-64bd-435f-82ba-bf7ff3840cd1
+x-cloudbase-upstream-status-code: 401
+x-cloudbase-upstream-timecost: 0
+x-request-id: 2e900f66-64bd-435f-82ba-bf7ff3840cd1
+x-upstream-status-code: 401
+x-upstream-timecost: 0
+server: tcbgw
+INFO 2025-12-30 10:15:24,572 [http_client] [Outgoing Response Body]
+{"error":"unauthenticated","error_code":16,"error_description":"token expiry at: 2025-12-30T05:51:58+08:00"}
+INFO 2025-12-30 10:15:24,575 [root] <== [Response] GET /api/management/workspaces/ - User: Guest - Status: 401 - Time: 336.32ms
+INFO 2025-12-30 10:15:24,576 [uvicorn.access] 127.0.0.1:56471 - "GET /api/management/workspaces/ HTTP/1.1" 401

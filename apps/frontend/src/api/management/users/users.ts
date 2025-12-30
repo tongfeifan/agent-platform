@@ -6,15 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import {
-  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
-  MutationFunction,
   QueryFunction,
   QueryKey,
-  UseMutationOptions,
-  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -22,9 +18,6 @@ import type {
 import type {
   GetUserByUsernameApiManagementUsersByUsernameGetParams,
   HTTPValidationError,
-  TokenResponse,
-  UserLogin,
-  UserRegister,
   UserResponse
 } from '.././types';
 
@@ -41,136 +34,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
- * 用户注册
- * @summary Register
- */
-export const registerApiManagementUsersRegisterPost = (
-    userRegister: UserRegister,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<UserResponse>(
-      {url: `/api/management/users/register`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: userRegister, signal
-    },
-      options);
-    }
-  
-
-
-export const getRegisterApiManagementUsersRegisterPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>, TError,{data: UserRegister}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>, TError,{data: UserRegister}, TContext> => {
-
-const mutationKey = ['registerApiManagementUsersRegisterPost'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>, {data: UserRegister}> = (props) => {
-          const {data} = props ?? {};
-
-          return  registerApiManagementUsersRegisterPost(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RegisterApiManagementUsersRegisterPostMutationResult = NonNullable<Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>>
-    export type RegisterApiManagementUsersRegisterPostMutationBody = UserRegister
-    export type RegisterApiManagementUsersRegisterPostMutationError = ErrorType<HTTPValidationError>
-
-    /**
- * @summary Register
- */
-export const useRegisterApiManagementUsersRegisterPost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>, TError,{data: UserRegister}, TContext>, request?: SecondParameter<typeof customInstance>}
- ): UseMutationResult<
-        Awaited<ReturnType<typeof registerApiManagementUsersRegisterPost>>,
-        TError,
-        {data: UserRegister},
-        TContext
-      > => {
-
-      const mutationOptions = getRegisterApiManagementUsersRegisterPostMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    /**
- * 用户登录
- * @summary Login
- */
-export const loginApiManagementUsersLoginPost = (
-    userLogin: UserLogin,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<TokenResponse>(
-      {url: `/api/management/users/login`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: userLogin, signal
-    },
-      options);
-    }
-  
-
-
-export const getLoginApiManagementUsersLoginPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>, TError,{data: UserLogin}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>, TError,{data: UserLogin}, TContext> => {
-
-const mutationKey = ['loginApiManagementUsersLoginPost'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>, {data: UserLogin}> = (props) => {
-          const {data} = props ?? {};
-
-          return  loginApiManagementUsersLoginPost(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type LoginApiManagementUsersLoginPostMutationResult = NonNullable<Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>>
-    export type LoginApiManagementUsersLoginPostMutationBody = UserLogin
-    export type LoginApiManagementUsersLoginPostMutationError = ErrorType<HTTPValidationError>
-
-    /**
- * @summary Login
- */
-export const useLoginApiManagementUsersLoginPost = <TError = ErrorType<HTTPValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>, TError,{data: UserLogin}, TContext>, request?: SecondParameter<typeof customInstance>}
- ): UseMutationResult<
-        Awaited<ReturnType<typeof loginApiManagementUsersLoginPost>>,
-        TError,
-        {data: UserLogin},
-        TContext
-      > => {
-
-      const mutationOptions = getLoginApiManagementUsersLoginPostMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    /**
  * 获取当前已登录的用户信息
  * @summary Get Current User Info
  */

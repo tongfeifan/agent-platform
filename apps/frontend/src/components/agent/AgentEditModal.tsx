@@ -17,8 +17,9 @@ export const AgentEditModal = ({ open, agent, onCancel, onSuccess }: AgentEditMo
   useEffect(() => {
     if (open && agent) {
       form.setFieldsValue({
-        name: agent.name,
-        description: agent.description || '',
+        name: agent.config?.name ?? agent.name,
+        description: agent.config?.description ?? agent.description ?? '',
+        instructions: agent.config?.instructions ?? '',
       });
     }
   }, [open, agent, form]);
@@ -33,7 +34,14 @@ export const AgentEditModal = ({ open, agent, onCancel, onSuccess }: AgentEditMo
 
       const updateData: AgentUpdate = {
         name: values.name,
-        description: values.description || undefined,
+        description: values.description,
+        config: {
+          name: values.name,
+          description: values.description,
+          instructions: values.instructions,
+          tools: agent.config?.tools ?? [],
+          subagents: agent.config?.subagents ?? [],
+        },
       };
 
       await updateAgent(agent.id, updateData);
@@ -67,16 +75,31 @@ export const AgentEditModal = ({ open, agent, onCancel, onSuccess }: AgentEditMo
         >
           <Input placeholder="请输入智能体名称" />
         </Form.Item>
-        <Form.Item name="description" label="描述">
+        <Form.Item
+          name="description"
+          label="智能体描述"
+          rules={[{ required: true, message: '请输入智能体描述' }]}
+        >
           <Input.TextArea
-            placeholder="请输入智能体描述（可选）"
-            rows={4}
+            placeholder="请输入智能体描述"
+            rows={3}
             showCount
-            maxLength={500}
+            maxLength={1000}
+          />
+        </Form.Item>
+        <Form.Item
+          name="instructions"
+          label="工作手册"
+          rules={[{ required: true, message: '请输入工作手册' }]}
+        >
+          <Input.TextArea
+            placeholder="请输入智能体的系统提示词/工作手册"
+            rows={6}
+            showCount
+            maxLength={10000}
           />
         </Form.Item>
       </Form>
     </Modal>
   );
 };
-

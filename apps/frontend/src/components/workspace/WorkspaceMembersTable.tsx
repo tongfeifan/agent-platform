@@ -51,11 +51,11 @@ export const WorkspaceMembersTable = ({
       key: 'email',
     },
     {
-      title: '全名',
-      dataIndex: 'full_name',
-      key: 'full_name',
-      render: (fullName: WorkspaceMemberDetailResponse['full_name']) => {
-        return fullName || '-';
+      title: '昵称',
+      dataIndex: 'nick_name',
+      key: 'nick_name',
+      render: (nickName: WorkspaceMemberDetailResponse['nick_name']) => {
+        return nickName || '-';
       },
     },
     {

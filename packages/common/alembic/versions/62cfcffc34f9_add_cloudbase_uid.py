@@ -57,29 +57,33 @@ def upgrade() -> None:
     # - add users.cloudbase_uid (unique)
     # - make users.hashed_password nullable
 
-    if not _column_exists("users", "cloudbase_uid"):
-        op.add_column("users", sa.Column("cloudbase_uid", sa.String(length=255), nullable=True))
+    # 使用 batch_alter_table 以支持 SQLite
+    with op.batch_alter_table("users", schema=None) as batch_op:
+        if not _column_exists("users", "cloudbase_uid"):
+            batch_op.add_column(sa.Column("cloudbase_uid", sa.String(length=255), nullable=True))
 
-    # hashed_password should be nullable for CloudBase auth migration
-    op.alter_column("users", "hashed_password", existing_type=sa.VARCHAR(length=255), nullable=True)
+        # hashed_password should be nullable for CloudBase auth migration
+        batch_op.alter_column("hashed_password", existing_type=sa.VARCHAR(length=255), nullable=True)
 
-    # Create unique index on cloudbase_uid (idempotent best-effort)
-    idx_name = op.f("ix_users_cloudbase_uid")
-    if not _index_exists(idx_name):
-        op.create_index(idx_name, "users", ["cloudbase_uid"], unique=True)
+        # Create unique index on cloudbase_uid (idempotent best-effort)
+        idx_name = "ix_users_cloudbase_uid"
+        if not _index_exists(idx_name):
+            batch_op.create_index(idx_name, ["cloudbase_uid"], unique=True)
 
 
 def downgrade() -> None:
     """Downgrade schema."""
-    idx_name = op.f("ix_users_cloudbase_uid")
-    try:
-        op.drop_index(idx_name, table_name="users")
-    except Exception:
-        pass
+    idx_name = "ix_users_cloudbase_uid"
+    
+    with op.batch_alter_table("users", schema=None) as batch_op:
+        try:
+            batch_op.drop_index(idx_name)
+        except Exception:
+            pass
 
-    op.alter_column("users", "hashed_password", existing_type=sa.VARCHAR(length=255), nullable=False)
+        batch_op.alter_column("hashed_password", existing_type=sa.VARCHAR(length=255), nullable=False)
 
-    try:
-        op.drop_column("users", "cloudbase_uid")
-    except Exception:
-        pass
+        try:
+            batch_op.drop_column("cloudbase_uid")
+        except Exception:
+            pass

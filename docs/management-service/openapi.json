@@ -68,90 +68,6 @@
         ]
       }
     },
-    "/api/management/users/register": {
-      "post": {
-        "tags": [
-          "users"
-        ],
-        "summary": "Register",
-        "description": "用户注册",
-        "operationId": "register_api_management_users_register_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserRegister"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/management/users/login": {
-      "post": {
-        "tags": [
-          "users"
-        ],
-        "summary": "Login",
-        "description": "用户登录",
-        "operationId": "login_api_management_users_login_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserLogin"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TokenResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/management/users/me": {
       "get": {
         "tags": [
@@ -1672,29 +1588,6 @@
         "title": "SubagentConfig",
         "description": "子智能体配置"
       },
-      "TokenResponse": {
-        "properties": {
-          "access_token": {
-            "type": "string",
-            "title": "Access Token"
-          },
-          "token_type": {
-            "type": "string",
-            "title": "Token Type",
-            "default": "bearer"
-          },
-          "user": {
-            "$ref": "#/components/schemas/UserResponse"
-          }
-        },
-        "type": "object",
-        "required": [
-          "access_token",
-          "user"
-        ],
-        "title": "TokenResponse",
-        "description": "Token响应 Schema"
-      },
       "ToolConfig": {
         "properties": {
           "name": {
@@ -1735,60 +1628,6 @@
         "title": "ToolConfig",
         "description": "工具配置"
       },
-      "UserLogin": {
-        "properties": {
-          "username": {
-            "type": "string",
-            "title": "Username"
-          },
-          "password": {
-            "type": "string",
-            "title": "Password"
-          }
-        },
-        "type": "object",
-        "required": [
-          "username",
-          "password"
-        ],
-        "title": "UserLogin",
-        "description": "用户登录请求 Schema"
-      },
-      "UserRegister": {
-        "properties": {
-          "username": {
-            "type": "string",
-            "title": "Username"
-          },
-          "email": {
-            "type": "string",
-            "title": "Email"
-          },
-          "full_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Full Name"
-          },
-          "password": {
-            "type": "string",
-            "title": "Password"
-          }
-        },
-        "type": "object",
-        "required": [
-          "username",
-          "email",
-          "password"
-        ],
-        "title": "UserRegister",
-        "description": "用户注册请求 Schema"
-      },
       "UserResponse": {
         "properties": {
           "username": {
@@ -1796,10 +1635,6 @@
             "title": "Username"
           },
           "email": {
-            "type": "string",
-            "title": "Email"
-          },
-          "full_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -1808,7 +1643,11 @@
                 "type": "null"
               }
             ],
-            "title": "Full Name"
+            "title": "Email"
+          },
+          "nick_name": {
+            "type": "string",
+            "title": "Nick Name"
           },
           "id": {
             "type": "integer",
@@ -1828,7 +1667,7 @@
         "type": "object",
         "required": [
           "username",
-          "email",
+          "nick_name",
           "id",
           "created_at",
           "updated_at"
@@ -1939,10 +1778,6 @@
             "title": "Username"
           },
           "email": {
-            "type": "string",
-            "title": "Email"
-          },
-          "full_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -1951,7 +1786,11 @@
                 "type": "null"
               }
             ],
-            "title": "Full Name"
+            "title": "Email"
+          },
+          "nick_name": {
+            "type": "string",
+            "title": "Nick Name"
           },
           "created_at": {
             "type": "string",
@@ -1971,7 +1810,7 @@
           "user_id",
           "role",
           "username",
-          "email",
+          "nick_name",
           "created_at",
           "updated_at"
         ],
@@ -2122,8 +1961,8 @@
       "HTTPBearer": {
         "type": "http",
         "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "description": "在请求头中传递JWT token，格式: Authorization: Bearer <token>"
+        "bearerFormat": "CloudBase accessToken",
+        "description": "在请求头中传递 CloudBase accessToken，格式: Authorization: Bearer <accessToken>"
       }
     }
   }

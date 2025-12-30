@@ -5,15 +5,15 @@
  * Agent Platform API
  * OpenAPI spec version: 0.1.0
  */
-import type { UserResponseFullName } from './userResponseFullName';
+import type { UserResponseEmail } from './userResponseEmail';
 
 /**
  * 用户响应 Schema
  */
 export interface UserResponse {
   username: string;
-  email: string;
-  full_name?: UserResponseFullName;
+  email?: UserResponseEmail;
+  nick_name: string;
   id: number;
   created_at: string;
   updated_at: string;

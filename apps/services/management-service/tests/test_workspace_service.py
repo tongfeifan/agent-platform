@@ -21,6 +21,7 @@ class TestWorkspaceService:
         user_data = UserRegister(
             username="testuser",
             email="test@example.com",
+            nick_name="Test User",
             password="password123",
         )
         user = user_service.register_user(user_data)
@@ -122,6 +123,7 @@ class TestWorkspaceService:
         user2_data = UserRegister(
             username="user2",
             email="user2@example.com",
+            nick_name="User 2",
             password="password123",
         )
         user2 = user_service.register_user(user2_data)

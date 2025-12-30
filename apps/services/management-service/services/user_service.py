@@ -27,8 +27,8 @@ class UserService(BaseService[UserRepository]):
                 detail="Username already exists",
             )
 
-        # 检查邮箱是否已存在
-        if self.repository.get_by_email(user_data.email):
+        # 检查邮箱是否已存在（如果提供了邮箱）
+        if user_data.email and self.repository.get_by_email(user_data.email):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Email already exists",
@@ -48,7 +48,7 @@ class UserService(BaseService[UserRepository]):
 
         workspace_service = WorkspaceService(self.db)
         workspace_data = WorkspaceCreate(
-            name=f"{user_data.username}'s Personal Workspace",
+            name=f"{user_data.nick_name}'s Personal Workspace",
             description="Personal Workspace",
             is_personal=True,
         )
@@ -70,7 +70,11 @@ class UserService(BaseService[UserRepository]):
         return self.repository.get(user_id)
 
     def get_or_create_user_by_cloudbase_uid(
-        self, cloudbase_uid: str, email: Optional[str] = None, phone_number: Optional[str] = None
+        self,
+        cloudbase_uid: str,
+        email: Optional[str] = None,
+        phone_number: Optional[str] = None,
+        nick_name: Optional[str] = None,
     ) -> User:
         """
         根据 CloudBase uid 获取或创建用户
@@ -79,6 +83,7 @@ class UserService(BaseService[UserRepository]):
             cloudbase_uid: CloudBase 用户 ID
             email: 用户邮箱（可选）
             phone_number: 用户手机号（可选）
+            nick_name: 用户昵称（可选）
             
         Returns:
             User: 用户对象
@@ -86,7 +91,11 @@ class UserService(BaseService[UserRepository]):
         # 先尝试通过 cloudbase_uid 查找
         user = self.repository.get_by_cloudbase_uid(cloudbase_uid)
         if user:
-            # 用户已存在，直接返回
+            # 用户已存在，如果提供了新的 nick_name 则更新
+            if nick_name and user.nick_name != nick_name:
+                user.nick_name = nick_name
+                self.db.commit()
+                self.db.refresh(user)
             return user
         
         # 用户不存在，创建新用户
@@ -94,7 +103,13 @@ class UserService(BaseService[UserRepository]):
         if email:
             username = email.split("@")[0]
         elif phone_number:
-            username = phone_number.replace("+", "").replace(" ", "").replace("-", "")
+            # 取空格之后的部分（去掉国家码）
+            parts = phone_number.split(" ", 1)
+            if len(parts) > 1:
+                username = parts[1].replace("-", "")
+            else:
+                # 如果没有空格，则去除所有非数字字符
+                username = phone_number.replace("+", "").replace(" ", "").replace("-", "")
         else:
             username = f"user_{cloudbase_uid[:8]}"
         
@@ -110,28 +125,34 @@ class UserService(BaseService[UserRepository]):
             # 如果邮箱已存在，使用该用户
             existing_user = self.repository.get_by_email(email)
             if existing_user:
-                # 更新 cloudbase_uid
+                # 更新 cloudbase_uid 和 nick_name
                 existing_user.cloudbase_uid = cloudbase_uid
+                if nick_name:
+                    existing_user.nick_name = nick_name
                 self.db.commit()
                 self.db.refresh(existing_user)
                 return existing_user
         
-        # 创建新用户（email 是必填字段，如果没有提供则使用默认值）
-        user_email = email or f"{cloudbase_uid}@cloudbase.local"
+        # 确定 nick_name（如果未提供则使用 username）
+        user_nick_name = nick_name or username
+        
+        # 创建新用户（email 如果为空则不设置，允许为 None）
+        user_email = email
         user = self.repository.create(
             username=username,
             email=user_email,
             cloudbase_uid=cloudbase_uid,
+            nick_name=user_nick_name,
             hashed_password=None,  # 不再使用密码
         )
         
-        # 自动为用户创建个人工作空间
+        # 自动为用户创建个人工作空间，使用 nick_name 作为前缀
         from schemas.workspace import WorkspaceCreate
         from services.workspace_service import WorkspaceService
         
         workspace_service = WorkspaceService(self.db)
         workspace_data = WorkspaceCreate(
-            name=f"{username}'s Personal Workspace",
+            name=f"{user_nick_name}'s Personal Workspace",
             description="Personal Workspace",
             is_personal=True,
         )

@@ -17,7 +17,7 @@ class TestUserService:
         user_data = UserRegister(
             username="testuser",
             email="test@example.com",
-            full_name="Test User",
+            nick_name="Test User",
             password="password123",
         )
 
@@ -26,7 +26,7 @@ class TestUserService:
         assert user.id is not None
         assert user.username == "testuser"
         assert user.email == "test@example.com"
-        assert user.full_name == "Test User"
+        assert user.nick_name == "Test User"
         assert user.hashed_password is not None
         assert user.hashed_password != "password123"  # 密码应该被哈希
         assert verify_password("password123", user.hashed_password)  # 验证密码哈希
@@ -39,6 +39,7 @@ class TestUserService:
         user_data = UserRegister(
             username="testuser",
             email="test@example.com",
+            nick_name="Test User",
             password="password123",
         )
         service.register_user(user_data)
@@ -47,6 +48,7 @@ class TestUserService:
         duplicate_data = UserRegister(
             username="testuser",
             email="another@example.com",
+            nick_name="Another User",
             password="password456",
         )
 
@@ -62,6 +64,7 @@ class TestUserService:
         user_data = UserRegister(
             username="testuser",
             email="test@example.com",
+            nick_name="Test User",
             password="password123",
         )
         service.register_user(user_data)
@@ -70,6 +73,7 @@ class TestUserService:
         duplicate_data = UserRegister(
             username="anotheruser",
             email="test@example.com",
+            nick_name="Another User",
             password="password456",
         )
 
@@ -85,6 +89,7 @@ class TestUserService:
         user_data = UserRegister(
             username="testuser",
             email="test@example.com",
+            nick_name="Test User",
             password="password123",
         )
         created_user = service.register_user(user_data)
@@ -102,6 +107,7 @@ class TestUserService:
         user_data = UserRegister(
             username="testuser",
             email="test@example.com",
+            nick_name="Test User",
             password="password123",
         )
         service.register_user(user_data)
@@ -125,6 +131,7 @@ class TestUserService:
         user_data = UserRegister(
             username="testuser",
             email="test@example.com",
+            nick_name="Test User",
             password="password123",
         )
         created_user = service.register_user(user_data)

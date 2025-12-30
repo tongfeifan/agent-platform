@@ -17,9 +17,13 @@ export const AgentsList = ({ agents, searchQuery }: AgentsListProps) => {
     }
     const query = searchQuery.toLowerCase();
     return agents.filter(
-      (agent) =>
-        agent.name.toLowerCase().includes(query) ||
-        (agent.description && agent.description.toLowerCase().includes(query))
+      (agent) => {
+        const description = agent.config?.description ?? agent.description;
+        return (
+          agent.name.toLowerCase().includes(query) ||
+          (description && description.toLowerCase().includes(query))
+        );
+      }
     );
   }, [agents, searchQuery]);
 
@@ -47,4 +51,3 @@ export const AgentsList = ({ agents, searchQuery }: AgentsListProps) => {
     </div>
   );
 };
-

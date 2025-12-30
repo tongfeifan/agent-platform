@@ -23,7 +23,7 @@ class TestAgentService:
         user_data = UserRegister(
             username="testuser",
             email="test@example.com",
-            full_name="Test User",
+            nick_name="Test User",
             password="password123",
         )
         user = user_service.register_user(user_data)
@@ -272,7 +272,7 @@ class TestAgentService:
         service = AgentService(db_session)
         publish_service = PublishService(db_session)
         version_repo = AgentVersionRepository(db_session)
-    
+        
         config = AgentConfig(
             name="Test Agent Config",
             description="Test Description",
@@ -290,7 +290,7 @@ class TestAgentService:
         
         version = "1.0.0"
         published_agent = publish_service.publish_agent(created_agent.id, version)
-
+        
         assert published_agent.status == AgentStatus.PUBLISHED
         assert published_agent.version == version
         assert published_agent.published_at is not None

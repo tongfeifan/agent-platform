@@ -21,6 +21,7 @@ class TestPermissionService:
         user_data = UserRegister(
             username="testuser",
             email="test@example.com",
+            nick_name="Test User",
             password="password123",
         )
         user = user_service.register_user(user_data)
@@ -33,6 +34,7 @@ class TestPermissionService:
         user_data = UserRegister(
             username="testuser2",
             email="test2@example.com",
+            nick_name="Test User 2",
             password="password123",
         )
         user = user_service.register_user(user_data)

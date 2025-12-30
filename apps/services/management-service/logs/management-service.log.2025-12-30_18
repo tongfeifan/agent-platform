@@ -1,0 +1,207 @@
+INFO 2025-12-30 18:20:18,430 [uvicorn.error] Shutting down
+INFO 2025-12-30 18:20:18,573 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 18:20:18,584 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 18:20:18,588 [uvicorn.error] Finished server process [20542]
+INFO 2025-12-30 18:20:20,302 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 18:20:20,303 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 18:20:20,357 [uvicorn.error] Started server process [23331]
+INFO 2025-12-30 18:20:20,357 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 18:20:20,357 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 18:20:20,359 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 18:20:20,359 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 18:20:20,361 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 18:20:20,363 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 18:20:20,363 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 18:20:20,367 [alembic.runtime.migration] Running upgrade  -> 0001_initial_schema, initial schema
+INFO 2025-12-30 18:20:20,392 [alembic.runtime.migration] Running upgrade 0001_initial_schema -> 62cfcffc34f9, add cloudbase uid
+INFO 2025-12-30 18:20:20,425 [alembic.runtime.migration] Running upgrade 62cfcffc34f9 -> 730ec925a3a6, rename full_name to nick_name
+INFO 2025-12-30 18:20:20,430 [alembic.runtime.migration] Running upgrade 730ec925a3a6 -> 8d7f531e381f, make email nullable
+INFO 2025-12-30 18:20:20,435 [packages.common.database.migration] Migrations finished. alembic_version=8d7f531e381f
+INFO 2025-12-30 18:20:20,435 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 18:20:20,435 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 18:20:20,435 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 18:20:20,437 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 18:23:33,887 [root] ==> [Request] GET /api/management/workspaces/
+INFO 2025-12-30 18:23:34,011 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 18:23:34,012 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 18:23:34,012 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 18:23:34,403 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 401 Unauthorized"
+INFO 2025-12-30 18:23:34,403 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 401 - Time: 391.95ms
+INFO 2025-12-30 18:23:34,403 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 97
+content-type: application/json
+date: Tue, 30 Dec 2025 10:23:34 GMT
+x-cloudbase-request-id: 5bb01fe5-52cc-4438-a40a-88611477823f
+x-cloudbase-upstream-status-code: 401
+x-cloudbase-upstream-timecost: 51
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 999
+x-ratelimit-reset: 386
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac8422019619393
+x-request-id: 5bb01fe5-52cc-4438-a40a-88611477823f
+x-upstream-status-code: 401
+x-upstream-timecost: 51
+server: tcbgw
+INFO 2025-12-30 18:23:34,403 [http_client] [Outgoing Response Body]
+{"error":"unauthenticated","error_code":16,"error_description":"account may be removed by admin"}
+INFO 2025-12-30 18:23:34,404 [root] <== [Response] GET /api/management/workspaces/ - User: Guest - Status: 401 - Time: 518.12ms
+INFO 2025-12-30 18:23:34,404 [uvicorn.access] 127.0.0.1:62647 - "GET /api/management/workspaces/ HTTP/1.1" 401
+INFO 2025-12-30 18:25:00,978 [uvicorn.error] Shutting down
+INFO 2025-12-30 18:25:01,085 [uvicorn.error] Waiting for application shutdown.
+INFO 2025-12-30 18:25:01,088 [uvicorn.error] Application shutdown complete.
+INFO 2025-12-30 18:25:01,089 [uvicorn.error] Finished server process [23331]
+INFO 2025-12-30 18:25:02,279 [root] Logging initialized. Level: INFO, File: logs/management-service.log
+INFO 2025-12-30 18:25:02,280 [http_client] Global HTTP client logging initialized
+INFO 2025-12-30 18:25:02,327 [uvicorn.error] Started server process [24890]
+INFO 2025-12-30 18:25:02,327 [uvicorn.error] Waiting for application startup.
+INFO 2025-12-30 18:25:02,327 [__main__] DB migrations mode=blocking (will run before startup completes)
+INFO 2025-12-30 18:25:02,329 [packages.common.database.migration] Acquired migration lock
+INFO 2025-12-30 18:25:02,329 [packages.common.database.migration] Running migrations with DATABASE_URL=sqlite:////Users/feifantong/code/agent-platform/packages/common/agent_platform.db
+INFO 2025-12-30 18:25:02,332 [packages.common.database.migration] Migration DB probe: database=sqlite_main
+INFO 2025-12-30 18:25:02,334 [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO 2025-12-30 18:25:02,334 [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO 2025-12-30 18:25:02,339 [packages.common.database.migration] Migrations finished. alembic_version=8d7f531e381f
+INFO 2025-12-30 18:25:02,340 [packages.common.database.migration] Schema check: users.cloudbase_uid exists=True
+INFO 2025-12-30 18:25:02,340 [packages.common.database.migration] Released migration lock
+INFO 2025-12-30 18:25:02,341 [uvicorn.error] Application startup complete.
+INFO 2025-12-30 18:25:02,343 [uvicorn.error] Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO 2025-12-30 18:25:35,122 [root] ==> [Request] GET /api/management/users/me
+INFO 2025-12-30 18:25:35,252 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 18:25:35,252 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 18:25:35,252 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 18:25:35,546 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 18:25:35,548 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 296.01ms
+INFO 2025-12-30 18:25:35,548 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 138
+content-type: application/json
+date: Tue, 30 Dec 2025 10:25:35 GMT
+x-cloudbase-request-id: fd5993b7-139e-4037-b549-97fc918f702d
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 9
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 997
+x-ratelimit-reset: 265
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac8422019619393
+x-request-id: fd5993b7-139e-4037-b549-97fc918f702d
+x-upstream-status-code: 200
+x-upstream-timecost: 9
+server: tcbgw
+INFO 2025-12-30 18:25:35,548 [http_client] [Outgoing Response Body]
+{"sub":"2005948370576740352","name":"tff","phone_number":"+86 18606540963","created_at":"2025-12-30T10:25:34.921Z","first_pwd_login":true}
+INFO 2025-12-30 18:25:35,597 [root] <== [Response] GET /api/management/users/me - User: 1 - Status: 200 - Time: 475.40ms
+INFO 2025-12-30 18:25:35,597 [uvicorn.access] 127.0.0.1:63045 - "GET /api/management/users/me HTTP/1.1" 200
+INFO 2025-12-30 18:25:35,677 [root] ==> [Request] GET /api/management/workspaces/
+INFO 2025-12-30 18:25:35,697 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 18:25:35,697 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 18:25:35,698 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 18:25:35,860 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 18:25:35,861 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 163.91ms
+INFO 2025-12-30 18:25:35,862 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 138
+content-type: application/json
+date: Tue, 30 Dec 2025 10:25:35 GMT
+x-cloudbase-request-id: 6e737007-4963-4080-bcc2-417876c667c0
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 12
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 996
+x-ratelimit-reset: 265
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac8422019619393
+x-request-id: 6e737007-4963-4080-bcc2-417876c667c0
+x-upstream-status-code: 200
+x-upstream-timecost: 12
+server: tcbgw
+INFO 2025-12-30 18:25:35,862 [http_client] [Outgoing Response Body]
+{"sub":"2005948370576740352","name":"tff","phone_number":"+86 18606540963","created_at":"2025-12-30T10:25:34.921Z","first_pwd_login":true}
+INFO 2025-12-30 18:25:35,871 [root] <== [Response] GET /api/management/workspaces/ - User: 1 - Status: 200 - Time: 193.58ms
+INFO 2025-12-30 18:25:35,871 [uvicorn.access] 127.0.0.1:63053 - "GET /api/management/workspaces/ HTTP/1.1" 200
+INFO 2025-12-30 18:25:35,921 [root] ==> [Request] GET /api/management/workspaces/1/members
+INFO 2025-12-30 18:25:35,942 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 18:25:35,942 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 18:25:35,942 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 18:25:36,133 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 18:25:36,134 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 191.74ms
+INFO 2025-12-30 18:25:36,134 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 138
+content-type: application/json
+date: Tue, 30 Dec 2025 10:25:36 GMT
+x-cloudbase-request-id: eae821cd-4d77-4b9c-a9eb-c21c86723a8c
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 9
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 995
+x-ratelimit-reset: 264
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac8422019619393
+x-request-id: eae821cd-4d77-4b9c-a9eb-c21c86723a8c
+x-upstream-status-code: 200
+x-upstream-timecost: 9
+server: tcbgw
+INFO 2025-12-30 18:25:36,134 [http_client] [Outgoing Response Body]
+{"sub":"2005948370576740352","name":"tff","phone_number":"+86 18606540963","created_at":"2025-12-30T10:25:34.921Z","first_pwd_login":true}
+INFO 2025-12-30 18:25:36,137 [root] ==> [Request] GET /api/management/agents/?workspace_id=1
+INFO 2025-12-30 18:25:36,179 [http_client] ==> [Outgoing Request] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me
+INFO 2025-12-30 18:25:36,179 [http_client] [Outgoing Request Headers]
+host: cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com
+accept: */*
+accept-encoding: gzip, deflate, zstd
+connection: keep-alive
+user-agent: python-httpx/0.28.1
+authorization: <redacted>
+INFO 2025-12-30 18:25:36,179 [http_client] [Outgoing Request Body]
+
+INFO 2025-12-30 18:25:36,346 [httpx] HTTP Request: GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me "HTTP/1.1 200 OK"
+INFO 2025-12-30 18:25:36,347 [http_client] <== [Outgoing Response] GET https://cloud1-7g8clj4m983cac84.api.tcloudbasegateway.com/auth/v1/user/me - Status: 200 - Time: 168.53ms
+INFO 2025-12-30 18:25:36,348 [http_client] [Outgoing Response Headers]
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+content-length: 138
+content-type: application/json
+date: Tue, 30 Dec 2025 10:25:36 GMT
+x-cloudbase-request-id: 5245e279-4a07-4185-a391-80e8fd1ef9a2
+x-cloudbase-upstream-status-code: 200
+x-cloudbase-upstream-timecost: 6
+x-ratelimit-limit: 1000
+x-ratelimit-remaining: 994
+x-ratelimit-reset: 264
+x-ratelimit-resource: authv1usermecloud17g8clj4m983cac8422019619393
+x-request-id: 5245e279-4a07-4185-a391-80e8fd1ef9a2
+x-upstream-status-code: 200
+x-upstream-timecost: 6
+server: tcbgw
+INFO 2025-12-30 18:25:36,348 [http_client] [Outgoing Response Body]
+{"sub":"2005948370576740352","name":"tff","phone_number":"+86 18606540963","created_at":"2025-12-30T10:25:34.921Z","first_pwd_login":true}
+INFO 2025-12-30 18:25:36,367 [root] <== [Response] GET /api/management/agents/?workspace_id=1 - User: 1 - Status: 200 - Time: 230.10ms
+INFO 2025-12-30 18:25:36,367 [uvicorn.access] 127.0.0.1:63061 - "GET /api/management/agents/?workspace_id=1 HTTP/1.1" 200
+INFO 2025-12-30 18:25:36,368 [root] <== [Response] GET /api/management/workspaces/1/members - User: 1 - Status: 200 - Time: 446.98ms
+INFO 2025-12-30 18:25:36,368 [uvicorn.access] 127.0.0.1:63059 - "GET /api/management/workspaces/1/members HTTP/1.1" 200
