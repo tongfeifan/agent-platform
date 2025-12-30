@@ -98,8 +98,12 @@ class ChatService:
                     yield chunk
                     
         except Exception as e:
-            logger.error(f"Error in chat_agent_stream for agent_id={agent_id}: {e}")
-            error_msg = str(e)
+            # Keep full traceback for debugging
+            logger.exception(
+                "Error in chat_agent_stream for agent_id=%s",
+                agent_id,
+            )
+            error_msg = str(e) or repr(e)
             
             # 检查是否是代理配置错误
             if any(keyword in error_msg.lower() for keyword in ["proxy", "port", "invalid"]):
@@ -109,7 +113,10 @@ class ChatService:
             # This function is used as StreamingResponse body iterator. Once StreamingResponse is returned,
             # response headers (200) are already sent, so raising HTTPException here can cause:
             # "Caught handled exception, but response already started."
-            yield {"id": state.chunk_id + 1, "text": f"\n[Error: {error_msg}]"}
+            yield {
+                "id": state.chunk_id + 1,
+                "text": f"\n[Error: {type(e).__name__}: {error_msg}]",
+            }
             return
         finally:
             # 8. 流式响应结束时，保存 AI 回复到数据库

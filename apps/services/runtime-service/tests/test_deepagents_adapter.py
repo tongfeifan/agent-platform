@@ -398,6 +398,10 @@ class TestCreateCheckpointer:
         except ImportError:
             # 如果没有安装 langgraph-checkpoint-mysql，这是预期的
             pytest.skip("MySQL checkpointer requires langgraph-checkpoint-mysql")
+        except RuntimeError:
+            # 如果 MySQL 服务器不可用（本地测试环境常见），跳过测试
+            # 生产环境会直接报错，这是正确的行为
+            pytest.skip("MySQL server not available (expected in test environment)")
 
 
 class TestCreateDeepAgentFromConfig:

@@ -223,15 +223,29 @@ def create_checkpointer() -> Any:
                 "MySQL checkpointer requires langgraph-checkpoint-mysql. "
                 "Install it with: uv pip install langgraph-checkpoint-mysql"
             ) from e
-        
-        checkpointer = _unwrap_context_manager(PyMySQLSaver.from_conn_string(database_url))
-        # 首次使用时创建表
+
+        # 注意：如果配置了 MySQL，必须确保连接成功，不进行 fallback
+        # 生产环境需要明确的错误信息，不能静默降级
         try:
-            checkpointer.setup()
-        except Exception:
-            # 如果表已存在，忽略错误
-            pass
-        return checkpointer
+            checkpointer = _unwrap_context_manager(PyMySQLSaver.from_conn_string(database_url))
+            # 首次使用时创建表
+            try:
+                checkpointer.setup()
+            except Exception:
+                # 如果表已存在，忽略错误
+                pass
+            return checkpointer
+        except Exception as e:
+            # 生产环境：MySQL 连接失败必须报错，不能静默 fallback
+            logger.error(
+                f"Failed to create MySQL checkpointer for DATABASE_URL={database_url}. "
+                f"Error: {type(e).__name__}: {e}"
+            )
+            raise RuntimeError(
+                f"Failed to initialize MySQL checkpointer. "
+                f"Please check DATABASE_URL and ensure MySQL server is accessible. "
+                f"Original error: {type(e).__name__}: {e}"
+            ) from e
     else:
         raise ValueError(
             f"Unsupported database URL format: {database_url}. "

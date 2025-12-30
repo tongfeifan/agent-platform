@@ -63,8 +63,12 @@ async def chat_agent(
                 chunk_id = chunk.get("id", 0)
                 yield f"id:{chunk_id}\ndata: {json.dumps(chunk)}\n\n"
         except Exception as e:
+            # Keep traceback in logs, but never raise from streaming body iterator.
+            import logging
+            logging.getLogger(__name__).exception("Unhandled exception in SSE generator")
             # Never raise from a StreamingResponse body iterator. Yield a final error chunk instead.
-            err_chunk = {"id": 0, "text": f"\n[Error: {str(e)}]"}
+            err_msg = str(e) or repr(e)
+            err_chunk = {"id": 0, "text": f"\n[Error: {type(e).__name__}: {err_msg}]"}
             yield f"id:0\ndata: {json.dumps(err_chunk)}\n\n"
 
     return StreamingResponse(
