@@ -288,12 +288,6 @@ export const AgentDetailPage = () => {
         <Col xs={24} lg={10} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
           {agentId && (
             <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <Title level={5} style={{ margin: 0 }}>
-                  调试对话
-                </Title>
-                <Button onClick={handleNewDebugThread}>开启新对话</Button>
-              </div>
               {debugThreadId && (
                 <div style={{ flex: 1, minHeight: 0 }}>
                   <AgentChatV3
@@ -301,6 +295,7 @@ export const AgentDetailPage = () => {
                     agentId={agentId}
                     mode="debug"
                     threadId={debugThreadId}
+                    onNewThread={handleNewDebugThread}
                   />
                 </div>
               )}

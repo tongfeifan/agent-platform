@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   GlobalOutlined,
+  PlusOutlined,
   SyncOutlined,
 } from '@ant-design/icons';
 import type { BubbleListProps } from '@ant-design/x';
@@ -16,7 +17,7 @@ import type { MessageInfo } from '@ant-design/x-sdk';
 import {
   useXChat,
 } from '@ant-design/x-sdk';
-import { Flex } from 'antd';
+import { Button, Flex, Popconfirm, Typography } from 'antd';
 
 import { useAuth } from '../../contexts/AuthContext';
 import { useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet } from '../../api/runtime/agents/agents';
@@ -32,6 +33,7 @@ export interface AgentChatV3Props {
   threadId?: string; // 可选的会话 ID
   mode?: 'debug' | 'published'; // 运行模式：debug=编辑态配置，published=已发布配置
   onMessageSuccess?: () => void; // 消息发送成功后的回调
+  onNewThread?: () => void; // 开启新对话（由外部管理 threadId）
 }
 
 // ==================== Style ====================
@@ -115,7 +117,13 @@ const Footer: React.FC<{
 };
 
 // ==================== Main Component ====================
-const AgentChatV3: React.FC<AgentChatV3Props> = ({ agentId, threadId: propThreadId, mode = 'published', onMessageSuccess }) => {
+const AgentChatV3: React.FC<AgentChatV3Props> = ({
+  agentId,
+  threadId: propThreadId,
+  mode = 'published',
+  onMessageSuccess,
+  onNewThread,
+}) => {
   const { user, token } = useAuth();
   const threadId = propThreadId || user?.id?.toString() || 'anonymous';
 
@@ -295,6 +303,37 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({ agentId, threadId: propThread
       <ChatContext.Provider value={{ onReload }}>
         <div style={styles.layout}>
           <div style={styles.chat}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                paddingInline: 24,
+                paddingTop: 8,
+                paddingBottom: 4,
+                flexShrink: 0,
+              }}
+            >
+              <Typography.Text type="secondary" style={{ userSelect: 'none' }}>
+                {mode === 'debug' ? '调试模式' : '对话'}
+              </Typography.Text>
+              {onNewThread &&
+                (mode === 'debug' ? (
+                  <Popconfirm
+                    title="开启新对话？"
+                    description="将切换到新的会话线程。"
+                    okText="开启"
+                    cancelText="取消"
+                    onConfirm={onNewThread}
+                    disabled={isRequesting}
+                  >
+                    <Button icon={<PlusOutlined />} disabled={isRequesting} />
+                  </Popconfirm>
+                ) : (
+                  <Button icon={<PlusOutlined />} onClick={onNewThread} disabled={isRequesting} />
+                ))}
+            </div>
             <div style={styles.chatList}>
               <div style={{ width: '100%', height: '100%', minHeight: 0, display: 'flex', overflow: 'hidden' }}>
               {messages?.length ? (

@@ -118,6 +118,7 @@ export const AgentChatPage: React.FC = () => {
               threadId={currentThreadId}
               mode={chatMode}
               onMessageSuccess={refreshThreads}
+              onNewThread={handleNewThread}
             />
           )}
         </Content>
@@ -125,4 +126,3 @@ export const AgentChatPage: React.FC = () => {
     </Layout>
   );
 };
-
