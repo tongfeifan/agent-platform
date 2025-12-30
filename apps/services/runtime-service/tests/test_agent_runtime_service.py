@@ -287,7 +287,8 @@ class TestAgentRuntimeService:
             # 如果没有 API key，这是预期的
             pass
 
-    def test_get_or_create_agent_instance_caching(
+    @pytest.mark.asyncio
+    async def test_get_or_create_agent_instance_caching(
         self, db_session: Session, test_agent: Agent
     ):
         """测试 Agent 实例缓存"""
@@ -303,8 +304,8 @@ class TestAgentRuntimeService:
         runtime_config = RuntimeConfig.get_runtime_config(full_config)
         
         try:
-            # 第一次创建实例
-            instance1 = executor.get_or_create_agent_instance(
+            # 第一次创建实例（异步）
+            instance1 = await executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
                 runtime_config,
@@ -316,7 +317,7 @@ class TestAgentRuntimeService:
             assert cache.get(test_agent.id, version=test_agent.version, mode="debug") is not None
             
             # 第二次应该从缓存获取
-            instance2 = executor.get_or_create_agent_instance(
+            instance2 = await executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
                 runtime_config,
@@ -330,7 +331,8 @@ class TestAgentRuntimeService:
             # 如果没有 API key，这是预期的
             pass
 
-    def test_get_or_create_agent_instance_cache_invalidation(
+    @pytest.mark.asyncio
+    async def test_get_or_create_agent_instance_cache_invalidation(
         self, db_session: Session, test_agent: Agent
     ):
         """测试缓存失效后重新创建实例"""
@@ -343,8 +345,8 @@ class TestAgentRuntimeService:
         runtime_config = RuntimeConfig.get_runtime_config(full_config)
         
         try:
-            # 创建实例
-            instance1 = executor.get_or_create_agent_instance(
+            # 创建实例（异步）
+            instance1 = await executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
                 runtime_config,
@@ -356,7 +358,7 @@ class TestAgentRuntimeService:
             executor.invalidate_agent_cache(test_agent.id, version=test_agent.version, mode="debug")
             
             # 再次获取，应该创建新实例
-            instance2 = executor.get_or_create_agent_instance(
+            instance2 = await executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
                 runtime_config,

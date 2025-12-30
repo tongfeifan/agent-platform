@@ -68,8 +68,8 @@ class ChatService:
         # 4. 生成运行时配置
         runtime_config = self.agent_executor.get_runtime_config(full_config)
         
-        # 5. 获取或创建 Agent 实例
-        agent_instance = self.agent_executor.get_or_create_agent_instance(
+        # 5. 获取或创建 Agent 实例（异步，因为需要创建异步 checkpointer）
+        agent_instance = await self.agent_executor.get_or_create_agent_instance(
             agent_id=agent_id,
             full_config=full_config,
             runtime_config=runtime_config,

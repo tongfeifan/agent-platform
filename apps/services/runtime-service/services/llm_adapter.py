@@ -253,6 +253,74 @@ def create_checkpointer() -> Any:
         )
 
 
+async def create_checkpointer_async() -> Any:
+    """创建异步 checkpointer，根据环境选择 SQLite 或 MySQL
+    
+    用于异步场景（如 agent.astream()）。
+    
+    Returns:
+        异步 Checkpointer 实例
+        
+    Raises:
+        ValueError: 如果 DATABASE_URL 格式不支持
+        RuntimeError: 如果 MySQL 连接失败
+    """
+    database_url = os.getenv("DATABASE_URL")
+    
+    if database_url is None or database_url.startswith("sqlite"):
+        # SQLite：使用 AsyncSqliteSaver
+        try:
+            from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+            import aiosqlite
+            
+            # 提取实际的文件路径（去掉 sqlite:/// 前缀）
+            db_path = database_url or "sqlite:///./agent_platform.db"
+            if db_path.startswith("sqlite:///"):
+                db_path = db_path[len("sqlite:///"):]
+            elif db_path.startswith("sqlite://"):
+                db_path = db_path[len("sqlite://"):]
+            
+            # 使用 aiosqlite 创建连接（保持打开状态）
+            conn = await aiosqlite.connect(db_path)
+            saver = AsyncSqliteSaver(conn)
+            
+            # 注意：连接会在 saver 生命周期内保持打开
+            # 程序退出时 aiosqlite 会自动关闭连接
+            logger.info(f"Created AsyncSqliteSaver for {db_path}")
+            return saver
+        except Exception as e:
+            logger.warning(f"Failed to create AsyncSqliteSaver: {e}, falling back to MemorySaver")
+            # fallback：MemorySaver（内存存储，不持久化，但支持异步）
+            from langgraph.checkpoint.memory import MemorySaver
+            return MemorySaver()
+    
+    elif database_url.startswith("mysql"):
+        # 生产环境：使用异步 MySQL Saver
+        from services.async_mysql_saver import get_async_mysql_saver
+        
+        try:
+            saver = await get_async_mysql_saver(database_url, use_pool=True)
+            logger.info("Created AsyncMySQLSaverWrapper for checkpointing")
+            return saver
+        except Exception as e:
+            # 生产环境：MySQL 连接失败必须报错
+            logger.error(
+                f"Failed to create async MySQL checkpointer for DATABASE_URL={database_url}. "
+                f"Error: {type(e).__name__}: {e}"
+            )
+            raise RuntimeError(
+                f"Failed to initialize async MySQL checkpointer. "
+                f"Please check DATABASE_URL and ensure MySQL server is accessible. "
+                f"Original error: {type(e).__name__}: {e}"
+            ) from e
+    
+    else:
+        raise ValueError(
+            f"Unsupported database URL format: {database_url}. "
+            "Supported formats: sqlite:///... or mysql://..."
+        )
+
+
 def create_tools_from_config(tool_configs: list[ToolConfig]) -> list[Any]:
     """将 ToolConfig 转换为 deepagents 可用的工具
     

@@ -24,7 +24,7 @@ from packages.common.schemas.agent_config import FullAgentConfig
 
 from services.agent_instance_cache import get_cache
 from services.llm_adapter import (
-    create_checkpointer,
+    create_checkpointer_async,
     create_deep_agent_from_config,
 )
 
@@ -169,7 +169,7 @@ class AgentExecutor:
             # 无效的模式，返回 None
             return None
     
-    def get_or_create_agent_instance(
+    async def get_or_create_agent_instance(
         self,
         agent_id: int,
         full_config: FullAgentConfig,
@@ -178,6 +178,8 @@ class AgentExecutor:
         mode: str = "published",
     ) -> "CompiledStateGraph[Any, Any, Any, Any]":
         """获取或创建 Agent 实例（带缓存和版本号校验）
+        
+        注意：这是异步方法，因为需要创建异步 checkpointer。
         
         Args:
             agent_id: Agent ID
@@ -218,8 +220,8 @@ class AgentExecutor:
             f"version={cache_version}, mode={mode}, current_version={current_version}"
         )
         try:
-            # 创建 checkpointer
-            checkpointer = create_checkpointer()
+            # 创建异步 checkpointer
+            checkpointer = await create_checkpointer_async()
             
             # 创建 Agent 实例
             agent_instance = create_deep_agent_from_config(
