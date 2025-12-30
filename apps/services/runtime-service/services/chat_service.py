@@ -10,7 +10,6 @@
 import logging
 from typing import Any, AsyncGenerator
 
-from fastapi import HTTPException, status
 from langchain_core.messages import HumanMessage
 from sqlalchemy.orm import Session
 
@@ -106,15 +105,12 @@ class ChatService:
             if any(keyword in error_msg.lower() for keyword in ["proxy", "port", "invalid"]):
                 clear_all_proxies()
             
-            # 如果已经 yield 过数据，只能 yield 错误消息
-            if state.has_yielded:
-                yield {"id": state.chunk_id + 1, "text": f"\n[Error: {error_msg}]"}
-                return
-            else:
-                raise HTTPException(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail=f"Agent execution error: {error_msg}",
-                )
+            # IMPORTANT:
+            # This function is used as StreamingResponse body iterator. Once StreamingResponse is returned,
+            # response headers (200) are already sent, so raising HTTPException here can cause:
+            # "Caught handled exception, but response already started."
+            yield {"id": state.chunk_id + 1, "text": f"\n[Error: {error_msg}]"}
+            return
         finally:
             # 8. 流式响应结束时，保存 AI 回复到数据库
             if state.has_yielded:

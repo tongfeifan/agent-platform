@@ -57,10 +57,15 @@ async def chat_agent(
 
     async def generate_stream():
         """生成 SSE 流式响应（适配 antdesign/x）"""
-        async for chunk in service.chat_agent_stream(agent_id, message, thread_id, mode=mode):
-            # 格式化为 SSE 格式：id:1\ndata: {json}\n\n
-            chunk_id = chunk.get("id", 0)
-            yield f"id:{chunk_id}\ndata: {json.dumps(chunk)}\n\n"
+        try:
+            async for chunk in service.chat_agent_stream(agent_id, message, thread_id, mode=mode):
+                # 格式化为 SSE 格式：id:1\ndata: {json}\n\n
+                chunk_id = chunk.get("id", 0)
+                yield f"id:{chunk_id}\ndata: {json.dumps(chunk)}\n\n"
+        except Exception as e:
+            # Never raise from a StreamingResponse body iterator. Yield a final error chunk instead.
+            err_chunk = {"id": 0, "text": f"\n[Error: {str(e)}]"}
+            yield f"id:0\ndata: {json.dumps(err_chunk)}\n\n"
 
     return StreamingResponse(
         generate_stream(),

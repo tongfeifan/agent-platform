@@ -9,6 +9,7 @@
 
 import logging
 import os
+import atexit
 from typing import Any
 
 from langchain_anthropic import ChatAnthropic
@@ -52,6 +53,24 @@ def _init_langsmith_tracing() -> None:
 
 # 在模块加载时初始化 LangSmith tracing
 _init_langsmith_tracing()
+
+
+def _unwrap_context_manager(obj: Any) -> Any:
+    """Unwrap a context manager into its real object if needed.
+
+    Some LangGraph saver factories (notably sqlite in some versions) return a context manager.
+    LangGraph expects the actual checkpointer instance (with methods like get_next_version).
+    """
+    enter = getattr(obj, "__enter__", None)
+    exit_ = getattr(obj, "__exit__", None)
+
+    # If it behaves like a context manager and doesn't look like the real checkpointer, unwrap it.
+    if callable(enter) and callable(exit_) and not hasattr(obj, "get_next_version"):
+        real = enter()
+        atexit.register(exit_, None, None, None)
+        return real
+
+    return obj
 
 
 def create_llm_from_config(llm_config: LLMConfig) -> Any:
@@ -173,9 +192,8 @@ def create_subagents(
 def create_checkpointer() -> Any:
     """创建 checkpointer，根据环境选择 SQLite 或 MySQL
     
-    注意：SqliteSaver.from_conn_string() 返回一个 context manager。
-    为了在整个 agent 生命周期内保持 checkpointer 打开，我们使用 MemorySaver 作为替代。
-    如果需要持久化，可以考虑使用全局的 checkpointer 实例。
+    注意：部分 LangGraph saver 的 from_conn_string() 可能返回 context manager，
+    需要 __enter__() 解包成真实的 checkpointer 实例。
     
     Returns:
         Checkpointer 实例
@@ -186,9 +204,16 @@ def create_checkpointer() -> Any:
     database_url = os.getenv("DATABASE_URL")
     
     if database_url is None or database_url.startswith("sqlite"):
-        # 开发环境：使用 MemorySaver（内存存储，不持久化）
-        from langgraph.checkpoint.memory import MemorySaver
-        return MemorySaver()
+        # SQLite：优先使用 SqliteSaver（持久化），并兼容 context manager 返回值
+        try:
+            from langgraph.checkpoint.sqlite import SqliteSaver
+
+            cm_or_saver = SqliteSaver.from_conn_string(database_url or "sqlite:///./agent_platform.db")
+            return _unwrap_context_manager(cm_or_saver)
+        except Exception:
+            # fallback：MemorySaver（内存存储，不持久化）
+            from langgraph.checkpoint.memory import MemorySaver
+            return MemorySaver()
     elif database_url.startswith("mysql"):
         # 生产环境：使用 MySQL（延迟导入）
         try:
@@ -199,7 +224,7 @@ def create_checkpointer() -> Any:
                 "Install it with: uv pip install langgraph-checkpoint-mysql"
             ) from e
         
-        checkpointer = PyMySQLSaver.from_conn_string(database_url)
+        checkpointer = _unwrap_context_manager(PyMySQLSaver.from_conn_string(database_url))
         # 首次使用时创建表
         try:
             checkpointer.setup()
