@@ -14,7 +14,11 @@ wheels/
 docs/*/index.html
 !docs/README.md
 *.db
+
+# Log files
 *.log
+*.log.*
+**/logs/
 
 # Environment variables
 .env

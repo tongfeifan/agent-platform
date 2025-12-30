@@ -1,7 +1,72 @@
 import time
 import logging
-from fastapi import Request
+from typing import Optional
+
+from fastapi import Request, status
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
+
+from packages.common.auth.cloudbase_auth import CloudBaseAuthError, verify_access_token
+
+
+# 公开路径列表（不需要认证）
+PUBLIC_PATHS = {
+    "/",
+    "/docs",
+    "/redoc",
+    "/openapi.json",
+    "/api/runtime/agents/published",
+}
+
+
+def is_public_path(path: str) -> bool:
+    """检查路径是否是公开路径"""
+    normalized_path = path.rstrip("/")
+    if normalized_path in PUBLIC_PATHS:
+        return True
+
+    # Swagger UI 静态资源
+    if normalized_path.startswith("/static") or normalized_path.startswith("/docs"):
+        return True
+
+    return False
+
+
+class AuthMiddleware(BaseHTTPMiddleware):
+    """认证中间件 - 处理 CloudBase 鉴权"""
+
+    async def dispatch(self, request: Request, call_next):
+        if is_public_path(request.url.path):
+            return await call_next(request)
+
+        authorization: Optional[str] = request.headers.get("Authorization")
+        if not authorization:
+            return JSONResponse(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                content={"detail": "Not authenticated"},
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+        if not authorization.startswith("Bearer "):
+            return JSONResponse(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                content={"detail": "Invalid authentication scheme"},
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+        token = authorization.replace("Bearer ", "", 1)
+
+        try:
+            cloudbase_user_info = verify_access_token(token)
+        except CloudBaseAuthError as e:
+            return JSONResponse(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                content={"detail": f"Could not validate credentials: {str(e)}"},
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+        request.state.user_id = cloudbase_user_info.uid
+        return await call_next(request)
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
@@ -24,7 +89,6 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             
             process_time = (time.time() - start_time) * 1000
             
-            # Runtime 暂时没有鉴权中间件，所以 user_id 默认为 Guest
             user_id = getattr(request.state, "user_id", "Guest")
             
             logging.info(
@@ -36,4 +100,3 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             process_time = (time.time() - start_time) * 1000
             logging.exception(f"Unhandled error during {request_info}: {str(e)} (Time: {process_time:.2f}ms)")
             raise
-

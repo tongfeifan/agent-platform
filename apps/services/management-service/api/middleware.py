@@ -6,7 +6,7 @@ from fastapi import Request, status
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from core.cloudbase_auth import CloudBaseAuthError, verify_access_token
+from packages.common.auth.cloudbase_auth import CloudBaseAuthError, verify_access_token
 from packages.common.database.session import get_db
 from services.user_service import UserService
 from sqlalchemy.exc import IntegrityError, OperationalError

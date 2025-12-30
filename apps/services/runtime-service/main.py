@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.routers import api_router
-from api.middleware import RequestLoggingMiddleware
+from api.middleware import AuthMiddleware, RequestLoggingMiddleware, PUBLIC_PATHS
 from packages.common.config.env import load_env
 from packages.common.database.init_db import init_db
 from packages.common.utils.http_logging import setup_http_logging
@@ -78,6 +78,40 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# ---- OpenAPI: add HTTP Bearer security for non-public routes ----
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    from fastapi.openapi.utils import get_openapi
+
+    openapi_schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+    )
+
+    openapi_schema.setdefault("components", {}).setdefault("securitySchemes", {})["HTTPBearer"] = {
+        "type": "http",
+        "scheme": "bearer",
+    }
+
+    for path, path_item in openapi_schema.get("paths", {}).items():
+        # 与 middleware 的公开路径判定保持一致：以 normalized_path（去尾 /）匹配
+        normalized_path = path.rstrip("/")
+        if normalized_path in {p.rstrip("/") for p in PUBLIC_PATHS}:
+            continue
+        for method, operation in path_item.items():
+            if method.lower() in {"get", "post", "put", "delete", "patch"} and isinstance(operation, dict):
+                operation["security"] = [{"HTTPBearer": []}]
+
+    app.openapi_schema = openapi_schema
+    return app.openapi_schema
+
+
+app.openapi = custom_openapi
+
 # 记录未捕获异常（否则很多 500 只会变成“Internal Server Error”，容器日志里看不到 traceback）
 @app.exception_handler(Exception)
 async def _unhandled_exception_handler(request: Request, exc: Exception):
@@ -101,7 +135,9 @@ app.add_middleware(
     allow_headers=["*"],  # 允许所有请求头
 )
 
-# 添加请求日志中间件
+# 添加认证中间件（必须在注册路由之前）
+app.add_middleware(AuthMiddleware)
+# 添加请求日志中间件（包装在认证中间件外层）
 app.add_middleware(RequestLoggingMiddleware)
 
 # 配置 LangSmith tracing middleware（如果启用了 LangSmith）
@@ -121,4 +157,3 @@ async def root() -> dict[str, str]:
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8001, log_config=None)
-

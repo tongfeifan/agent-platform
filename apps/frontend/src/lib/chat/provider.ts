@@ -11,6 +11,7 @@ import type {
   ToolCall, 
   ExecutionStepType 
 } from './types';
+import { tokenStorage } from '../../utils/storage';
 
 export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutput> {
   agentId: number;
@@ -75,6 +76,15 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
           }),
           signal: this.abortController.signal,
         });
+
+        if (response.status === 401) {
+          tokenStorage.remove();
+          const currentPath = window.location.pathname;
+          if (currentPath !== '/login') {
+            window.location.href = '/login';
+          }
+          throw new Error('Not authenticated');
+        }
 
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -345,4 +355,3 @@ export class AgentChatProvider extends AbstractChatProvider<ChatMessage, ChatInp
     };
   }
 }
-
