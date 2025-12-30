@@ -265,6 +265,12 @@ async def create_checkpointer_async() -> Any:
         ValueError: 如果 DATABASE_URL 格式不支持
         RuntimeError: 如果 MySQL 连接失败
     """
+    # Pytest: prefer in-memory checkpointer to avoid leaking background threads/connections
+    # that can cause the test process to hang on exit.
+    if os.getenv("PYTEST_CURRENT_TEST") or os.getenv("AGENT_PLATFORM_TESTING", "").lower() == "true":
+        from langgraph.checkpoint.memory import MemorySaver
+        return MemorySaver()
+
     database_url = os.getenv("DATABASE_URL")
     
     if database_url is None or database_url.startswith("sqlite"):
@@ -442,4 +448,3 @@ def create_deep_agent_from_config(
         )
     
     return create_deep_agent(**agent_kwargs)
-

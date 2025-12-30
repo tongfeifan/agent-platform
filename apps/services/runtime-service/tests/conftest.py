@@ -32,6 +32,23 @@ def clear_proxy_env():
         if value is not None:
             os.environ[key] = value
 
+
+@pytest.fixture(scope="session", autouse=True)
+def ensure_dummy_llm_key():
+    """为单元测试提供一个兜底的 LLM key，避免构建 agent 实例时因缺少 key 直接失败。
+
+    注意：真正的 LLM 端到端测试应使用显式的 RUN_LLM_TESTS=1，并配置真实 key。
+    """
+    if (
+        not os.environ.get("DEFAULT_LLM_API_KEY")
+        and not os.environ.get("OPENAI_API_KEY")
+        and not os.environ.get("OPENAI_AUTH_TOKEN")
+        and not os.environ.get("ANTHROPIC_API_KEY")
+        and not os.environ.get("ANTHROPIC_AUTH_TOKEN")
+    ):
+        os.environ["OPENAI_API_KEY"] = "test"
+    yield
+
 from packages.common.models.base import Base
 from packages.common.models.user import User
 from packages.common.models.workspace import Workspace
@@ -196,4 +213,3 @@ def published_agent(db_session: Session, test_workspace: Workspace, sample_agent
     db_session.refresh(agent)
     
     return agent
-

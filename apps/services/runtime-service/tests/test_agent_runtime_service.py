@@ -11,6 +11,12 @@ from services.agent_instance_cache import get_cache
 class TestAgentRuntimeService:
     """AgentRuntimeService 单元测试"""
 
+    def _require_llm_tests_enabled(self):
+        import os
+
+        if os.environ.get("RUN_LLM_TESTS") != "1":
+            pytest.skip("LLM 集成测试默认跳过；设置 RUN_LLM_TESTS=1 才运行")
+
     def test_load_agent_config_debug_mode(self, db_session: Session, test_agent: Agent):
         """测试 debug 模式加载编辑态配置"""
         executor = AgentExecutor(db_session)
@@ -166,6 +172,7 @@ class TestAgentRuntimeService:
         这个测试会尝试真正调用 LLM API 进行聊天。
         需要确保 .env 文件中配置了有效的 LLM API key。
         """
+        self._require_llm_tests_enabled()
         service = AgentRuntimeService(db_session)
         
         # 尝试调用流式聊天
@@ -258,6 +265,7 @@ class TestAgentRuntimeService:
         self, db_session: Session, test_agent: Agent
     ):
         """测试不同 thread_id 的会话隔离"""
+        self._require_llm_tests_enabled()
         service = AgentRuntimeService(db_session)
         
         # 尝试使用不同的 thread_id
@@ -377,6 +385,7 @@ class TestAgentRuntimeService:
         self, db_session: Session, test_agent: Agent
     ):
         """测试 get_chat_history 是否正确提取思考过程"""
+        self._require_llm_tests_enabled()
         from langchain_core.messages import AIMessage
         
         service = AgentRuntimeService(db_session)
@@ -467,4 +476,3 @@ class TestAgentRuntimeService:
         # 应该返回空列表，而不是抛出异常
         assert isinstance(history, list)
         assert len(history) == 0
-
