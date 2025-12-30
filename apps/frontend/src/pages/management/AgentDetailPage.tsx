@@ -53,6 +53,32 @@ export const AgentDetailPage = () => {
   const [publishModalOpen, setPublishModalOpen] = useState(false);
   const [publishVersion, setPublishVersion] = useState<string>('');
   const prevAgentIdRef = useRef<number | null>(null);
+  const [debugThreadId, setDebugThreadId] = useState<string | null>(null);
+
+  const getOrCreateUuid = (): string => {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  };
+
+  const debugThreadStorageKey = (id: number) => `agent-platform:debug-thread:${id}`;
+
+  const loadDebugThreadId = (id: number): string | null => {
+    try {
+      return window.localStorage.getItem(debugThreadStorageKey(id));
+    } catch {
+      return null;
+    }
+  };
+
+  const saveDebugThreadId = (id: number, threadId: string) => {
+    try {
+      window.localStorage.setItem(debugThreadStorageKey(id), threadId);
+    } catch {
+      // ignore (storage might be unavailable)
+    }
+  };
 
   // 当 agentId 变化时，刷新所有数据
   useEffect(() => {
@@ -62,6 +88,25 @@ export const AgentDetailPage = () => {
       refreshAgent();
     }
   }, [agentId, refreshAgent]);
+
+  // 调试区：默认沿用本地保存的会话；首次才创建；支持“开启新对话”切换 thread
+  useEffect(() => {
+    if (agentId) {
+      const stored = loadDebugThreadId(agentId);
+      const next = stored || getOrCreateUuid();
+      if (!stored) saveDebugThreadId(agentId, next);
+      setDebugThreadId(next);
+    } else {
+      setDebugThreadId(null);
+    }
+  }, [agentId]);
+
+  const handleNewDebugThread = () => {
+    if (!agentId) return;
+    const next = getOrCreateUuid();
+    saveDebugThreadId(agentId, next);
+    setDebugThreadId(next);
+  };
 
   // 当打开发布模态框时，自动填充建议的版本号
   useEffect(() => {
@@ -242,11 +287,24 @@ export const AgentDetailPage = () => {
         {/* Right Column - Chat Debug Area */}
         <Col xs={24} lg={10} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
           {agentId && (
-            <AgentChatV3 
-              key={agentId} 
-              agentId={agentId} 
-              mode="debug"
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                <Title level={5} style={{ margin: 0 }}>
+                  调试对话
+                </Title>
+                <Button onClick={handleNewDebugThread}>开启新对话</Button>
+              </div>
+              {debugThreadId && (
+                <div style={{ flex: 1, minHeight: 0 }}>
+                  <AgentChatV3
+                    key={`${agentId}-${debugThreadId}`}
+                    agentId={agentId}
+                    mode="debug"
+                    threadId={debugThreadId}
+                  />
+                </div>
+              )}
+            </div>
           )}
         </Col>
       </Row>
@@ -306,4 +364,3 @@ export const AgentDetailPage = () => {
     </div>
   );
 };
-
