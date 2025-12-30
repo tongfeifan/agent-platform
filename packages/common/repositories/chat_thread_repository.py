@@ -88,13 +88,14 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
             self.db.refresh(thread)
         return thread
 
-    def delete_thread(self, agent_id: int, thread_id: str) -> bool:
+    def delete_thread(self, agent_id: int, thread_id: str, mode: str = "published") -> bool:
         """删除会话及其关联的消息"""
         thread = (
             self.db.query(self.model)
             .filter(
                 self.model.agent_id == agent_id,
                 self.model.thread_id == thread_id,
+                self.model.mode == mode,
             )
             .first()
         )
@@ -104,4 +105,3 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
             self.db.commit()
             return True
         return False
-
