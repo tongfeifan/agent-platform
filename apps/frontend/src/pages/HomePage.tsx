@@ -43,6 +43,13 @@ export const HomePage = () => {
             zIndex: 10
         }}>
             <div style={{ display: 'flex', alignItems: 'center' }}>
+                <img
+                    src="/vite.svg"
+                    alt="墨鱼搭"
+                    width={28}
+                    height={28}
+                    style={{ display: 'block', marginRight: 10 }}
+                />
                 <Title 
                     level={4} 
                     style={{ margin: 0, cursor: 'pointer' }}
@@ -78,6 +85,15 @@ export const HomePage = () => {
                 position: 'relative'
             }}>
                 <div style={{ maxWidth: 800 }}>
+                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+                        <img
+                            src="/vite.svg"
+                            alt="墨鱼搭"
+                            width={84}
+                            height={84}
+                            style={{ display: 'block' }}
+                        />
+                    </div>
                     <Title level={1} style={{ fontSize: '3rem', marginBottom: 24 }}>
                         “每个人，都值得拥有一个'专属智能体助手'”
                     </Title>
