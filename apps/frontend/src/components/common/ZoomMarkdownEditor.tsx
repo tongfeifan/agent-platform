@@ -14,6 +14,7 @@ export interface ZoomMarkdownEditorProps {
   maxLength?: number;
   height?: number;
   modalTitle?: string;
+  stripMdEditorMetaComments?: boolean;
 }
 
 export const ZoomMarkdownEditor = ({
@@ -24,6 +25,7 @@ export const ZoomMarkdownEditor = ({
   maxLength,
   height = 240,
   modalTitle = '编辑工作手册（Markdown）',
+  stripMdEditorMetaComments = true,
 }: ZoomMarkdownEditorProps) => {
   const [open, setOpen] = useState(false);
   const [editorKey, setEditorKey] = useState(0);
@@ -56,8 +58,31 @@ export const ZoomMarkdownEditor = ({
     prevOpenRef.current = open;
   }, [open]);
 
+  const sanitizeMarkdown = (input: string) => {
+    if (!stripMdEditorMetaComments) return String(input ?? '');
+    // @ant-design/md-editor 会在 code block 周围序列化一些元数据到 HTML 注释里，例如：
+    // <!--{"data-block":"true","data-state":"loading"}-->
+    // 这些注释对“工作手册/系统提示词”场景是噪音，且会在可视化 <-> 源码切换时暴露出来。
+    // 这里只移除包含 code 元数据（data-block/data-state/data-language）的注释，保留其它注释（如对齐等）。
+    return String(input ?? '').replace(/<!--\s*\{[\s\S]*?\}\s*-->/g, (comment) => {
+      try {
+        const jsonText = comment.replace(/^<!--/, '').replace(/-->$/, '').trim();
+        const parsed = JSON.parse(jsonText) as unknown;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const maybeRecord = parsed as Record<string, unknown>;
+          const hasCodeMeta =
+            'data-block' in maybeRecord || 'data-state' in maybeRecord || 'data-language' in maybeRecord;
+          if (hasCodeMeta) return '';
+        }
+      } catch {
+        // ignore
+      }
+      return comment;
+    });
+  };
+
   const handleChange = (next: string) => {
-    const raw = String(next ?? '');
+    const raw = sanitizeMarkdown(String(next ?? ''));
     const capped = typeof maxLength === 'number' ? raw.slice(0, maxLength) : raw;
     lastEmittedValueRef.current = capped;
     onChange?.(capped);
