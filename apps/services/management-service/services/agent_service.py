@@ -23,6 +23,8 @@ from services.workspace_service import WorkspaceService
 class AgentService(BaseService[AgentRepository]):
     """智能体服务"""
 
+    INITIAL_CONFIG_VERSION = "0.0.1"
+
     def __init__(self, db: Session):
         repository = AgentRepository(db)
         super().__init__(repository)
@@ -91,6 +93,7 @@ class AgentService(BaseService[AgentRepository]):
         # 序列化完整配置
         create_data = agent_data.model_dump()
         create_data["config"] = self._serialize_config(full_config)
+        create_data["version"] = self.INITIAL_CONFIG_VERSION
 
         return self.repository.create(**create_data)
 
@@ -140,7 +143,7 @@ class AgentService(BaseService[AgentRepository]):
             if agent.version:
                 next_version = VersionUtils.get_next_debug_version(agent.version)
             else:
-                next_version = "1.0.0"
+                next_version = self.INITIAL_CONFIG_VERSION
             update_data["version"] = next_version
 
         updated_agent = self.repository.update(agent_id, **update_data)
@@ -206,7 +209,7 @@ class AgentService(BaseService[AgentRepository]):
         if agent.version:
             next_version = VersionUtils.get_next_debug_version(agent.version)
         else:
-            next_version = "1.0.0"
+            next_version = self.INITIAL_CONFIG_VERSION
         
         # 序列化并更新配置和版本号
         updated_agent = self.repository.update(
@@ -229,4 +232,3 @@ class AgentService(BaseService[AgentRepository]):
     def deserialize_agent_config(self, config_data: Optional[Dict[str, Any]]) -> Optional[AgentConfig]:
         """反序列化配置（公共方法，返回用户配置）"""
         return self._get_user_config(config_data)
-

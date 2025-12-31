@@ -1,4 +1,4 @@
-import { Form, Input, Button, message } from 'antd';
+import { Form, Input, Button, message, Space } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
@@ -11,12 +11,22 @@ export const LoginForm = () => {
   const { login, isAuthenticated, isLoading } = useAuth();
   const [form] = Form.useForm();
   const [isPending, setIsPending] = useState(false);
+  const [isCodePending, setIsCodePending] = useState(false);
+  const [countdown, setCountdown] = useState(0);
   const [verificationId, setVerificationId] = useState<string | null>(null);
   const [isUser, setIsUser] = useState<boolean | null>(null);
   const [requestedPhoneDigits, setRequestedPhoneDigits] = useState<string | null>(null);
   const verificationInfoRef = useRef<{ verification_id?: string; is_user?: boolean } | null>(null);
   const loginSuccessRef = useRef(false);
   const redirectToRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const timer = window.setInterval(() => {
+      setCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [countdown]);
 
   // 监听认证状态，登录成功后等待用户信息加载完成再跳转
   useEffect(() => {
@@ -55,6 +65,8 @@ export const LoginForm = () => {
   };
 
   const handleGetVerificationCode = async (phoneNumber: string) => {
+    if (countdown > 0 || isCodePending) return;
+    setIsCodePending(true);
     try {
       const formattedPhone = formatPhoneNumber(phoneNumber);
       const verification = await auth.getVerification({
@@ -65,8 +77,11 @@ export const LoginForm = () => {
       setIsUser(Boolean(verification.is_user));
       setRequestedPhoneDigits((phoneNumber ?? '').replace(/\D/g, '').slice(-11));
       message.success('验证码已发送');
+      setCountdown(60);
     } catch (error: unknown) {
       handleError(error, '发送验证码失败，请重试');
+    } finally {
+      setIsCodePending(false);
     }
   };
 
@@ -148,7 +163,7 @@ export const LoginForm = () => {
       onFinish={onFinish}
       layout="vertical"
       autoComplete="off"
-      style={{ maxWidth: 400 }}
+      style={{ maxWidth: 280, width: '100%', margin: '0 auto' }}
     >
       <Form.Item
         label="手机号"
@@ -158,27 +173,36 @@ export const LoginForm = () => {
           { pattern: /^\d{11}$/, message: '请输入11位手机号' },
         ]}
       >
-        <Input
-          placeholder="138xxxxxxxxx"
-          addonBefore="+86"
-          addonAfter={
-            <Button
-              type="link"
-              onClick={handleGetCode}
-            >
-              获取验证码
-            </Button>
-          }
-          maxLength={11}
-        />
+        <Space.Compact block>
+          <Space.Addon>+86</Space.Addon>
+          <Input placeholder="138xxxxxxxxx" maxLength={11} />
+          <Button
+            type="default"
+            onClick={handleGetCode}
+            disabled={countdown > 0 || isCodePending}
+            loading={isCodePending}
+            style={{ borderRadius: 6 }}
+          >
+            {countdown > 0 ? `${countdown}s后重试` : '获取验证码'}
+          </Button>
+        </Space.Compact>
       </Form.Item>
 
       <Form.Item
         label="验证码"
         name="verification_code"
-        rules={[{ required: true, message: '请输入验证码' }]}
+        rules={[
+          { required: true, message: '请输入验证码' },
+          { pattern: /^\d{6}$/, message: '请输入6位数字验证码' },
+        ]}
       >
-        <Input placeholder="请输入验证码" maxLength={6} />
+        <Input.OTP
+          length={6}
+          inputMode="numeric"
+          formatter={(str) => str.replace(/\D/g, '')}
+          styles={{ input: { width: 40 } }}
+          style={{ margin: '0 auto', width: 'fit-content' }}
+        />
       </Form.Item>
 
       {isUser === false && (

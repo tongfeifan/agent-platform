@@ -3,6 +3,7 @@ import { Button, Input, Modal, Segmented, Space, Tooltip, Typography } from 'ant
 import { ExpandOutlined } from '@ant-design/icons';
 
 import { MarkdownEditor } from '@ant-design/md-editor';
+import type { MarkdownEditorInstance } from '@ant-design/md-editor/dist/MarkdownEditor/types';
 
 const { Text } = Typography;
 
@@ -15,6 +16,7 @@ export interface ZoomMarkdownEditorProps {
   height?: number;
   modalTitle?: string;
   stripMdEditorMetaComments?: boolean;
+  hideMdEditorBottomSpacer?: boolean;
 }
 
 export const ZoomMarkdownEditor = ({
@@ -26,12 +28,14 @@ export const ZoomMarkdownEditor = ({
   height = 240,
   modalTitle = '编辑工作手册（Markdown）',
   stripMdEditorMetaComments = true,
+  hideMdEditorBottomSpacer = true,
 }: ZoomMarkdownEditorProps) => {
   const [open, setOpen] = useState(false);
-  const [editorKey, setEditorKey] = useState(0);
   const [mode, setMode] = useState<'visual' | 'source'>('visual');
   const currentValue = value ?? '';
   const lastEmittedValueRef = useRef(currentValue);
+  const inlineEditorRef = useRef<MarkdownEditorInstance | null>(null);
+  const modalEditorRef = useRef<MarkdownEditorInstance | null>(null);
   const prevOpenRef = useRef(open);
 
   const countText = useMemo(() => {
@@ -43,17 +47,40 @@ export const ZoomMarkdownEditor = ({
 
   useEffect(() => {
     // @ant-design/md-editor 的 initValue 只在 mount 时生效；
-    // 当 Form 外部刷新字段值（比如 setFieldsValue/切换 agent）时，需要重新挂载编辑器以载入新内容。
+    // 当 Form 外部刷新字段值（比如 setFieldsValue/切换 agent）时，通过实例方法写入新内容，
+    // 避免频繁 remount 触发底层 Ace 异步 mode load 的竞态。
     if (currentValue !== lastEmittedValueRef.current) {
       lastEmittedValueRef.current = currentValue;
-      setEditorKey((k) => k + 1);
+      const targets = [inlineEditorRef.current, modalEditorRef.current].filter(Boolean) as MarkdownEditorInstance[];
+      for (const inst of targets) {
+        try {
+          inst.store.cancelSetMDContent();
+          const maybePromise = inst.store.setMDContent(currentValue);
+          if (maybePromise && typeof (maybePromise as any).then === 'function') {
+            void (maybePromise as Promise<void>);
+          }
+        } catch {
+          // ignore
+        }
+      }
     }
   }, [currentValue]);
 
   useEffect(() => {
-    // Modal 里编辑时 inline 编辑器不会同步（md-editor 为非受控），关闭后强制重挂载以展示最新内容。
+    // Modal 里编辑时 inline 编辑器不会同步（md-editor 为非受控），关闭后手动同步以展示最新内容。
     if (prevOpenRef.current && !open) {
-      setEditorKey((k) => k + 1);
+      const inst = inlineEditorRef.current;
+      if (inst) {
+        try {
+          inst.store.cancelSetMDContent();
+          const maybePromise = inst.store.setMDContent(currentValue);
+          if (maybePromise && typeof (maybePromise as any).then === 'function') {
+            void (maybePromise as Promise<void>);
+          }
+        } catch {
+          // ignore
+        }
+      }
     }
     prevOpenRef.current = open;
   }, [open]);
@@ -86,9 +113,20 @@ export const ZoomMarkdownEditor = ({
     const capped = typeof maxLength === 'number' ? raw.slice(0, maxLength) : raw;
     lastEmittedValueRef.current = capped;
     onChange?.(capped);
-    // 超出 maxLength 时，强制重挂载以让编辑器内容回到截断后的值
+    // 超出 maxLength 时，强制把截断后的值写回编辑器，避免出现“显示值”和“表单值”不一致
     if (typeof maxLength === 'number' && raw.length > maxLength) {
-      setEditorKey((k) => k + 1);
+      const targets = [inlineEditorRef.current, modalEditorRef.current].filter(Boolean) as MarkdownEditorInstance[];
+      for (const inst of targets) {
+        try {
+          inst.store.cancelSetMDContent();
+          const maybePromise = inst.store.setMDContent(capped);
+          if (maybePromise && typeof (maybePromise as any).then === 'function') {
+            void (maybePromise as Promise<void>);
+          }
+        } catch {
+          // ignore
+        }
+      }
     }
   };
 
@@ -102,8 +140,6 @@ export const ZoomMarkdownEditor = ({
       ]}
       onChange={(next) => {
         setMode(next as 'visual' | 'source');
-        // 视图切换时强制重挂载，确保内容与视图一致
-        setEditorKey((k) => k + 1);
       }}
     />
   );
@@ -148,10 +184,11 @@ export const ZoomMarkdownEditor = ({
           />
         ) : (
           <MarkdownEditor
-            key={`inline-${editorKey}`}
             initValue={currentValue}
+            editorRef={inlineEditorRef as any}
             onChange={(next) => handleChange(next)}
             readonly={disabled}
+            textAreaProps={hideMdEditorBottomSpacer ? { enable: true } : undefined}
             height="100%"
           />
         )}
@@ -184,10 +221,11 @@ export const ZoomMarkdownEditor = ({
             />
           ) : (
             <MarkdownEditor
-              key={`modal-${editorKey}`}
               initValue={currentValue}
+              editorRef={modalEditorRef as any}
               onChange={(next) => handleChange(next)}
               readonly={disabled}
+              textAreaProps={hideMdEditorBottomSpacer ? { enable: true } : undefined}
               height="100%"
             />
           )}

@@ -58,6 +58,7 @@ class TestAgentService:
         assert agent.description == "Test Description"
         assert agent.workspace_id == test_workspace
         assert agent.status == AgentStatus.DRAFT  # 默认状态
+        assert agent.version == "0.0.1"  # 初始配置版本
         assert agent.created_at is not None
 
     def test_create_agent_invalid_workspace(self, db_session: Session):
@@ -920,4 +921,3 @@ class TestAgentService:
         with pytest.raises(ValueError) as exc_info:
             service.update_agent_config(created_agent.id, invalid_config)
         assert "Instructions cannot be empty" in str(exc_info.value)
-

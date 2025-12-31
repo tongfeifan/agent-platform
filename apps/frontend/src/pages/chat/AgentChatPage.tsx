@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Layout, Spin, Typography, Button } from 'antd';
-import { ArrowLeftOutlined } from '@ant-design/icons';
+import { Layout, Spin, Typography, Button, Input, Modal, Space, Tooltip, message, Drawer, Grid } from 'antd';
+import { ArrowLeftOutlined, ShareAltOutlined, CopyOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChatThreadSidebar } from '../../components/chat/ChatThreadSidebar';
 import AgentChatV3 from '../../components/agent/AgentChatV3';
@@ -9,15 +9,22 @@ import { useAgent } from '../../hooks/useAgents';
 
 const { Content, Header, Sider } = Layout;
 const { Title } = Typography;
+const { useBreakpoint } = Grid;
 
 export const AgentChatPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const agentId = id ? parseInt(id, 10) : null;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [messageApi, messageContextHolder] = message.useMessage();
+  const screens = useBreakpoint();
+  const isSmallScreen = !screens.md;
   
   const { agent, isLoading: agentLoading } = useAgent(agentId);
   const [currentThreadId, setCurrentThreadId] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareText, setShareText] = useState('');
+  const [threadListOpen, setThreadListOpen] = useState(false);
 
   // 核心逻辑：如果智能体未发布，则回退到 debug 模式进行测试
   const chatMode = agent?.status === 'published' ? 'published' : 'debug';
@@ -74,18 +81,51 @@ export const AgentChatPage: React.FC = () => {
     );
   }
 
+  const buildShareLink = () => {
+    const origin = window.location.origin;
+    return `${origin}/agents/${agent.id}/chat`;
+  };
+
+  const buildDefaultShareText = () => {
+    const link = buildShareLink();
+    return `快看看我在「摸鱼搭」发现的宝藏智能体：${agent.name}\n你试试，真的好用：${link}`;
+  };
+
+  const handleOpenShare = () => {
+    setShareText(buildDefaultShareText());
+    setShareOpen(true);
+  };
+
+  const handleCopyShare = async () => {
+    const text = shareText.trim();
+    if (!text) {
+      messageApi.warning('分享文案不能为空');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      messageApi.success('已复制到剪贴板');
+    } catch {
+      messageApi.error('复制失败：浏览器未授予剪贴板权限');
+    }
+  };
+
   return (
     <Layout style={{ height: '100vh', background: '#fff' }}>
-      {/* 侧边栏：对话列表 */}
-      <Sider width={280} theme="light" style={{ borderRight: '1px solid #f0f0f0' }}>
-        <ChatThreadSidebar
-          agentId={agent.id}
-          currentThreadId={currentThreadId}
-          mode={chatMode}
-          onThreadChange={handleThreadChange}
-          onNewThread={handleNewThread}
-        />
-      </Sider>
+      {messageContextHolder}
+      {/* 侧边栏：对话列表（大屏展示，小屏用悬浮按钮 + Drawer） */}
+      {!isSmallScreen && (
+        <Sider width={280} theme="light" style={{ borderRight: '1px solid #f0f0f0' }}>
+          <ChatThreadSidebar
+            agentId={agent.id}
+            currentThreadId={currentThreadId}
+            mode={chatMode}
+            onThreadChange={handleThreadChange}
+            onNewThread={handleNewThread}
+          />
+        </Sider>
+      )}
 
       {/* 主聊天区域 */}
       <Layout style={{ background: '#fff' }}>
@@ -108,6 +148,18 @@ export const AgentChatPage: React.FC = () => {
             />
             <Title level={4} style={{ margin: 0 }}>{agent.name}</Title>
           </div>
+          <div>
+            <Tooltip title={agent.status === 'published' ? '一键分享' : '仅支持已发布智能体分享'}>
+              <Button
+                type="text"
+                icon={<ShareAltOutlined />}
+                onClick={handleOpenShare}
+                disabled={agent.status !== 'published'}
+              >
+                分享
+              </Button>
+            </Tooltip>
+          </div>
         </Header>
         
         <Content style={{ position: 'relative', overflow: 'hidden' }}>
@@ -123,6 +175,69 @@ export const AgentChatPage: React.FC = () => {
           )}
         </Content>
       </Layout>
+
+      <Modal
+        title="分享这个智能体"
+        open={shareOpen}
+        onCancel={() => setShareOpen(false)}
+        footer={
+          <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+            <div style={{ color: 'rgba(0,0,0,0.45)' }}>复制后可直接粘贴到群聊/朋友圈</div>
+            <Button type="primary" icon={<CopyOutlined />} onClick={handleCopyShare}>
+              复制
+            </Button>
+          </Space>
+        }
+      >
+        <Input.TextArea
+          value={shareText}
+          onChange={(e) => setShareText(e.target.value)}
+          autoSize={{ minRows: 6, maxRows: 12 }}
+        />
+      </Modal>
+
+      {isSmallScreen && (
+        <>
+          <Tooltip title="对话列表">
+            <Button
+              type="primary"
+              shape="circle"
+              icon={<UnorderedListOutlined />}
+              onClick={() => setThreadListOpen(true)}
+              style={{
+                position: 'fixed',
+                left: 16,
+                bottom: 24,
+                zIndex: 1000,
+                boxShadow: '0 6px 18px rgba(0,0,0,0.12)',
+              }}
+            />
+          </Tooltip>
+
+          <Drawer
+            title="对话列表"
+            placement="left"
+            open={threadListOpen}
+            onClose={() => setThreadListOpen(false)}
+            width={320}
+            styles={{ body: { padding: 0 } }}
+          >
+            <ChatThreadSidebar
+              agentId={agent.id}
+              currentThreadId={currentThreadId}
+              mode={chatMode}
+              onThreadChange={(threadId) => {
+                handleThreadChange(threadId);
+                setThreadListOpen(false);
+              }}
+              onNewThread={() => {
+                handleNewThread();
+                setThreadListOpen(false);
+              }}
+            />
+          </Drawer>
+        </>
+      )}
     </Layout>
   );
 };
