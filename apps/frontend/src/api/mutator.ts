@@ -2,6 +2,22 @@ import axios, { AxiosError } from 'axios';
 import type { AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
 import { tokenStorage } from '../utils/storage';
 import { isAuthError } from '../utils/errorHandler';
+import { auth } from '../utils/cloudbase';
+
+let refreshInFlight: Promise<string | null> | null = null;
+
+const refreshAccessToken = async (): Promise<string | null> => {
+  if (!refreshInFlight) {
+    refreshInFlight = auth
+      .getAccessToken()
+      .then(({ accessToken }: { accessToken?: string }) => accessToken || null)
+      .catch(() => null)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  return refreshInFlight;
+};
 
 // 创建 axios 实例
 // baseURL 设置为空字符串，因为生成的 API 代码已经包含了 /api 前缀
@@ -35,17 +51,40 @@ axiosInstance.interceptors.request.use(
 // 响应拦截器：处理 401 错误
 axiosInstance.interceptors.response.use(
   (response) => response,
-  (error: AxiosError) => {
-    if (isAuthError(error)) {
-      // 清除 Token
+  async (error: AxiosError) => {
+    if (!isAuthError(error)) {
+      return Promise.reject(error);
+    }
+
+    const originalRequest = (error.config || {}) as any;
+    if (originalRequest._retry) {
       tokenStorage.remove();
-      // 跳转到登录页（如果不在登录页）
-      // 注意：在 axios 拦截器中无法使用 React Router，所以使用 window.location
-      // 这是合理的，因为 401 错误通常需要完全重新加载应用状态
       const currentPath = window.location.pathname;
       if (currentPath !== '/login') {
-        window.location.href = '/login';
+        const redirect = encodeURIComponent(
+          window.location.pathname + window.location.search + window.location.hash
+        );
+        window.location.href = `/login?redirect=${redirect}`;
       }
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true;
+
+    const refreshedToken = await refreshAccessToken();
+    if (refreshedToken) {
+      tokenStorage.set(refreshedToken);
+      return axiosInstance(originalRequest);
+    }
+
+    // Refresh failed: force re-login
+    tokenStorage.remove();
+    const currentPath = window.location.pathname;
+    if (currentPath !== '/login') {
+      const redirect = encodeURIComponent(
+        window.location.pathname + window.location.search + window.location.hash
+      );
+      window.location.href = `/login?redirect=${redirect}`;
     }
     return Promise.reject(error);
   }
@@ -78,4 +117,3 @@ export default customInstance;
 
 // 错误处理类型
 export type ErrorType<Error> = AxiosError<Error>;
-

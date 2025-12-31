@@ -152,17 +152,17 @@ export const Sidebar = () => {
               >
                 <Space size="small">
                   <Avatar style={{ background: '#1890ff' }} size="small">
-                    {user?.username?.[0]?.toUpperCase() || 'U'}
+                    {user?.nick_name?.[0]?.toUpperCase() || user?.username?.[0]?.toUpperCase() || 'U'}
                   </Avatar>
                   <div>
                     <div>
                       <Text strong style={{ fontSize: 13 }}>
-                        {user?.username || '用户'}
+                        {user?.nick_name || user?.username || '用户'}
                       </Text>
                     </div>
                     <div>
                       <Text type="secondary" style={{ fontSize: 11 }}>
-                        {user?.email || ''}
+                        {user?.username ? `@${user.username}` : ''}
                       </Text>
                     </div>
                   </div>
@@ -191,4 +191,3 @@ export const Sidebar = () => {
     </>
   );
 };
-

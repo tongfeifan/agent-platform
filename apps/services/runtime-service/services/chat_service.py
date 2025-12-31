@@ -115,6 +115,7 @@ class ChatService:
             # "Caught handled exception, but response already started."
             yield {
                 "id": state.chunk_id + 1,
+                "error": {"type": type(e).__name__, "message": error_msg},
                 "text": f"\n[Error: {type(e).__name__}: {error_msg}]",
             }
             return
@@ -193,4 +194,3 @@ class ChatService:
 
 # 保持向后兼容的别名
 AgentRuntimeService = ChatService
-

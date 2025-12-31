@@ -63,3 +63,9 @@ class PublishedAgentResponse(BaseSchema):
     published_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
+
+
+class ChatRunCreateResponse(BaseSchema):
+    """创建聊天运行响应"""
+
+    run_id: int

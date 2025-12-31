@@ -2,6 +2,7 @@ import { Modal, Form, Input, message } from 'antd';
 import { useEffect } from 'react';
 import { useAgents } from '../../hooks/useAgents';
 import type { AgentResponse, AgentUpdate } from '../../api/management/types';
+import { ZoomMarkdownEditor } from '../common/ZoomMarkdownEditor';
 
 interface AgentEditModalProps {
   open: boolean;
@@ -92,11 +93,10 @@ export const AgentEditModal = ({ open, agent, onCancel, onSuccess }: AgentEditMo
           label="工作手册"
           rules={[{ required: true, message: '请输入工作手册' }]}
         >
-          <Input.TextArea
+          <ZoomMarkdownEditor
             placeholder="请输入智能体的系统提示词/工作手册"
-            rows={6}
-            showCount
             maxLength={10000}
+            height={220}
           />
         </Form.Item>
       </Form>

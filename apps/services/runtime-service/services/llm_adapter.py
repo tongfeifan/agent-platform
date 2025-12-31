@@ -73,6 +73,32 @@ def _unwrap_context_manager(obj: Any) -> Any:
     return obj
 
 
+def _sqlite_db_path_from_url(database_url: str | None) -> str:
+    db_url = database_url or "sqlite:///./agent_platform.db"
+    if db_url.startswith("sqlite:////"):
+        # sqlite:////absolute/path -> /absolute/path
+        return db_url[len("sqlite:////") - 1 :]
+    if db_url.startswith("sqlite:///"):
+        return db_url[len("sqlite:///") :]
+    if db_url.startswith("sqlite://"):
+        # Fallback for less common forms; normalize leading // to /
+        path = db_url[len("sqlite://") :]
+        if path.startswith("//"):
+            return path[1:]
+        return path
+    return db_url
+
+
+def _patch_aiosqlite_connection_for_langgraph(conn: Any) -> None:
+    """Patch aiosqlite connection for a LangGraph compatibility issue.
+
+    Some LangGraph versions call `conn.is_alive()` in AsyncSqliteSaver.setup(), but
+    `aiosqlite.Connection` doesn't implement it.
+    """
+    if not hasattr(conn, "is_alive"):
+        setattr(conn, "is_alive", lambda: True)
+
+
 def create_llm_from_config(llm_config: LLMConfig) -> Any:
     """根据 LLMConfig 创建 LangChain LLM 实例
     
@@ -279,16 +305,13 @@ async def create_checkpointer_async() -> Any:
             from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
             import aiosqlite
             
-            # 提取实际的文件路径（去掉 sqlite:/// 前缀）
-            db_path = database_url or "sqlite:///./agent_platform.db"
-            if db_path.startswith("sqlite:///"):
-                db_path = db_path[len("sqlite:///"):]
-            elif db_path.startswith("sqlite://"):
-                db_path = db_path[len("sqlite://"):]
+            db_path = _sqlite_db_path_from_url(database_url)
             
             # 使用 aiosqlite 创建连接（保持打开状态）
             conn = await aiosqlite.connect(db_path)
+            _patch_aiosqlite_connection_for_langgraph(conn)
             saver = AsyncSqliteSaver(conn)
+            await saver.setup()
             
             # 注意：连接会在 saver 生命周期内保持打开
             # 程序退出时 aiosqlite 会自动关闭连接

@@ -2,7 +2,7 @@ import { Typography, Row, Col, Empty, Spin, Button, Layout } from 'antd';
 import { useGetPublishedAgentsApiRuntimeAgentsPublishedGet } from '../api/runtime/agents/agents';
 import { AgentCard } from '../components/agent/AgentCard';
 import { useAuth } from '../hooks/useAuth';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { LoginOutlined, DashboardOutlined, PlusOutlined, ArrowDownOutlined } from '@ant-design/icons';
 import { useRef } from 'react';
 
@@ -13,6 +13,7 @@ export const HomePage = () => {
   const { data: agents = [], isLoading } = useGetPublishedAgentsApiRuntimeAgentsPublishedGet();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const agentsRef = useRef<HTMLDivElement>(null);
 
   const scrollToAgents = () => {
@@ -21,9 +22,9 @@ export const HomePage = () => {
 
   const handleCreateClick = () => {
     if (isAuthenticated) {
-        navigate('/management');
+      navigate('/management');
     } else {
-        navigate('/login');
+      navigate('/login', { state: { from: location } });
     }
   };
 
@@ -56,7 +57,7 @@ export const HomePage = () => {
                         进入控制台
                     </Button>
                 ) : (
-                    <Button type="text" icon={<LoginOutlined />} onClick={() => navigate('/login')}>
+                    <Button type="text" icon={<LoginOutlined />} onClick={() => navigate('/login', { state: { from: location } })}>
                         登录
                     </Button>
                 )}
@@ -147,4 +148,3 @@ export const HomePage = () => {
     </Layout>
   );
 };
-

@@ -322,7 +322,8 @@ class TestAgentRuntimeService:
             )
             
             # 验证实例已缓存
-            assert cache.get(test_agent.id, version=test_agent.version, mode="debug") is not None
+            current_version = executor.get_current_version(test_agent, mode="debug")
+            assert cache.get(test_agent.id, version=current_version, mode="debug") is not None
             
             # 第二次应该从缓存获取
             instance2 = await executor.get_or_create_agent_instance(

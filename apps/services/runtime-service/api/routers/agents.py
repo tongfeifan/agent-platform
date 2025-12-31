@@ -1,13 +1,25 @@
+import asyncio
 import json
+import time
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from api.dependencies import get_db
-from schemas.runtime import ChatHistoryResponse, ChatMessage, ChatRequest, PublishedAgentResponse, ThreadListResponse
+from schemas.runtime import (
+    ChatHistoryResponse,
+    ChatMessage,
+    ChatRequest,
+    ChatRunCreateResponse,
+    PublishedAgentResponse,
+    ThreadListResponse,
+)
 from services.chat_service import ChatService as AgentRuntimeService
+from services.chat_run_worker import start_chat_run
 from packages.common.repositories.chat_thread_repository import ChatThreadRepository
+from packages.common.repositories.chat_run_repository import ChatRunRepository
+from packages.common.repositories.chat_run_event_repository import ChatRunEventRepository
 
 router = APIRouter()
 
@@ -78,6 +90,104 @@ async def chat_agent(
             "Cache-Control": "no-cache",
             "Connection": "keep-alive",
             "X-Accel-Buffering": "no",  # 禁用 nginx 缓冲
+        },
+    )
+
+
+@router.post("/agents/{agent_id}/chat/runs", response_model=ChatRunCreateResponse)
+async def create_chat_run(
+    agent_id: int,
+    chat_request: ChatRequest,
+    db: Session = Depends(get_db),
+) -> ChatRunCreateResponse:
+    """创建可续传的聊天运行（用于网关强制 60s 断开的场景）
+
+    返回 run_id，客户端通过 `/api/runtime/chat/runs/{run_id}/events` 拉取增量事件。
+    """
+    message = chat_request.get_message()
+    thread_id = chat_request.thread_id
+    mode = chat_request.mode
+
+    if not message:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Message or query is required",
+        )
+    if not thread_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="thread_id is required",
+        )
+
+    run_repo = ChatRunRepository(db)
+    run = run_repo.create_run(
+        agent_id=agent_id,
+        thread_id=thread_id,
+        user_message=message,
+        mode=mode,
+    )
+
+    # Background execution: persist streamed chunks to DB for resumable streaming.
+    asyncio.create_task(start_chat_run(run.id))
+    return ChatRunCreateResponse(run_id=run.id)
+
+
+@router.get("/chat/runs/{run_id}/events")
+async def stream_chat_run_events(
+    run_id: int,
+    after_id: int = Query(0, ge=0, description="从该事件 ID 之后开始续传"),
+    max_seconds: int = Query(55, ge=5, le=55, description="单次连接最长持续时间（避免被网关强制断开）"),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    """以 SSE 形式流式返回 run 的事件（支持断开续传）"""
+    event_repo = ChatRunEventRepository(db)
+    run_repo = ChatRunRepository(db)
+
+    async def generate_stream():
+        cursor = after_id
+        deadline = time.monotonic() + max_seconds
+
+        while time.monotonic() < deadline:
+            events = event_repo.list_events_after_id(run_id=run_id, after_id=cursor, limit=500)
+            if events:
+                for ev in events:
+                    cursor = ev.id
+                    payload = ev.payload
+                    yield f"id:{ev.id}\ndata: {json.dumps(payload)}\n\n"
+                    if isinstance(payload, dict) and payload.get("done") is True:
+                        return
+                continue
+
+            run = run_repo.get(run_id)
+            if not run:
+                err = {"error": {"type": "NotFound", "message": "run_id not found"}, "done": True}
+                yield f"id:{cursor}\ndata: {json.dumps(err)}\n\n"
+                return
+
+            if run.status in {"completed", "error", "canceled"}:
+                # No more events. Emit a terminal marker so clients don't reconnect forever.
+                if run.status == "error":
+                    payload = {
+                        "error": {
+                            "type": "RunError",
+                            "message": run.error_message or "unknown error",
+                        },
+                        "done": True,
+                    }
+                else:
+                    payload = {"done": True}
+                yield f"id:{cursor}\ndata: {json.dumps(payload)}\n\n"
+                return
+
+            await asyncio.sleep(0.4)
+
+    return StreamingResponse(
+        generate_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
         },
     )
 

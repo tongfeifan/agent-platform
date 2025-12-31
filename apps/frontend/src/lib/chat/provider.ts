@@ -12,6 +12,7 @@ import type {
   ExecutionStepType 
 } from './types';
 import { tokenStorage } from '../../utils/storage';
+import { auth } from '../../utils/cloudbase';
 
 export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutput> {
   agentId: number;
@@ -55,18 +56,33 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
       this.abortController = new AbortController();
       const { callbacks } = this.options;
 
-      // 使用相对路径，通过 Vite 代理转发到 runtime 服务
-      const url = `/api/runtime/agents/${this.agentId}/chat`;
+      const refreshAccessToken = async (): Promise<string | null> => {
+        try {
+          const { accessToken } = await auth.getAccessToken();
+          if (accessToken) {
+            tokenStorage.set(accessToken);
+            this.token = accessToken;
+            return accessToken;
+          }
+        } catch {
+          // ignore
+        }
+        return null;
+      };
 
       const headers: HeadersInit = {
         'Content-Type': 'application/json',
+        Accept: 'application/json',
       };
-      if (this.token) {
-        headers['Authorization'] = `Bearer ${this.token}`;
+      const currentToken = tokenStorage.get() || this.token;
+      if (currentToken) {
+        headers['Authorization'] = `Bearer ${currentToken}`;
       }
 
       try {
-        const response = await fetch(url, {
+        // 1) 创建 run（后台执行，事件持久化到 DB，便于断线续传）
+        const createRunUrl = `/api/runtime/agents/${this.agentId}/chat/runs`;
+        let createResponse = await fetch(createRunUrl, {
           method: 'POST',
           headers,
           body: JSON.stringify({
@@ -77,106 +93,232 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
           signal: this.abortController.signal,
         });
 
-        if (response.status === 401) {
-          tokenStorage.remove();
-          const currentPath = window.location.pathname;
-          if (currentPath !== '/login') {
-            window.location.href = '/login';
+        if (createResponse.status === 401) {
+          const refreshed = await refreshAccessToken();
+          if (refreshed) {
+            const retryHeaders: HeadersInit = { ...headers, Authorization: `Bearer ${refreshed}` };
+            createResponse = await fetch(createRunUrl, {
+              method: 'POST',
+              headers: retryHeaders,
+              body: JSON.stringify({
+                message: params.message,
+                thread_id: params.thread_id,
+                mode: params.mode || this.mode || 'published',
+              }),
+              signal: this.abortController.signal,
+            });
           }
-          throw new Error('Not authenticated');
+
+          if (createResponse.status === 401) {
+            tokenStorage.remove();
+            const currentPath = window.location.pathname;
+            if (currentPath !== '/login') {
+              const redirect = encodeURIComponent(
+                window.location.pathname + window.location.search + window.location.hash
+              );
+              window.location.href = `/login?redirect=${redirect}`;
+            }
+            throw new Error('Not authenticated');
+          }
         }
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+        if (!createResponse.ok) {
+          throw new Error(`HTTP error! status: ${createResponse.status}`);
         }
-        if (!response.body) {
-          throw new Error('Response body is null');
+        const createData = (await createResponse.json()) as { run_id?: number };
+        const runId = createData?.run_id;
+        if (typeof runId !== 'number') {
+          throw new Error('Invalid run_id');
         }
 
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
         let accumulatedText = '';
         let accumulatedThoughtChain = '';
         const accumulatedToolCalls: ToolCall[] = [];
         let lastAiMessageId: string | undefined;
+        let lastEventId = 0;
+        let done = false;
 
-        while (true) {
-          const { done, value } = await reader.read();
+        const streamOnce = async (afterId: number, canRefresh = true): Promise<void> => {
+          const streamUrl = new URL(`/api/runtime/chat/runs/${runId}/events`, window.location.origin);
+          streamUrl.searchParams.set('after_id', String(afterId));
+          streamUrl.searchParams.set('max_seconds', '55');
 
-          if (done) {
-            this._isRequesting = false;
-            callbacks?.onSuccess(
-              [
-                {
-                  text: accumulatedText,
-                  thought_chain: accumulatedThoughtChain,
-                  tool_calls: accumulatedToolCalls,
-                },
-              ],
-              new Headers()
-            );
+          const streamHeaders: HeadersInit = {
+            Accept: 'text/event-stream',
+          };
+          const streamToken = tokenStorage.get() || this.token;
+          if (streamToken) {
+            streamHeaders['Authorization'] = `Bearer ${streamToken}`;
+          }
+
+          const response = await fetch(streamUrl.toString(), {
+            method: 'GET',
+            headers: streamHeaders,
+            signal: this.abortController?.signal,
+          });
+
+          if (response.status === 401) {
+            if (canRefresh) {
+              const refreshed = await refreshAccessToken();
+              if (refreshed) {
+                await streamOnce(afterId, false);
+                return;
+              }
+            }
+
+            tokenStorage.remove();
+            const currentPath = window.location.pathname;
+            if (currentPath !== '/login') {
+              const redirect = encodeURIComponent(
+                window.location.pathname + window.location.search + window.location.hash
+              );
+              window.location.href = `/login?redirect=${redirect}`;
+            }
+            throw new Error('Not authenticated');
+          }
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          if (!response.body) {
+            throw new Error('Response body is null');
+          }
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let currentEventId = afterId;
+
+          while (true) {
+            const { done: readerDone, value } = await reader.read();
+
+            if (readerDone) {
+              break;
+            }
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
+            for (const line of lines) {
+              if (line.startsWith('id:')) {
+                const idStr = line.slice(3).trim();
+                const idNum = Number(idStr);
+                if (Number.isFinite(idNum)) {
+                  currentEventId = idNum;
+                }
+                continue;
+              }
+
+              if (!line.startsWith('data: ')) continue;
+              const data = line.slice(6).trim();
+              if (!data) continue;
+
+              try {
+                const parsed = JSON.parse(data) as Partial<ChatOutput> & {
+                  tool_calls?: ToolCall[];
+                  done?: boolean;
+                  error?: { type?: string; message?: string };
+                };
+
+                // 更新 lastEventId（用于续传）
+                if (currentEventId > lastEventId) {
+                  lastEventId = currentEventId;
+                }
+
+                if (parsed.error?.message) {
+                  const errText = `\n[Error: ${parsed.error.type || 'Error'}: ${parsed.error.message}]`;
+                  accumulatedText += errText;
+                  callbacks?.onUpdate?.({ text: errText }, new Headers());
+                }
+                if (parsed.done) {
+                  done = true;
+                  continue;
+                }
+
+                // 检测消息边界 - 新的 AI 消息开始
+                if (parsed.message_boundary) {
+                  callbacks?.onUpdate?.(
+                    {
+                      text: '',
+                      thought_chain: '',
+                      message_boundary: true,
+                      ai_message_id: parsed.ai_message_id,
+                    },
+                    new Headers()
+                  );
+                }
+
+                if (parsed.ai_message_id && parsed.ai_message_id !== lastAiMessageId) {
+                  lastAiMessageId = parsed.ai_message_id;
+                }
+
+                if (parsed.text) {
+                  accumulatedText += parsed.text;
+                  callbacks?.onUpdate?.(
+                    { text: parsed.text, ai_message_id: parsed.ai_message_id },
+                    new Headers()
+                  );
+                }
+
+                if (parsed.thought_chain) {
+                  accumulatedThoughtChain += parsed.thought_chain;
+                  callbacks?.onUpdate?.(
+                    { text: '', thought_chain: parsed.thought_chain, ai_message_id: parsed.ai_message_id },
+                    new Headers()
+                  );
+                }
+
+                if (parsed.tool_calls && Array.isArray(parsed.tool_calls) && parsed.tool_calls.length > 0) {
+                  accumulatedToolCalls.push(...parsed.tool_calls);
+                  callbacks?.onUpdate?.(
+                    { text: '', tool_calls: parsed.tool_calls, ai_message_id: parsed.ai_message_id },
+                    new Headers()
+                  );
+                }
+
+                if ((parsed as any).execution_steps && Array.isArray((parsed as any).execution_steps)) {
+                  callbacks?.onUpdate?.(
+                    { text: '', execution_steps: (parsed as any).execution_steps } as any,
+                    new Headers()
+                  );
+                }
+              } catch {
+                accumulatedText += data;
+                callbacks?.onUpdate?.({ text: data }, new Headers());
+              }
+            }
+          }
+        };
+
+        // 2) 循环拉取 events：每次连接最多 55s（避免云网关 60s 强断）
+        while (!done) {
+          if (this.abortController?.signal.aborted) {
             break;
           }
 
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-
-          for (const line of lines) {
-            if (!line.startsWith('data: ')) continue;
-            const data = line.slice(6).trim();
-            if (!data) continue;
-
-            try {
-              const parsed = JSON.parse(data) as Partial<ChatOutput> & {
-                tool_calls?: ToolCall[];
-              };
-
-              // 检测消息边界 - 新的 AI 消息开始
-              if (parsed.message_boundary) {
-                // 发送边界标记告知 provider
-                callbacks?.onUpdate?.({
-                  text: '',
-                  thought_chain: '',
-                  message_boundary: true,
-                  ai_message_id: parsed.ai_message_id
-                }, new Headers());
-              }
-
-              if (parsed.ai_message_id && parsed.ai_message_id !== lastAiMessageId) {
-                lastAiMessageId = parsed.ai_message_id;
-              }
-
-              if (parsed.text) {
-                accumulatedText += parsed.text;
-                callbacks?.onUpdate?.({ text: parsed.text, ai_message_id: parsed.ai_message_id }, new Headers());
-              }
-
-              if (parsed.thought_chain) {
-                accumulatedThoughtChain += parsed.thought_chain;
-                // 关键：必须把 thought_chain 也通过 onUpdate 往下游派发，
-                // 否则 transformMessage/contentRender 拿不到 ext_text，自然也不会展示思考过程
-                callbacks?.onUpdate?.({ text: '', thought_chain: parsed.thought_chain, ai_message_id: parsed.ai_message_id }, new Headers());
-              }
-
-              if (parsed.tool_calls && Array.isArray(parsed.tool_calls) && parsed.tool_calls.length > 0) {
-                accumulatedToolCalls.push(...parsed.tool_calls);
-                callbacks?.onUpdate?.({ text: '', tool_calls: parsed.tool_calls, ai_message_id: parsed.ai_message_id }, new Headers());
-              }
-
-              if ((parsed as any).execution_steps && Array.isArray((parsed as any).execution_steps)) {
-                callbacks?.onUpdate?.(
-                  { text: '', execution_steps: (parsed as any).execution_steps } as any,
-                  new Headers()
-                );
-              }
-            } catch {
-              // 如果不是JSON，可能是纯文本
-              accumulatedText += data;
-              callbacks?.onUpdate?.({ text: data }, new Headers());
+          try {
+            await streamOnce(lastEventId);
+          } catch (e) {
+            if (this.abortController?.signal.aborted) {
+              break;
             }
+            // 短暂退避后重连（避免断线风暴）
+            await new Promise((r) => setTimeout(r, 300));
           }
+        }
+
+        this._isRequesting = false;
+        if (done) {
+          callbacks?.onSuccess(
+            [
+              {
+                text: accumulatedText,
+                thought_chain: accumulatedThoughtChain,
+                tool_calls: accumulatedToolCalls,
+              },
+            ],
+            new Headers()
+          );
         }
       } catch (error) {
         this._isRequesting = false;

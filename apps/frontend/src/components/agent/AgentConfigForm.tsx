@@ -10,6 +10,7 @@ import {
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 import type { FormInstance } from 'antd';
 import type { AgentConfigInput } from '../../api/management/types';
+import { ZoomMarkdownEditor } from '../common/ZoomMarkdownEditor';
 
 interface AgentConfigFormProps {
   form: FormInstance;
@@ -65,11 +66,10 @@ export const AgentConfigForm = ({
           { max: 10000, message: '工作手册不能超过10000个字符' },
         ]}
       >
-        <Input.TextArea
-          rows={8}
+        <ZoomMarkdownEditor
           placeholder="请输入智能体的系统提示词/工作手册"
-          showCount
           maxLength={10000}
+          height={280}
         />
       </Form.Item>
 
@@ -219,10 +219,10 @@ export const AgentConfigForm = ({
                     label="工作手册"
                     rules={[{ required: true, message: '请输入工作手册' }]}
                   >
-                    <Input.TextArea
-                      rows={4}
+                    <ZoomMarkdownEditor
                       placeholder="协作智能体的系统提示词/工作手册"
                       maxLength={5000}
+                      height={220}
                     />
                   </Form.Item>
                   <Form.Item
@@ -249,4 +249,3 @@ export const AgentConfigForm = ({
     </Form>
   );
 };
-

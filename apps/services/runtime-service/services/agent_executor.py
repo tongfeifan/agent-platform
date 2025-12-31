@@ -162,8 +162,12 @@ class AgentExecutor:
             return agent_version.version
         
         elif mode == "debug":
-            # 调试模式：从 Agent 获取版本号
-            return agent.version
+            # 调试模式：Agent.version 不会随 config 编辑自动变化。
+            # 为避免复用旧的缓存实例，这里将 updated_at 纳入版本 key，
+            # 使得每次保存配置（updated_at 更新）都会触发缓存失效与实例重建。
+            base_version = agent.version or "draft"
+            updated_at = agent.updated_at.isoformat() if getattr(agent, "updated_at", None) else "unknown"
+            return f"{base_version}@{updated_at}"
         
         else:
             # 无效的模式，返回 None
@@ -271,4 +275,3 @@ class AgentExecutor:
         cache = get_cache()
         cache.clear()
         logger.info("Cleared all agent cache")
-

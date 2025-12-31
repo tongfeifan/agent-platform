@@ -3,6 +3,7 @@ import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { useAgents } from '../../hooks/useAgents';
 import { useNavigate } from 'react-router-dom';
 import type { AgentCreate } from '../../api/management/types';
+import { ZoomMarkdownEditor } from '../common/ZoomMarkdownEditor';
 
 interface AgentCreateModalProps {
   open: boolean;
@@ -88,11 +89,10 @@ export const AgentCreateModal = ({ open, onCancel, onSuccess }: AgentCreateModal
           label="工作手册"
           rules={[{ required: true, message: '请输入工作手册' }]}
         >
-          <Input.TextArea
+          <ZoomMarkdownEditor
             placeholder="请输入智能体的系统提示词/工作手册"
-            rows={6}
-            showCount
             maxLength={10000}
+            height={220}
           />
         </Form.Item>
       </Form>

@@ -4,6 +4,7 @@ import sys
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 # 添加项目根目录到 Python 路径（必须在导入 packages 之前）
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
@@ -54,6 +55,8 @@ from packages.common.models.user import User
 from packages.common.models.workspace import Workspace
 from packages.common.models.agent import Agent, AgentStatus
 from packages.common.models.workspace_member import WorkspaceMember
+from packages.common.models.chat_run import ChatRun  # noqa: F401
+from packages.common.models.chat_run_event import ChatRunEvent  # noqa: F401
 from packages.common.config.config_manager import merge_configs, serialize_full_config
 from packages.common.config.system_config import get_system_config
 from packages.common.schemas.agent_config import AgentConfig, FullAgentConfig
@@ -62,8 +65,12 @@ from packages.common.schemas.agent_config import AgentConfig, FullAgentConfig
 @pytest.fixture(scope="function")
 def db_session() -> Session:
     """创建测试数据库会话（使用真实数据库，不mock）"""
-    # 使用内存数据库进行测试
-    test_engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+    # 使用内存数据库进行测试（StaticPool 确保跨线程共享同一连接；TestClient 会在不同线程执行请求）
+    test_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
     
     # 创建所有表
     Base.metadata.create_all(bind=test_engine)

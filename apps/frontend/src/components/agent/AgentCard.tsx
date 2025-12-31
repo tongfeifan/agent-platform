@@ -50,4 +50,3 @@ export const AgentCard = ({ agent }: AgentCardProps) => {
     </Card>
   );
 };
-

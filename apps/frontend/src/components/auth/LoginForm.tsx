@@ -1,5 +1,5 @@
 import { Form, Input, Button, message } from 'antd';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { auth } from '../../utils/cloudbase';
@@ -7,6 +7,7 @@ import { handleError } from '../../utils/errorHandler';
 
 export const LoginForm = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, isAuthenticated, isLoading } = useAuth();
   const [form] = Form.useForm();
   const [isPending, setIsPending] = useState(false);
@@ -15,14 +16,35 @@ export const LoginForm = () => {
   const [requestedPhoneDigits, setRequestedPhoneDigits] = useState<string | null>(null);
   const verificationInfoRef = useRef<{ verification_id?: string; is_user?: boolean } | null>(null);
   const loginSuccessRef = useRef(false);
+  const redirectToRef = useRef<string | null>(null);
 
   // 监听认证状态，登录成功后等待用户信息加载完成再跳转
   useEffect(() => {
+    if (!redirectToRef.current) {
+      const searchParams = new URLSearchParams(location.search);
+      const redirectParam = searchParams.get('redirect');
+      const fromState = (location.state as any)?.from as
+        | { pathname?: string; search?: string; hash?: string }
+        | undefined;
+
+      const fromPath =
+        fromState?.pathname && typeof fromState.pathname === 'string'
+          ? `${fromState.pathname}${fromState.search || ''}${fromState.hash || ''}`
+          : null;
+
+      const candidate = redirectParam || fromPath;
+      if (candidate && candidate.startsWith('/') && !candidate.startsWith('/login')) {
+        redirectToRef.current = candidate;
+      } else {
+        redirectToRef.current = '/management';
+      }
+    }
+
     if (loginSuccessRef.current && isAuthenticated && !isLoading) {
-      navigate('/management');
+      navigate(redirectToRef.current || '/management', { replace: true });
       loginSuccessRef.current = false;
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [isAuthenticated, isLoading, location.search, location.state, navigate]);
 
   // 将手机号标准化为 CloudBase 期望的格式：`+86 186xxxxxxxx`
   // 表单里只要求输入 11 位数字，但这里也兼容用户粘贴带国家码/空格的情况。
