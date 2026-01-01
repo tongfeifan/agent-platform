@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi import Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+import sentry_sdk
 
 from api.routers import api_router
 from api.middleware import AuthMiddleware, RequestLoggingMiddleware, PUBLIC_PATHS
@@ -18,6 +19,12 @@ from services.proxy_utils import clean_invalid_proxies
 
 # 在导入其他模块之前加载环境变量
 load_env()
+
+# Sentry（Runtime Service）
+sentry_sdk.init(
+    dsn="https://884bd00fd122e55d5f7e6f3708791af1@o4510633783459840.ingest.us.sentry.io/4510633862037504",
+    send_default_pii=True,
+)
 
 # 初始化全局日志（包含每日滚动文件）
 setup_logging("runtime-service")

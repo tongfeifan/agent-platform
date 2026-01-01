@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.security import HTTPBearer
 from fastapi import Request
 from fastapi.responses import JSONResponse
+import sentry_sdk
 
 from api.middleware import AuthMiddleware, RequestLoggingMiddleware
 from api.routers import api_router
@@ -23,6 +24,14 @@ setup_logging("management-service")
 
 # 初始化全局 HTTP 调用日志
 setup_http_logging()
+
+# Sentry
+sentry_sdk.init(
+    dsn="https://920d5bafc520af4032d3ebc85bf3277d@o4510633783459840.ingest.us.sentry.io/4510633796173824",
+    # Add data like request headers and IP for users,
+    # see https://docs.sentry.io/platforms/python/data-management/data-collected/ for more info
+    send_default_pii=True,
+)
 
 # ---- Logging (CloudBase 云托管只收集 stdout/stderr；确保我们把关键日志打出来) ----
 # 说明：
