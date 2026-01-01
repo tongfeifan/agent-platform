@@ -42,11 +42,39 @@ def _index_exists(table: str, index_name: str) -> bool:
     return False
 
 
+def _column_exists(table: str, column_name: str) -> bool:
+    """Check if a column exists (supports MySQL + SQLite + Postgres)."""
+    conn = op.get_bind()
+    dialect = conn.dialect.name
+
+    if dialect == "mysql":
+        sql = sa.text(
+            "SELECT 1 FROM information_schema.COLUMNS "
+            "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t AND COLUMN_NAME = :c"
+        )
+        return conn.execute(sql, {"t": table, "c": column_name}).scalar() is not None
+
+    if dialect == "sqlite":
+        rows = conn.execute(sa.text(f"PRAGMA table_info('{table}')")).fetchall()
+        # row format: (cid, name, type, notnull, dflt_value, pk)
+        return any(r[1] == column_name for r in rows)
+
+    if dialect == "postgresql":
+        sql = sa.text(
+            "SELECT 1 FROM information_schema.columns "
+            "WHERE table_name = :t AND column_name = :c"
+        )
+        return conn.execute(sql, {"t": table, "c": column_name}).scalar() is not None
+
+    return False
+
+
 def upgrade() -> None:
     """Upgrade schema."""
     # chat_threads
     with op.batch_alter_table("chat_threads", schema=None) as batch_op:
-        batch_op.add_column(sa.Column("user_id", sa.String(length=255), nullable=True))
+        if not _column_exists("chat_threads", "user_id"):
+            batch_op.add_column(sa.Column("user_id", sa.String(length=255), nullable=True))
 
         if not _index_exists("chat_threads", "ix_chat_threads_user_id"):
             batch_op.create_index("ix_chat_threads_user_id", ["user_id"], unique=False)
@@ -63,7 +91,8 @@ def upgrade() -> None:
 
     # chat_messages
     with op.batch_alter_table("chat_messages", schema=None) as batch_op:
-        batch_op.add_column(sa.Column("user_id", sa.String(length=255), nullable=True))
+        if not _column_exists("chat_messages", "user_id"):
+            batch_op.add_column(sa.Column("user_id", sa.String(length=255), nullable=True))
         if not _index_exists("chat_messages", "ix_chat_messages_user_id"):
             batch_op.create_index("ix_chat_messages_user_id", ["user_id"], unique=False)
         if not _index_exists("chat_messages", "ix_chat_messages_agent_user_thread"):
@@ -81,7 +110,8 @@ def upgrade() -> None:
 
     # chat_runs
     with op.batch_alter_table("chat_runs", schema=None) as batch_op:
-        batch_op.add_column(sa.Column("user_id", sa.String(length=255), nullable=True))
+        if not _column_exists("chat_runs", "user_id"):
+            batch_op.add_column(sa.Column("user_id", sa.String(length=255), nullable=True))
         if not _index_exists("chat_runs", "ix_chat_runs_user_id"):
             batch_op.create_index("ix_chat_runs_user_id", ["user_id"], unique=False)
         if not _index_exists("chat_runs", "ix_chat_runs_agent_user_thread_mode"):
@@ -100,7 +130,8 @@ def downgrade() -> None:
             batch_op.drop_index("ix_chat_runs_agent_user_thread_mode")
         if _index_exists("chat_runs", "ix_chat_runs_user_id"):
             batch_op.drop_index("ix_chat_runs_user_id")
-        batch_op.drop_column("user_id")
+        if _column_exists("chat_runs", "user_id"):
+            batch_op.drop_column("user_id")
 
     # chat_messages
     with op.batch_alter_table("chat_messages", schema=None) as batch_op:
@@ -110,7 +141,8 @@ def downgrade() -> None:
             batch_op.drop_index("ix_chat_messages_agent_user_thread")
         if _index_exists("chat_messages", "ix_chat_messages_user_id"):
             batch_op.drop_index("ix_chat_messages_user_id")
-        batch_op.drop_column("user_id")
+        if _column_exists("chat_messages", "user_id"):
+            batch_op.drop_column("user_id")
 
     # chat_threads
     with op.batch_alter_table("chat_threads", schema=None) as batch_op:
@@ -118,7 +150,8 @@ def downgrade() -> None:
             batch_op.drop_index("ix_chat_threads_agent_user_thread_mode")
         if _index_exists("chat_threads", "ix_chat_threads_user_id"):
             batch_op.drop_index("ix_chat_threads_user_id")
-        batch_op.drop_column("user_id")
+        if _column_exists("chat_threads", "user_id"):
+            batch_op.drop_column("user_id")
 
         # Restore original uniqueness
         if not _index_exists("chat_threads", "ix_chat_threads_agent_thread_mode"):
@@ -127,4 +160,3 @@ def downgrade() -> None:
                 ["agent_id", "thread_id", "mode"],
                 unique=True,
             )
-
