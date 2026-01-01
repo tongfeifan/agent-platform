@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, Literal, Optional
 
+from packages.common.models.agent import AgentStatus
 from packages.common.schemas.base import BaseSchema
 
 
@@ -63,6 +64,12 @@ class PublishedAgentResponse(BaseSchema):
     published_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
+
+
+class PublishedAgentDetailResponse(PublishedAgentResponse):
+    """已发布智能体详情（给对话页用，避免暴露编辑态/敏感配置）"""
+
+    status: AgentStatus
 
 
 class ChatRunCreateResponse(BaseSchema):

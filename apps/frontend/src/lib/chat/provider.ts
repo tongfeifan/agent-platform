@@ -14,12 +14,62 @@ import type {
 import { tokenStorage } from '../../utils/storage';
 import { auth } from '../../utils/cloudbase';
 
+type ChatRunResumeState = {
+  run_id: number;
+  after_id: number;
+  agent_id: number;
+  thread_id: string;
+  mode: 'debug' | 'published';
+  created_at_ms: number;
+};
+
+const chatRunStorageKey = (agentId: number, threadId: string, mode: 'debug' | 'published'): string =>
+  `chat_run_state:${agentId}:${threadId}:${mode}`;
+
+const chatRunStateStorage = {
+  get: (agentId: number, threadId: string, mode: 'debug' | 'published'): ChatRunResumeState | null => {
+    try {
+      const raw = sessionStorage.getItem(chatRunStorageKey(agentId, threadId, mode));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Partial<ChatRunResumeState>;
+      if (typeof parsed.run_id !== 'number') return null;
+      return {
+        run_id: parsed.run_id,
+        after_id: typeof parsed.after_id === 'number' ? parsed.after_id : 0,
+        agent_id: agentId,
+        thread_id: threadId,
+        mode,
+        created_at_ms: typeof parsed.created_at_ms === 'number' ? parsed.created_at_ms : Date.now(),
+      };
+    } catch {
+      return null;
+    }
+  },
+  set: (state: ChatRunResumeState): void => {
+    try {
+      sessionStorage.setItem(chatRunStorageKey(state.agent_id, state.thread_id, state.mode), JSON.stringify(state));
+    } catch {
+      // ignore
+    }
+  },
+  remove: (agentId: number, threadId: string, mode: 'debug' | 'published'): void => {
+    try {
+      sessionStorage.removeItem(chatRunStorageKey(agentId, threadId, mode));
+    } catch {
+      // ignore
+    }
+  },
+};
+
 export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutput> {
   agentId: number;
   token: string | null;
   mode: 'debug' | 'published';
   abortController: AbortController | null = null;
   _isRequesting = false;
+  _activeRunId: number | null = null;
+  _activeRunThreadId: string | null = null;
+  _activeRunMode: 'debug' | 'published' | null = null;
 
   constructor(agentId: number, token: string | null, mode: 'debug' | 'published', baseURL: string, options: XRequestOptions<ChatInput, ChatOutput>) {
     super(baseURL, options);
@@ -70,73 +120,107 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
         return null;
       };
 
-      const headers: HeadersInit = {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      };
-      const currentToken = tokenStorage.get() || this.token;
-      if (currentToken) {
-        headers['Authorization'] = `Bearer ${currentToken}`;
-      }
-
       try {
-        // 1) 创建 run（后台执行，事件持久化到 DB，便于断线续传）
-        const createRunUrl = `/api/runtime/agents/${this.agentId}/chat/runs`;
-        let createResponse = await fetch(createRunUrl, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            message: params.message,
-            thread_id: params.thread_id,
-            mode: params.mode || this.mode || 'published',
-          }),
-          signal: this.abortController.signal,
-        });
+        const requestedMode = params.mode || this.mode || 'published';
 
-        if (createResponse.status === 401) {
-          const refreshed = await refreshAccessToken();
-          if (refreshed) {
-            const retryHeaders: HeadersInit = { ...headers, Authorization: `Bearer ${refreshed}` };
-            createResponse = await fetch(createRunUrl, {
-              method: 'POST',
-              headers: retryHeaders,
-              body: JSON.stringify({
-                message: params.message,
-                thread_id: params.thread_id,
-                mode: params.mode || this.mode || 'published',
-              }),
-              signal: this.abortController.signal,
-            });
+        let runId = params.run_id;
+        let initialAfterId = typeof params.after_id === 'number' ? params.after_id : 0;
+
+        if (typeof runId !== 'number') {
+          const headers: HeadersInit = {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          };
+          const currentToken = tokenStorage.get() || this.token;
+          if (currentToken) {
+            headers['Authorization'] = `Bearer ${currentToken}`;
           }
+
+          // 1) 创建 run（后台执行，事件持久化到 DB，便于断线续传）
+          const createRunUrl = `/api/runtime/agents/${this.agentId}/chat/runs`;
+          let createResponse = await fetch(createRunUrl, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              message: params.message,
+              thread_id: params.thread_id,
+              mode: requestedMode,
+            }),
+            signal: this.abortController.signal,
+          });
 
           if (createResponse.status === 401) {
-            tokenStorage.remove();
-            const currentPath = window.location.pathname;
-            if (currentPath !== '/login') {
-              const redirect = encodeURIComponent(
-                window.location.pathname + window.location.search + window.location.hash
-              );
-              window.location.href = `/login?redirect=${redirect}`;
+            const refreshed = await refreshAccessToken();
+            if (refreshed) {
+              const retryHeaders: HeadersInit = { ...headers, Authorization: `Bearer ${refreshed}` };
+              createResponse = await fetch(createRunUrl, {
+                method: 'POST',
+                headers: retryHeaders,
+                body: JSON.stringify({
+                  message: params.message,
+                  thread_id: params.thread_id,
+                  mode: requestedMode,
+                }),
+                signal: this.abortController.signal,
+              });
             }
-            throw new Error('Not authenticated');
+
+            if (createResponse.status === 401) {
+              tokenStorage.remove();
+              const currentPath = window.location.pathname;
+              if (currentPath !== '/login') {
+                const redirect = encodeURIComponent(
+                  window.location.pathname + window.location.search + window.location.hash
+                );
+                window.location.href = `/login?redirect=${redirect}`;
+              }
+              throw new Error('Not authenticated');
+            }
+          }
+
+          if (!createResponse.ok) {
+            throw new Error(`HTTP error! status: ${createResponse.status}`);
+          }
+          const createData = (await createResponse.json()) as { run_id?: number };
+          runId = createData?.run_id;
+          if (typeof runId !== 'number') {
+            throw new Error('Invalid run_id');
           }
         }
 
-        if (!createResponse.ok) {
-          throw new Error(`HTTP error! status: ${createResponse.status}`);
-        }
-        const createData = (await createResponse.json()) as { run_id?: number };
-        const runId = createData?.run_id;
-        if (typeof runId !== 'number') {
-          throw new Error('Invalid run_id');
-        }
+        this._activeRunId = runId;
+        this._activeRunThreadId = params.thread_id;
+        this._activeRunMode = requestedMode;
+        chatRunStateStorage.set({
+          run_id: runId,
+          after_id: initialAfterId,
+          agent_id: this.agentId,
+          thread_id: params.thread_id,
+          mode: requestedMode,
+          created_at_ms: Date.now(),
+        });
 
         let accumulatedText = '';
         let accumulatedThoughtChain = '';
         const accumulatedToolCalls: ToolCall[] = [];
         let lastAiMessageId: string | undefined;
-        let lastEventId = 0;
+        let lastEventId = initialAfterId;
         let done = false;
+        let lastPersistAtMs = 0;
+
+        const persistAfterId = (afterId: number): void => {
+          const now = Date.now();
+          if (now - lastPersistAtMs < 250) return;
+          lastPersistAtMs = now;
+          chatRunStateStorage.set({
+            run_id: runId,
+            after_id: afterId,
+            agent_id: this.agentId,
+            thread_id: params.thread_id,
+            mode: requestedMode,
+            created_at_ms: now,
+          });
+        };
 
         const streamOnce = async (afterId: number, canRefresh = true): Promise<void> => {
           const streamUrl = new URL(`/api/runtime/chat/runs/${runId}/events`, window.location.origin);
@@ -223,6 +307,7 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
                 // 更新 lastEventId（用于续传）
                 if (currentEventId > lastEventId) {
                   lastEventId = currentEventId;
+                  persistAfterId(lastEventId);
                 }
 
                 if (parsed.error?.message) {
@@ -309,6 +394,7 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
 
         this._isRequesting = false;
         if (done) {
+          chatRunStateStorage.remove(this.agentId, params.thread_id, requestedMode);
           callbacks?.onSuccess(
             [
               {
@@ -322,6 +408,8 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
         }
       } catch (error) {
         this._isRequesting = false;
+        const requestedMode = params.mode || this.mode || 'published';
+        chatRunStateStorage.remove(this.agentId, params.thread_id, requestedMode);
         this.options.callbacks?.onError?.(error as Error);
       }
     };
@@ -334,6 +422,12 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
       this.abortController.abort();
       this.abortController = null;
     }
+    if (this._activeRunId && this._activeRunThreadId && this._activeRunMode) {
+      chatRunStateStorage.remove(this.agentId, this._activeRunThreadId, this._activeRunMode);
+    }
+    this._activeRunId = null;
+    this._activeRunThreadId = null;
+    this._activeRunMode = null;
   }
 }
 
@@ -356,6 +450,18 @@ export class AgentChatProvider extends AbstractChatProvider<ChatMessage, ChatInp
   transformParams(requestParams: Partial<ChatInput>, options: XRequestOptions<ChatInput, ChatOutput>): ChatInput {
     if (typeof requestParams !== 'object') {
       throw new Error('requestParams must be an object');
+    }
+
+    if (requestParams.userAction === 'resume') {
+      return {
+        message: '',
+        thread_id: this.threadId,
+        mode: requestParams.mode || this.mode,
+        run_id: requestParams.run_id,
+        after_id: typeof requestParams.after_id === 'number' ? requestParams.after_id : 0,
+        ...(options?.params || {}),
+        ...(requestParams || {}),
+      } as ChatInput;
     }
 
     if (requestParams.userAction === 'retry') {
@@ -382,7 +488,10 @@ export class AgentChatProvider extends AbstractChatProvider<ChatMessage, ChatInp
     } as ChatInput;
   }
 
-  transformLocalMessage(requestParams: Partial<ChatInput>): ChatMessage {
+  transformLocalMessage(requestParams: Partial<ChatInput>): ChatMessage | ChatMessage[] {
+    if (requestParams.userAction === 'resume') {
+      return [];
+    }
     return {
       content: { text: requestParams.message || '' },
       role: 'user',
@@ -497,3 +606,15 @@ export class AgentChatProvider extends AbstractChatProvider<ChatMessage, ChatInp
     };
   }
 }
+
+export const getChatRunResumeState = (
+  agentId: number,
+  threadId: string,
+  mode: 'debug' | 'published'
+): ChatRunResumeState | null => chatRunStateStorage.get(agentId, threadId, mode);
+
+export const clearChatRunResumeState = (
+  agentId: number,
+  threadId: string,
+  mode: 'debug' | 'published'
+): void => chatRunStateStorage.remove(agentId, threadId, mode);

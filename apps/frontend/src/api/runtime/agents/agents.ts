@@ -22,11 +22,14 @@ import type {
 import type {
   ChatHistoryResponse,
   ChatRequest,
+  ChatRunCreateResponse,
   GetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetParams,
   GetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetParams,
   GetPublishedAgentsApiRuntimeAgentsPublishedGetParams,
   HTTPValidationError,
+  PublishedAgentDetailResponse,
   PublishedAgentResponse,
+  StreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetParams,
   ThreadListResponse
 } from '.././types';
 
@@ -112,6 +115,74 @@ export function useGetPublishedAgentsApiRuntimeAgentsPublishedGet<TData = Awaite
 
 
 /**
+ * 获取已发布智能体的必要信息（用于公开对话页）
+ * @summary Get Published Agent Detail
+ */
+export const getPublishedAgentDetailApiRuntimeAgentsAgentIdGet = (
+    agentId: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PublishedAgentDetailResponse>(
+      {url: `/api/runtime/agents/${agentId}`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetPublishedAgentDetailApiRuntimeAgentsAgentIdGetQueryKey = (agentId?: number,) => {
+    return [
+    `/api/runtime/agents/${agentId}`
+    ] as const;
+    }
+
+    
+export const getGetPublishedAgentDetailApiRuntimeAgentsAgentIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getPublishedAgentDetailApiRuntimeAgentsAgentIdGet>>, TError = ErrorType<HTTPValidationError>>(agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentDetailApiRuntimeAgentsAgentIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublishedAgentDetailApiRuntimeAgentsAgentIdGetQueryKey(agentId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublishedAgentDetailApiRuntimeAgentsAgentIdGet>>> = ({ signal }) => getPublishedAgentDetailApiRuntimeAgentsAgentIdGet(agentId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(agentId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentDetailApiRuntimeAgentsAgentIdGet>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublishedAgentDetailApiRuntimeAgentsAgentIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPublishedAgentDetailApiRuntimeAgentsAgentIdGet>>>
+export type GetPublishedAgentDetailApiRuntimeAgentsAgentIdGetQueryError = ErrorType<HTTPValidationError>
+
+
+/**
+ * @summary Get Published Agent Detail
+ */
+
+export function useGetPublishedAgentDetailApiRuntimeAgentsAgentIdGet<TData = Awaited<ReturnType<typeof getPublishedAgentDetailApiRuntimeAgentsAgentIdGet>>, TError = ErrorType<HTTPValidationError>>(
+ agentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedAgentDetailApiRuntimeAgentsAgentIdGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublishedAgentDetailApiRuntimeAgentsAgentIdGetQueryOptions(agentId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+/**
  * 与智能体聊天（流式响应，适配 antdesign/x）
 
 mode 参数说明：
@@ -182,6 +253,147 @@ export const useChatAgentApiRuntimeAgentsAgentIdChatPost = <TError = ErrorType<H
       return useMutation(mutationOptions);
     }
     /**
+ * 创建可续传的聊天运行（用于网关强制 60s 断开的场景）
+
+返回 run_id，客户端通过 `/api/runtime/chat/runs/{run_id}/events` 拉取增量事件。
+ * @summary Create Chat Run
+ */
+export const createChatRunApiRuntimeAgentsAgentIdChatRunsPost = (
+    agentId: number,
+    chatRequest: ChatRequest,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<ChatRunCreateResponse>(
+      {url: `/api/runtime/agents/${agentId}/chat/runs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: chatRequest, signal
+    },
+      options);
+    }
+  
+
+
+export const getCreateChatRunApiRuntimeAgentsAgentIdChatRunsPostMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createChatRunApiRuntimeAgentsAgentIdChatRunsPost>>, TError,{agentId: number;data: ChatRequest}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof createChatRunApiRuntimeAgentsAgentIdChatRunsPost>>, TError,{agentId: number;data: ChatRequest}, TContext> => {
+
+const mutationKey = ['createChatRunApiRuntimeAgentsAgentIdChatRunsPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createChatRunApiRuntimeAgentsAgentIdChatRunsPost>>, {agentId: number;data: ChatRequest}> = (props) => {
+          const {agentId,data} = props ?? {};
+
+          return  createChatRunApiRuntimeAgentsAgentIdChatRunsPost(agentId,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateChatRunApiRuntimeAgentsAgentIdChatRunsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createChatRunApiRuntimeAgentsAgentIdChatRunsPost>>>
+    export type CreateChatRunApiRuntimeAgentsAgentIdChatRunsPostMutationBody = ChatRequest
+    export type CreateChatRunApiRuntimeAgentsAgentIdChatRunsPostMutationError = ErrorType<HTTPValidationError>
+
+    /**
+ * @summary Create Chat Run
+ */
+export const useCreateChatRunApiRuntimeAgentsAgentIdChatRunsPost = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createChatRunApiRuntimeAgentsAgentIdChatRunsPost>>, TError,{agentId: number;data: ChatRequest}, TContext>, request?: SecondParameter<typeof customInstance>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createChatRunApiRuntimeAgentsAgentIdChatRunsPost>>,
+        TError,
+        {agentId: number;data: ChatRequest},
+        TContext
+      > => {
+
+      const mutationOptions = getCreateChatRunApiRuntimeAgentsAgentIdChatRunsPostMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    /**
+ * 以 SSE 形式流式返回 run 的事件（支持断开续传）
+ * @summary Stream Chat Run Events
+ */
+export const streamChatRunEventsApiRuntimeChatRunsRunIdEventsGet = (
+    runId: number,
+    params?: StreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/runtime/chat/runs/${runId}/events`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getStreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetQueryKey = (runId?: number,
+    params?: StreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetParams,) => {
+    return [
+    `/api/runtime/chat/runs/${runId}/events`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getStreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetQueryOptions = <TData = Awaited<ReturnType<typeof streamChatRunEventsApiRuntimeChatRunsRunIdEventsGet>>, TError = ErrorType<HTTPValidationError>>(runId: number,
+    params?: StreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof streamChatRunEventsApiRuntimeChatRunsRunIdEventsGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetQueryKey(runId,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof streamChatRunEventsApiRuntimeChatRunsRunIdEventsGet>>> = ({ signal }) => streamChatRunEventsApiRuntimeChatRunsRunIdEventsGet(runId,params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(runId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof streamChatRunEventsApiRuntimeChatRunsRunIdEventsGet>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type StreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetQueryResult = NonNullable<Awaited<ReturnType<typeof streamChatRunEventsApiRuntimeChatRunsRunIdEventsGet>>>
+export type StreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetQueryError = ErrorType<HTTPValidationError>
+
+
+/**
+ * @summary Stream Chat Run Events
+ */
+
+export function useStreamChatRunEventsApiRuntimeChatRunsRunIdEventsGet<TData = Awaited<ReturnType<typeof streamChatRunEventsApiRuntimeChatRunsRunIdEventsGet>>, TError = ErrorType<HTTPValidationError>>(
+ runId: number,
+    params?: StreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof streamChatRunEventsApiRuntimeChatRunsRunIdEventsGet>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getStreamChatRunEventsApiRuntimeChatRunsRunIdEventsGetQueryOptions(runId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+/**
  * 获取聊天历史
 
 mode 参数说明：

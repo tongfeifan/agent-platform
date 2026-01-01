@@ -3,6 +3,14 @@ export interface ChatInput {
   thread_id: string;
   userAction?: string;
   mode?: 'debug' | 'published';
+  /**
+   * 用于断线续传：传入已存在的 run_id 后将跳过创建 run，直接续传 events。
+   */
+  run_id?: number;
+  /**
+   * 用于断线续传：从该事件 ID 之后开始续传（默认 0）。
+   */
+  after_id?: number;
 }
 
 export type ToolCallStatus = 'calling' | 'completed' | 'error';
@@ -42,4 +50,3 @@ export interface ChatMessage {
   };
   role: string;
 }
-

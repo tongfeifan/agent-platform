@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Layout, Spin, Typography, Button, Input, Modal, Space, Tooltip, message, Drawer, Grid } from 'antd';
 import { ArrowLeftOutlined, ShareAltOutlined, CopyOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChatThreadSidebar } from '../../components/chat/ChatThreadSidebar';
 import AgentChatV3 from '../../components/agent/AgentChatV3';
-import { useAgent } from '../../hooks/useAgents';
+import { useGetPublishedAgentDetailApiRuntimeAgentsAgentIdGet } from '../../api/runtime/agents/agents';
 
 const { Content, Header, Sider } = Layout;
 const { Title } = Typography;
@@ -15,12 +15,13 @@ export const AgentChatPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const agentId = id ? parseInt(id, 10) : null;
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [messageApi, messageContextHolder] = message.useMessage();
   const screens = useBreakpoint();
   const isSmallScreen = !screens.md;
   
-  const { agent, isLoading: agentLoading } = useAgent(agentId);
+  const { data: agent, isLoading: agentLoading } = useGetPublishedAgentDetailApiRuntimeAgentsAgentIdGet(agentId ?? 0);
   const [currentThreadId, setCurrentThreadId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareText, setShareText] = useState('');
@@ -45,24 +46,36 @@ export const AgentChatPage: React.FC = () => {
   }, []);
 
   // 处理切换 thread
-  const handleThreadChange = (threadId: string) => {
-    setCurrentThreadId(threadId);
-  };
+  const handleThreadChange = useCallback(
+    (threadId: string) => {
+      setCurrentThreadId(threadId);
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('thread', threadId);
+        return next;
+      }, { replace: true });
+    },
+    [setSearchParams]
+  );
 
   // 处理开启新对话
   const handleNewThread = useCallback(() => {
     const newId = generateNewThreadId();
-    setCurrentThreadId(newId);
+    handleThreadChange(newId);
     // 开启新对话时，刷新侧边栏以确保显示最新的历史记录
     refreshThreads();
-  }, [generateNewThreadId, refreshThreads]);
+  }, [generateNewThreadId, refreshThreads, handleThreadChange]);
 
   // 初始加载
   useEffect(() => {
-    if (!currentThreadId) {
-      handleNewThread();
+    if (currentThreadId) return;
+    const fromUrl = searchParams.get('thread');
+    if (fromUrl && fromUrl.trim()) {
+      setCurrentThreadId(fromUrl);
+      return;
     }
-  }, [currentThreadId, handleNewThread]);
+    handleNewThread();
+  }, [currentThreadId, handleNewThread, searchParams]);
 
   if (agentLoading) {
     return (

@@ -12,6 +12,7 @@ from schemas.runtime import (
     ChatMessage,
     ChatRequest,
     ChatRunCreateResponse,
+    PublishedAgentDetailResponse,
     PublishedAgentResponse,
     ThreadListResponse,
 )
@@ -34,6 +35,22 @@ async def get_published_agents(
     service = AgentRuntimeService(db)
     agents = service.repository.get_published_agents(skip=skip, limit=limit)
     return [PublishedAgentResponse.model_validate(agent) for agent in agents]
+
+
+@router.get("/agents/{agent_id}", response_model=PublishedAgentDetailResponse)
+async def get_published_agent_detail(
+    agent_id: int,
+    db: Session = Depends(get_db),
+) -> PublishedAgentDetailResponse:
+    """获取已发布智能体的必要信息（用于公开对话页）"""
+    service = AgentRuntimeService(db)
+    agent = service.repository.get_published_agent(agent_id)
+    if not agent:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Agent not found",
+        )
+    return PublishedAgentDetailResponse.model_validate(agent)
 
 
 @router.post("/agents/{agent_id}/chat")

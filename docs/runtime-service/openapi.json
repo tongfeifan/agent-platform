@@ -67,6 +67,54 @@
         }
       }
     },
+    "/api/runtime/agents/{agent_id}": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Get Published Agent Detail",
+        "description": "获取已发布智能体的必要信息（用于公开对话页）",
+        "operationId": "get_published_agent_detail_api_runtime_agents__agent_id__get",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Agent Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedAgentDetailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/runtime/agents/{agent_id}/chat": {
       "post": {
         "tags": [
@@ -115,7 +163,143 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/runtime/agents/{agent_id}/chat/runs": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Create Chat Run",
+        "description": "创建可续传的聊天运行（用于网关强制 60s 断开的场景）\n\n返回 run_id，客户端通过 `/api/runtime/chat/runs/{run_id}/events` 拉取增量事件。",
+        "operationId": "create_chat_run_api_runtime_agents__agent_id__chat_runs_post",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Agent Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatRunCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/runtime/chat/runs/{run_id}/events": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Stream Chat Run Events",
+        "description": "以 SSE 形式流式返回 run 的事件（支持断开续传）",
+        "operationId": "stream_chat_run_events_api_runtime_chat_runs__run_id__events_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "after_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "从该事件 ID 之后开始续传",
+              "default": 0,
+              "title": "After Id"
+            },
+            "description": "从该事件 ID 之后开始续传"
+          },
+          {
+            "name": "max_seconds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 55,
+              "minimum": 5,
+              "description": "单次连接最长持续时间（避免被网关强制断开）",
+              "default": 55,
+              "title": "Max Seconds"
+            },
+            "description": "单次连接最长持续时间（避免被网关强制断开）"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/runtime/agents/{agent_id}/chathistory": {
@@ -181,7 +365,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/runtime/agents/{agent_id}/threads": {
@@ -259,7 +448,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/": {
@@ -288,6 +482,16 @@
   },
   "components": {
     "schemas": {
+      "AgentStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published",
+          "archived"
+        ],
+        "title": "AgentStatus",
+        "description": "智能体状态枚举"
+      },
       "ChatHistoryResponse": {
         "properties": {
           "messages": {
@@ -370,6 +574,20 @@
         "title": "ChatRequest",
         "description": "聊天请求 Schema（适配 antdesign/x）"
       },
+      "ChatRunCreateResponse": {
+        "properties": {
+          "run_id": {
+            "type": "integer",
+            "title": "Run Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id"
+        ],
+        "title": "ChatRunCreateResponse",
+        "description": "创建聊天运行响应"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -382,6 +600,75 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "PublishedAgentDetailResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AgentStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "updated_at",
+          "status"
+        ],
+        "title": "PublishedAgentDetailResponse",
+        "description": "已发布智能体详情（给对话页用，避免暴露编辑态/敏感配置）"
       },
       "PublishedAgentResponse": {
         "properties": {
@@ -545,6 +832,12 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

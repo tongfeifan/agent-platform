@@ -24,7 +24,7 @@ import { useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet } from '../../ap
 
 // 引入拆分后的模块
 import type { ChatMessage, ExecutionStep } from '../../lib/chat/types';
-import { AgentChatProvider } from '../../lib/chat/provider';
+import { AgentChatProvider, clearChatRunResumeState, getChatRunResumeState } from '../../lib/chat/provider';
 import { convertHistoryToDefaultMessages, getThoughtChainItems } from '../../lib/chat/utils';
 
 // 组件特定的类型定义
@@ -158,8 +158,8 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({
   const { onRequest, messages, isRequesting, abort, onReload, setMessages } = useXChat({
     provider,
     // 不使用 defaultMessages，因为历史消息是异步加载的
-    requestPlaceholder: () => ({
-      content: { text: '正在思考...' },
+    requestPlaceholder: (requestParams) => ({
+      content: { text: requestParams?.userAction === 'resume' ? '' : '正在思考...' },
       role: 'assistant',
     }),
     requestFallback: () => ({
@@ -193,6 +193,36 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({
       setMessages(defaultMessages);
     }
   }, [defaultMessages, messages.length, setMessages]);
+
+  // ==================== Resume SSE After Refresh ====================
+  const resumeAttemptedRef = React.useRef(false);
+  useEffect(() => {
+    // 每个 thread 只尝试一次
+    resumeAttemptedRef.current = false;
+  }, [threadId, agentId, mode]);
+
+  useEffect(() => {
+    if (resumeAttemptedRef.current) return;
+    if (!chatHistory?.messages || chatHistory.messages.length === 0) return;
+    if (isRequesting) return;
+
+    const runState = getChatRunResumeState(agentId, threadId, mode);
+    if (!runState) return;
+
+    const lastRole = chatHistory.messages[chatHistory.messages.length - 1]?.role;
+    if (lastRole === 'assistant') {
+      clearChatRunResumeState(agentId, threadId, mode);
+      return;
+    }
+
+    resumeAttemptedRef.current = true;
+    onRequest({
+      userAction: 'resume',
+      thread_id: threadId,
+      run_id: runState.run_id,
+      after_id: 0,
+    });
+  }, [agentId, threadId, mode, chatHistory, isRequesting, onRequest]);
 
   // ==================== Event Handlers ====================
   const handleSend = (value: string) => {
