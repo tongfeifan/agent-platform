@@ -1,25 +1,14 @@
 import { Layout, Typography, Button, Dropdown, Avatar, Space, FloatButton } from 'antd';
 import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
-import { createContext, useContext } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import type { MenuProps } from 'antd';
 import { WorkspaceSection } from '../workspace/WorkspaceSection';
 import { AgentsSection } from '../sidebar/AgentsSection';
+import { useSidebar } from './sidebarContext';
 
 const { Sider } = Layout;
 const { Text } = Typography;
-
-// 创建侧边栏状态 Context
-export const SidebarContext = createContext<{
-  collapsed: boolean;
-  setCollapsed: (collapsed: boolean) => void;
-}>({
-  collapsed: false,
-  setCollapsed: () => {},
-});
-
-export const useSidebar = () => useContext(SidebarContext);
 
 export const Sidebar = () => {
   const { collapsed, setCollapsed } = useSidebar();

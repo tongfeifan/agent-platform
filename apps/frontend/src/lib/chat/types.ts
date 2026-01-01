@@ -31,6 +31,7 @@ export interface ExecutionStep {
   timestamp: number;
   content?: string;  // 思考过程内容（type === 'thinking'）
   tool_call?: ToolCall;  // 工具调用信息（type === 'tool_call' | 'tool_result')
+  _ai_message_id?: string;
 }
 
 export interface ChatOutput {

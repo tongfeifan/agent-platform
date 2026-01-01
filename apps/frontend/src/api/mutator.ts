@@ -2,22 +2,7 @@ import axios, { AxiosError } from 'axios';
 import type { AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
 import { tokenStorage } from '../utils/storage';
 import { isAuthError } from '../utils/errorHandler';
-import { auth } from '../utils/cloudbase';
-
-let refreshInFlight: Promise<string | null> | null = null;
-
-const refreshAccessToken = async (): Promise<string | null> => {
-  if (!refreshInFlight) {
-    refreshInFlight = auth
-      .getAccessToken()
-      .then(({ accessToken }: { accessToken?: string }) => accessToken || null)
-      .catch(() => null)
-      .finally(() => {
-        refreshInFlight = null;
-      });
-  }
-  return refreshInFlight;
-};
+import { clearAuthAndRedirectToLogin, refreshAccessToken } from '../utils/authClient';
 
 // 创建 axios 实例
 // baseURL 设置为空字符串，因为生成的 API 代码已经包含了 /api 前缀
@@ -58,14 +43,7 @@ axiosInstance.interceptors.response.use(
 
     const originalRequest = (error.config || {}) as any;
     if (originalRequest._retry) {
-      tokenStorage.remove();
-      const currentPath = window.location.pathname;
-      if (currentPath !== '/login') {
-        const redirect = encodeURIComponent(
-          window.location.pathname + window.location.search + window.location.hash
-        );
-        window.location.href = `/login?redirect=${redirect}`;
-      }
+      clearAuthAndRedirectToLogin();
       return Promise.reject(error);
     }
 
@@ -73,19 +51,11 @@ axiosInstance.interceptors.response.use(
 
     const refreshedToken = await refreshAccessToken();
     if (refreshedToken) {
-      tokenStorage.set(refreshedToken);
       return axiosInstance(originalRequest);
     }
 
     // Refresh failed: force re-login
-    tokenStorage.remove();
-    const currentPath = window.location.pathname;
-    if (currentPath !== '/login') {
-      const redirect = encodeURIComponent(
-        window.location.pathname + window.location.search + window.location.hash
-      );
-      window.location.href = `/login?redirect=${redirect}`;
-    }
+    clearAuthAndRedirectToLogin();
     return Promise.reject(error);
   }
 );

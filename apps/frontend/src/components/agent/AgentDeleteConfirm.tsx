@@ -23,18 +23,17 @@ export const useAgentDeleteConfirm = ({ agent, onDeleted }: UseAgentDeleteConfir
       okText: '删除',
       okType: 'danger',
       cancelText: '取消',
-      onOk: async () => {
-        try {
-          await deleteAgent(agent.id);
-          onDeleted?.();
-          navigate('/management');
-        } catch (error) {
-          // Error is handled by useAgents hook
-        }
-      },
-    });
-  };
+	      onOk: async () => {
+	        try {
+	          await deleteAgent(agent.id);
+	          onDeleted?.();
+	          navigate('/management');
+	        } catch {
+	          // Error is handled by useAgents hook
+	        }
+	      },
+	    });
+	  };
 
   return { handleDelete, isDeleting };
 };
-

@@ -59,7 +59,7 @@ export const WorkspaceMemberAddModal = ({
         setUserId(null);
         form.setFieldsValue({ user_id: undefined });
       }
-    } catch (error) {
+    } catch {
       setUserFound(false);
       setUserId(null);
       form.setFieldsValue({ user_id: undefined });
@@ -167,4 +167,3 @@ export const WorkspaceMemberAddModal = ({
     </Modal>
   );
 };
-

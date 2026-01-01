@@ -4,7 +4,7 @@ import type { ColumnType } from 'antd/es/table';
 import type { WorkspaceMemberDetailResponse } from '../../api/management/types';
 import { WorkspaceRoleBadge } from './WorkspaceRoleBadge';
 import { useWorkspaceMembers } from '../../hooks/useWorkspaceMembers';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import type { WorkspaceRole } from '../../api/management/types/workspaceRole';
 
 interface WorkspaceMembersTableProps {
@@ -26,7 +26,7 @@ export const WorkspaceMembersTable = ({
   ) => {
     try {
       await updateMemberRole(userId, { role: newRole });
-    } catch (error) {
+    } catch {
       // Error handled by hook
     }
   };
@@ -34,7 +34,7 @@ export const WorkspaceMembersTable = ({
   const handleRemove = async (userId: number) => {
     try {
       await removeMember(userId);
-    } catch (error) {
+    } catch {
       // Error handled by hook
     }
   };
@@ -146,4 +146,3 @@ export const WorkspaceMembersTable = ({
     />
   );
 };
-

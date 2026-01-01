@@ -46,7 +46,7 @@ export const AgentConfigValidator = ({
   // Memoize config string for comparison
   const configString = useMemo(
     () => JSON.stringify(config.config),
-    [config.config.instructions, config.config.tools, config.config.subagents]
+    [config.config]
   );
 
   // Auto-validate when config changes (debounced)
@@ -115,4 +115,3 @@ export const AgentConfigValidator = ({
     </>
   );
 };
-

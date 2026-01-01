@@ -1,22 +1,12 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import type { WorkspaceResponse } from '../api/management/types';
 import { workspaceStorage } from '../utils/storage';
 import {
   getGetWorkspacesApiManagementWorkspacesGetQueryKey,
   useGetWorkspacesApiManagementWorkspacesGet,
 } from '../api/management/workspaces/workspaces';
-import { useAuth } from './AuthContext';
-
-interface WorkspaceContextType {
-  currentWorkspace: WorkspaceResponse | null;
-  workspaces: WorkspaceResponse[];
-  switchWorkspace: (workspaceId: number) => void;
-  refreshWorkspaces: () => void;
-  isLoading: boolean;
-}
-
-const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined);
+import { useAuth } from './authContextStore';
+import { WorkspaceContext } from './workspaceContextStore';
 
 export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const { isAuthenticated } = useAuth();
@@ -104,12 +94,3 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     </WorkspaceContext.Provider>
   );
 };
-
-export const useWorkspace = () => {
-  const context = useContext(WorkspaceContext);
-  if (context === undefined) {
-    throw new Error('useWorkspace must be used within a WorkspaceProvider');
-  }
-  return context;
-};
-

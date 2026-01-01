@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { message } from 'antd';
 import {
   getGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGetQueryKey,
   useGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGet,
@@ -12,10 +11,13 @@ import type {
   WorkspaceMemberUpdate,
 } from '../api/management/types';
 import { createMutationErrorHandler } from '../utils/errorHandler';
-import { QUERY_KEYS } from '../constants';
+import { notifySuccess } from '../utils/notify';
 
 export const useWorkspaceMembers = (workspaceId: number | null) => {
   const queryClient = useQueryClient();
+  const membersQueryKey = getGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGetQueryKey(
+    workspaceId ?? 0
+  );
 
   const {
     data: members = [],
@@ -25,7 +27,7 @@ export const useWorkspaceMembers = (workspaceId: number | null) => {
     workspaceId ?? 0,
     {
       query: {
-        queryKey: getGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGetQueryKey(workspaceId ?? 0),
+        queryKey: membersQueryKey,
         enabled: !!workspaceId,
       },
     }
@@ -35,9 +37,9 @@ export const useWorkspaceMembers = (workspaceId: number | null) => {
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({
-          queryKey: QUERY_KEYS.workspaceMembers(workspaceId ?? 0),
+          queryKey: membersQueryKey,
         });
-        message.success('成员添加成功');
+        notifySuccess('成员添加成功');
       },
       onError: createMutationErrorHandler('添加成员失败'),
     },
@@ -48,9 +50,9 @@ export const useWorkspaceMembers = (workspaceId: number | null) => {
       mutation: {
         onSuccess: () => {
           queryClient.invalidateQueries({
-            queryKey: QUERY_KEYS.workspaceMembers(workspaceId ?? 0),
+            queryKey: membersQueryKey,
           });
-          message.success('成员角色更新成功');
+          notifySuccess('成员角色更新成功');
         },
         onError: createMutationErrorHandler('更新成员角色失败'),
       },
@@ -61,9 +63,9 @@ export const useWorkspaceMembers = (workspaceId: number | null) => {
       mutation: {
         onSuccess: () => {
           queryClient.invalidateQueries({
-            queryKey: QUERY_KEYS.workspaceMembers(workspaceId ?? 0),
+            queryKey: membersQueryKey,
           });
-          message.success('成员移除成功');
+          notifySuccess('成员移除成功');
         },
         onError: createMutationErrorHandler('移除成员失败'),
       },
@@ -96,4 +98,3 @@ export const useWorkspaceMembers = (workspaceId: number | null) => {
     isRemoving: revokeMutation.isPending,
   };
 };
-

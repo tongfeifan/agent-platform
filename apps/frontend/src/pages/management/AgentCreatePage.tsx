@@ -2,7 +2,7 @@ import { Typography, Button, Space } from 'antd';
 import { ThunderboltOutlined } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useWorkspace } from '../../contexts/WorkspaceContext';
+import { useWorkspace } from '../../contexts/workspaceContextStore';
 import { usePermissions } from '../../hooks/usePermissions';
 import { PermissionGuard } from '../../components/permissions/PermissionGuard';
 import { AgentCreateModal } from '../../components/agent/AgentCreateModal';

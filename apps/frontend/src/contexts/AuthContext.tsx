@@ -1,26 +1,18 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { UserResponse } from '../api/management/types';
 import { tokenStorage, userStorage } from '../utils/storage';
+import { clearAuthStorage } from '../utils/authClient';
 import {
   getGetCurrentUserInfoApiManagementUsersMeGetQueryKey,
   useGetCurrentUserInfoApiManagementUsersMeGet,
 } from '../api/management/users/users';
 import { auth } from '../utils/cloudbase';
-
-interface AuthContextType {
-  user: UserResponse | null;
-  token: string | null;
-  isAuthenticated: boolean;
-  login: (token: string, user?: UserResponse) => void;
-  logout: () => void;
-  updateUser: (user: UserResponse) => void;
-  isLoading: boolean;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { useQueryClient } from '@tanstack/react-query';
+import { AuthContext } from './authContextStore';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const queryClient = useQueryClient();
   const [token, setToken] = useState<string | null>(tokenStorage.get());
   const [user, setUser] = useState<UserResponse | null>(() => {
     const stored = userStorage.get();
@@ -74,8 +66,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error('CloudBase signOut error:', error);
     }
-    tokenStorage.remove();
-    userStorage.remove();
+    clearAuthStorage();
+    queryClient.clear();
     setToken(null);
     setUser(null);
   };
@@ -101,12 +93,3 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     </AuthContext.Provider>
   );
 };
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
-

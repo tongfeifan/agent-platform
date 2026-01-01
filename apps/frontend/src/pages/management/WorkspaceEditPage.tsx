@@ -3,9 +3,9 @@ import { ArrowLeftOutlined, SaveOutlined, DeleteOutlined, UserOutlined } from '@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useWorkspaces } from '../../hooks/useWorkspaces';
-import { useWorkspace } from '../../contexts/WorkspaceContext';
+import { useWorkspace } from '../../contexts/workspaceContextStore';
 import { usePermissions } from '../../hooks/usePermissions';
-import { useGetWorkspaceApiManagementWorkspacesWorkspaceIdGet } from '../../api/management/workspaces/workspaces';
+import { getGetWorkspaceApiManagementWorkspacesWorkspaceIdGetQueryKey, useGetWorkspaceApiManagementWorkspacesWorkspaceIdGet } from '../../api/management/workspaces/workspaces';
 import { WorkspaceDeleteConfirm } from '../../components/workspace/WorkspaceDeleteConfirm';
 import { WorkspaceMembersTable } from '../../components/workspace/WorkspaceMembersTable';
 import { WorkspaceMemberAddModal } from '../../components/workspace/WorkspaceMemberAddModal';
@@ -32,8 +32,9 @@ export const WorkspaceEditPage = () => {
     error,
   } = useGetWorkspaceApiManagementWorkspacesWorkspaceIdGet(workspaceId, {
     query: {
+      queryKey: getGetWorkspaceApiManagementWorkspacesWorkspaceIdGetQueryKey(workspaceId),
       enabled: workspaceId > 0,
-    } as any,
+    },
   });
 
   useEffect(() => {
@@ -249,4 +250,3 @@ export const WorkspaceEditPage = () => {
     </div>
   );
 };
-

@@ -1,5 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  getGetAgentApiManagementAgentsAgentIdGetQueryKey,
+  getGetAgentsApiManagementAgentsGetQueryKey,
   useGetAgentsApiManagementAgentsGet,
   useGetAgentApiManagementAgentsAgentIdGet,
   useCreateAgentApiManagementAgentsPost,
@@ -14,19 +16,21 @@ import type {
   AgentPublish,
   AgentResponse,
 } from '../api/management/types';
-import { message } from 'antd';
 import { createMutationErrorHandler } from '../utils/errorHandler';
-import { QUERY_KEYS } from '../constants';
+import { notifySuccess } from '../utils/notify';
 
 export const useAgents = (workspaceId: number | null) => {
   const queryClient = useQueryClient();
+  const agentsParams = workspaceId ? { workspace_id: workspaceId } : undefined;
+  const agentsQueryKey = getGetAgentsApiManagementAgentsGetQueryKey(agentsParams);
 
   const { data: agents = [], isLoading, refetch } = useGetAgentsApiManagementAgentsGet(
-    workspaceId ? { workspace_id: workspaceId } : undefined,
+    agentsParams,
     {
       query: {
+        queryKey: agentsQueryKey,
         enabled: !!workspaceId,
-      } as any,
+      },
     }
   );
 
@@ -35,15 +39,15 @@ export const useAgents = (workspaceId: number | null) => {
       onSuccess: (data: AgentResponse) => {
         // 立即更新缓存，将新智能体添加到列表中
         queryClient.setQueryData<AgentResponse[]>(
-          QUERY_KEYS.agents,
+          agentsQueryKey,
           (oldAgents) => {
             if (!oldAgents) return [data];
             return [...oldAgents, data];
           }
         );
         // 同时触发重新获取以确保数据同步
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
-        message.success('智能体创建成功');
+        queryClient.invalidateQueries({ queryKey: agentsQueryKey });
+        notifySuccess('智能体创建成功');
       },
       onError: createMutationErrorHandler('创建智能体失败'),
     },
@@ -51,9 +55,12 @@ export const useAgents = (workspaceId: number | null) => {
 
   const updateMutation = useUpdateAgentApiManagementAgentsAgentIdPut({
     mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
-        message.success('智能体更新成功');
+      onSuccess: (_data, variables) => {
+        queryClient.invalidateQueries({ queryKey: agentsQueryKey });
+        queryClient.invalidateQueries({
+          queryKey: getGetAgentApiManagementAgentsAgentIdGetQueryKey(variables.agentId),
+        });
+        notifySuccess('智能体更新成功');
       },
       onError: createMutationErrorHandler('更新智能体失败'),
     },
@@ -61,9 +68,12 @@ export const useAgents = (workspaceId: number | null) => {
 
   const deleteMutation = useDeleteAgentApiManagementAgentsAgentIdDelete({
     mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
-        message.success('智能体删除成功');
+      onSuccess: (_data, variables) => {
+        queryClient.invalidateQueries({ queryKey: agentsQueryKey });
+        queryClient.removeQueries({
+          queryKey: getGetAgentApiManagementAgentsAgentIdGetQueryKey(variables.agentId),
+        });
+        notifySuccess('智能体删除成功');
       },
       onError: createMutationErrorHandler('删除智能体失败'),
     },
@@ -71,9 +81,12 @@ export const useAgents = (workspaceId: number | null) => {
 
   const publishMutation = usePublishAgentApiManagementAgentsAgentIdPublishPost({
     mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
-        message.success('智能体发布成功');
+      onSuccess: (_data, variables) => {
+        queryClient.invalidateQueries({ queryKey: agentsQueryKey });
+        queryClient.invalidateQueries({
+          queryKey: getGetAgentApiManagementAgentsAgentIdGetQueryKey(variables.agentId),
+        });
+        notifySuccess('智能体发布成功');
       },
       onError: createMutationErrorHandler('发布智能体失败'),
     },
@@ -81,9 +94,12 @@ export const useAgents = (workspaceId: number | null) => {
 
   const unpublishMutation = useUnpublishAgentApiManagementAgentsAgentIdUnpublishPost({
     mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.agents });
-        message.success('智能体取消发布成功');
+      onSuccess: (_data, variables) => {
+        queryClient.invalidateQueries({ queryKey: agentsQueryKey });
+        queryClient.invalidateQueries({
+          queryKey: getGetAgentApiManagementAgentsAgentIdGetQueryKey(variables.agentId),
+        });
+        notifySuccess('智能体取消发布成功');
       },
       onError: createMutationErrorHandler('取消发布智能体失败'),
     },
@@ -121,8 +137,9 @@ export const useAgent = (agentId: number | null) => {
     agentId ?? 0,
     {
       query: {
+        queryKey: getGetAgentApiManagementAgentsAgentIdGetQueryKey(agentId ?? 0),
         enabled: !!agentId,
-      } as any,
+      },
     }
   );
 
@@ -132,4 +149,3 @@ export const useAgent = (agentId: number | null) => {
     refreshAgent: refetch,
   };
 };
-

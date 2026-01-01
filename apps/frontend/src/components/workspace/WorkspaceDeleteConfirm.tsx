@@ -25,7 +25,7 @@ export const WorkspaceDeleteConfirm = ({
       await deleteWorkspace(workspace.id);
       onSuccess?.();
       onCancel();
-    } catch (error) {
+    } catch {
       // Error is handled by useWorkspaces hook
     }
   };
@@ -55,4 +55,3 @@ export const WorkspaceDeleteConfirm = ({
     </Modal>
   );
 };
-

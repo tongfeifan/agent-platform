@@ -12,7 +12,7 @@ import type {
   ExecutionStepType 
 } from './types';
 import { tokenStorage } from '../../utils/storage';
-import { auth } from '../../utils/cloudbase';
+import { authFetch } from '../../utils/authClient';
 
 type ChatRunResumeState = {
   run_id: number;
@@ -86,7 +86,7 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
     return true;
   }
 
-  get asyncHandler(): Promise<any> {
+  get asyncHandler(): Promise<unknown> {
     return Promise.resolve();
   }
 
@@ -106,25 +106,11 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
       this.abortController = new AbortController();
       const { callbacks } = this.options;
 
-      const refreshAccessToken = async (): Promise<string | null> => {
-        try {
-          const { accessToken } = await auth.getAccessToken();
-          if (accessToken) {
-            tokenStorage.set(accessToken);
-            this.token = accessToken;
-            return accessToken;
-          }
-        } catch {
-          // ignore
-        }
-        return null;
-      };
-
       try {
         const requestedMode = params.mode || this.mode || 'published';
 
         let runId = params.run_id;
-        let initialAfterId = typeof params.after_id === 'number' ? params.after_id : 0;
+        const initialAfterId = typeof params.after_id === 'number' ? params.after_id : 0;
 
         if (typeof runId !== 'number') {
           const headers: HeadersInit = {
@@ -138,7 +124,7 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
 
           // 1) 创建 run（后台执行，事件持久化到 DB，便于断线续传）
           const createRunUrl = `/api/runtime/agents/${this.agentId}/chat/runs`;
-          let createResponse = await fetch(createRunUrl, {
+          const createResponse = await authFetch(createRunUrl, {
             method: 'POST',
             headers,
             body: JSON.stringify({
@@ -150,32 +136,7 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
           });
 
           if (createResponse.status === 401) {
-            const refreshed = await refreshAccessToken();
-            if (refreshed) {
-              const retryHeaders: HeadersInit = { ...headers, Authorization: `Bearer ${refreshed}` };
-              createResponse = await fetch(createRunUrl, {
-                method: 'POST',
-                headers: retryHeaders,
-                body: JSON.stringify({
-                  message: params.message,
-                  thread_id: params.thread_id,
-                  mode: requestedMode,
-                }),
-                signal: this.abortController.signal,
-              });
-            }
-
-            if (createResponse.status === 401) {
-              tokenStorage.remove();
-              const currentPath = window.location.pathname;
-              if (currentPath !== '/login') {
-                const redirect = encodeURIComponent(
-                  window.location.pathname + window.location.search + window.location.hash
-                );
-                window.location.href = `/login?redirect=${redirect}`;
-              }
-              throw new Error('Not authenticated');
-            }
+            throw new Error('Not authenticated');
           }
 
           if (!createResponse.ok) {
@@ -222,7 +183,7 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
           });
         };
 
-        const streamOnce = async (afterId: number, canRefresh = true): Promise<void> => {
+        const streamOnce = async (afterId: number): Promise<void> => {
           const streamUrl = new URL(`/api/runtime/chat/runs/${runId}/events`, window.location.origin);
           streamUrl.searchParams.set('after_id', String(afterId));
           streamUrl.searchParams.set('max_seconds', '55');
@@ -230,34 +191,13 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
           const streamHeaders: HeadersInit = {
             Accept: 'text/event-stream',
           };
-          const streamToken = tokenStorage.get() || this.token;
-          if (streamToken) {
-            streamHeaders['Authorization'] = `Bearer ${streamToken}`;
-          }
-
-          const response = await fetch(streamUrl.toString(), {
+          const response = await authFetch(streamUrl.toString(), {
             method: 'GET',
             headers: streamHeaders,
             signal: this.abortController?.signal,
           });
 
           if (response.status === 401) {
-            if (canRefresh) {
-              const refreshed = await refreshAccessToken();
-              if (refreshed) {
-                await streamOnce(afterId, false);
-                return;
-              }
-            }
-
-            tokenStorage.remove();
-            const currentPath = window.location.pathname;
-            if (currentPath !== '/login') {
-              const redirect = encodeURIComponent(
-                window.location.pathname + window.location.search + window.location.hash
-              );
-              window.location.href = `/login?redirect=${redirect}`;
-            }
             throw new Error('Not authenticated');
           }
           if (!response.ok) {
@@ -298,8 +238,7 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
               if (!data) continue;
 
               try {
-                const parsed = JSON.parse(data) as Partial<ChatOutput> & {
-                  tool_calls?: ToolCall[];
+                const parsed = JSON.parse(data) as ChatOutput & {
                   done?: boolean;
                   error?: { type?: string; message?: string };
                 };
@@ -361,11 +300,8 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
                   );
                 }
 
-                if ((parsed as any).execution_steps && Array.isArray((parsed as any).execution_steps)) {
-                  callbacks?.onUpdate?.(
-                    { text: '', execution_steps: (parsed as any).execution_steps } as any,
-                    new Headers()
-                  );
+                if (parsed.execution_steps && Array.isArray(parsed.execution_steps)) {
+                  callbacks?.onUpdate?.({ text: '', execution_steps: parsed.execution_steps }, new Headers());
                 }
               } catch {
                 accumulatedText += data;
@@ -383,7 +319,7 @@ export class AgentChatRequest extends AbstractXRequestClass<ChatInput, ChatOutpu
 
           try {
             await streamOnce(lastEventId);
-          } catch (e) {
+          } catch {
             if (this.abortController?.signal.aborted) {
               break;
             }
@@ -546,7 +482,7 @@ export class AgentChatProvider extends AbstractChatProvider<ChatMessage, ChatInp
         let lastThinkingForAi: ExecutionStep | undefined;
         for (let i = newExecutionSteps.length - 1; i >= 0; i -= 1) {
           const s = newExecutionSteps[i];
-          if (s.type === 'thinking' && (s as any)._ai_message_id === chunkAiId) {
+          if (s.type === 'thinking' && s._ai_message_id === chunkAiId) {
             lastThinkingForAi = s;
             break;
           }
@@ -561,7 +497,7 @@ export class AgentChatProvider extends AbstractChatProvider<ChatMessage, ChatInp
             content: chunk.thought_chain,
           };
           // 私有字段：用于按 ai_message_id 切段（不参与渲染）
-          (step as any)._ai_message_id = chunkAiId;
+          step._ai_message_id = chunkAiId;
           newExecutionSteps.push(step);
         }
       }

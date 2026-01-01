@@ -44,16 +44,3 @@ export const AGENT_STATUS_CONFIG: Record<AgentStatus, { color: string; text: str
     text: '已归档',
   },
 };
-
-/**
- * React Query 查询键常量
- */
-export const QUERY_KEYS = {
-  agents: ['/api/agents/'] as const,
-  agent: (id: number) => ['/api/agents', id] as const,
-  workspaces: ['/api/workspaces/'] as const,
-  workspace: (id: number) => ['/api/workspaces', id] as const,
-  workspaceMembers: (workspaceId: number) => ['/api/workspaces', workspaceId, 'members'] as const,
-  currentUser: ['/api/users/me'] as const,
-} as const;
-

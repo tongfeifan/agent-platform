@@ -2,7 +2,7 @@ import { Typography, Card, Space, Button, Statistic, Row, Col, Empty } from 'ant
 import { PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { useWorkspace } from '../../contexts/WorkspaceContext';
+import { useWorkspace } from '../../contexts/workspaceContextStore';
 import { useAgents } from '../../hooks/useAgents';
 import { usePermissions } from '../../hooks/usePermissions';
 import { PermissionGuard } from '../../components/permissions/PermissionGuard';
@@ -143,4 +143,3 @@ export const DashboardPage = () => {
     </div>
   );
 };
-

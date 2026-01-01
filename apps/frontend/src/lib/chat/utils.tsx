@@ -93,7 +93,7 @@ export const getThoughtChainItems = (
         if (tc.args === undefined || tc.args === null) return '';
         try {
           const s = JSON.stringify(tc.args, null, 2);
-          return s === '{}' || s === '[]' || s === 'null' || s !== '""' ? '' : s;
+          return s === '{}' || s === '[]' || s === 'null' || s === '""' ? '' : s;
         } catch {
           return String(tc.args);
         }
@@ -101,7 +101,7 @@ export const getThoughtChainItems = (
       return {
         key: `tool-call-${tc.id}-${index}`,
         title: tc.name || '工具调用',
-        status: 'loading' as 'loading',
+        status: 'loading' as const,
         collapsible: true,
         description: argsText ? <pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{argsText}</pre> : undefined,
       };
@@ -134,4 +134,3 @@ export const getThoughtChainItems = (
     }
   });
 };
-

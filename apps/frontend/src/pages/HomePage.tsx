@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { LoginOutlined, DashboardOutlined, PlusOutlined, ArrowDownOutlined } from '@ant-design/icons';
 import { useRef } from 'react';
+import './HomePage.css';
 
 const { Title, Text } = Typography;
 const { Header, Content } = Layout;
@@ -72,17 +73,6 @@ export const HomePage = () => {
         </Header>
 
         <Content style={{ marginTop: 64 }}>
-	            <style>{`
-	                @keyframes bounce {
-	                    0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
-	                    40% {transform: translateY(-10px);}
-	                    60% {transform: translateY(-5px);}
-	                }
-	                @media (max-width: 767px) {
-	                    .home-hero { display: none !important; }
-	                    .home-console-entry { display: none !important; }
-	                }
-	            `}</style>
             {/* Hero Section - 80vh */}
             <div
                 className="home-hero"
@@ -126,11 +116,11 @@ export const HomePage = () => {
                     </div>
                     
                     <div 
+                        className="home-scroll-hint"
                         style={{ 
                             position: 'absolute', 
                             bottom: 40, 
                             cursor: 'pointer',
-                            animation: 'bounce 2s infinite'
                         }}
                         onClick={scrollToAgents}
                     >

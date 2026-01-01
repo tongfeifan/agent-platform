@@ -5,7 +5,7 @@ import { ArrowLeftOutlined, ShareAltOutlined, CopyOutlined, UnorderedListOutline
 import { useQueryClient } from '@tanstack/react-query';
 import { ChatThreadSidebar } from '../../components/chat/ChatThreadSidebar';
 import AgentChatV3 from '../../components/agent/AgentChatV3';
-import { useGetPublishedAgentDetailApiRuntimeAgentsAgentIdGet } from '../../api/runtime/agents/agents';
+import { getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey, useGetPublishedAgentDetailApiRuntimeAgentsAgentIdGet } from '../../api/runtime/agents/agents';
 
 const { Content, Header, Sider } = Layout;
 const { Title } = Typography;
@@ -35,7 +35,10 @@ export const AgentChatPage: React.FC = () => {
     if (agentId) {
       // 刷新该智能体的所有会话列表（包括 debug 和 published 模式）
       queryClient.invalidateQueries({
-        queryKey: [`/api/runtime/agents/${agentId}/threads`]
+        queryKey: getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey(agentId, { mode: 'debug' }),
+      });
+      queryClient.invalidateQueries({
+        queryKey: getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey(agentId, { mode: 'published' }),
       });
     }
   }, [agentId, queryClient]);

@@ -1,7 +1,7 @@
 import { Typography, Button, Collapse, Space } from 'antd';
 import { PlusOutlined, FolderOutlined, DownOutlined } from '@ant-design/icons';
 import { useState } from 'react';
-import { useWorkspace } from '../../contexts/WorkspaceContext';
+import { useWorkspace } from '../../contexts/workspaceContextStore';
 import { WorkspaceList } from './WorkspaceList';
 import { WorkspaceCreateModal } from './WorkspaceCreateModal';
 
@@ -105,4 +105,3 @@ export const WorkspaceSection = () => {
     </div>
   );
 };
-

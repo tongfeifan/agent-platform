@@ -15,6 +15,18 @@ export const app = cloudbase.init({
 });
 
 // 导出 auth 对象供全局使用
-// SDK 的类型定义不覆盖全部登录方法（如短信验证码流程），这里保持为 any，避免生产构建被类型阻塞
-export const auth: any = app.auth();
+export type CloudBaseAuth = {
+  getAccessToken: () => Promise<{ accessToken?: string }>;
+  getVerification: (params: { phone_number: string }) => Promise<{ verification_id: string; is_user?: boolean }>;
+  verify: (params: { verification_id: string; verification_code: string }) => Promise<{ verification_token: string }>;
+  signIn: (params: { username: string; verification_token: string }) => Promise<unknown>;
+  signUp: (params: {
+    phone_number: string;
+    verification_code: string;
+    verification_token: string;
+    name?: string;
+  }) => Promise<unknown>;
+  signOut: () => Promise<unknown>;
+};
 
+export const auth = app.auth() as unknown as CloudBaseAuth;

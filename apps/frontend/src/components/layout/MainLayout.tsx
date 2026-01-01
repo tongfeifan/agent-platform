@@ -1,6 +1,7 @@
 import { Layout } from 'antd';
 import { useState } from 'react';
-import { Sidebar, SidebarContext } from './Sidebar';
+import { Sidebar } from './Sidebar';
+import { SidebarContext } from './sidebarContext';
 
 const { Content } = Layout;
 
@@ -36,4 +37,3 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
     </SidebarContext.Provider>
   );
 };
-

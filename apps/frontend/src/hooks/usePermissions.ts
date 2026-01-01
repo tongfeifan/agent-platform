@@ -1,5 +1,5 @@
 import { useMemo, useCallback } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/authContextStore';
 import {
   getGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGetQueryKey,
   useGetWorkspaceMembersApiManagementWorkspacesWorkspaceIdMembersGet,
@@ -49,4 +49,3 @@ export const usePermissions = (workspaceId: number | null) => {
     canPublish,
   };
 };
-

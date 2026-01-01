@@ -1,5 +1,5 @@
 import { Modal, Form, Input, message } from 'antd';
-import { useWorkspace } from '../../contexts/WorkspaceContext';
+import { useWorkspace } from '../../contexts/workspaceContextStore';
 import { useAgents } from '../../hooks/useAgents';
 import { useNavigate } from 'react-router-dom';
 import type { AgentCreate } from '../../api/management/types';

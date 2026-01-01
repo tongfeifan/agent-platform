@@ -19,8 +19,9 @@ import {
 } from '@ant-design/x-sdk';
 import { Button, Flex, Popconfirm, Typography } from 'antd';
 
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import { useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet } from '../../api/runtime/agents/agents';
+import { getGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetQueryKey } from '../../api/runtime/agents/agents';
 
 // 引入拆分后的模块
 import type { ChatMessage, ExecutionStep } from '../../lib/chat/types';
@@ -130,14 +131,16 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({
   const [inputValue, setInputValue] = useState('');
 
   // ==================== Load Chat History ====================
+  const chatHistoryParams = { thread_id: threadId, mode: mode };
   const { data: chatHistory } = useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet(
     agentId,
-    { thread_id: threadId, mode: mode },
+    chatHistoryParams,
     {
       query: {
+        queryKey: getGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGetQueryKey(agentId, chatHistoryParams),
         enabled: !!agentId && !!threadId,
         staleTime: 5 * 60 * 1000, // 5分钟内不重新获取
-      } as any, // queryKey 由 hook 内部自动生成
+      }, // queryKey 由 hook 内部自动生成
     }
   );
 

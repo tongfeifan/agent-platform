@@ -56,7 +56,7 @@ export const ZoomMarkdownEditor = ({
         try {
           inst.store.cancelSetMDContent();
           const maybePromise = inst.store.setMDContent(currentValue);
-          if (maybePromise && typeof (maybePromise as any).then === 'function') {
+          if (maybePromise && typeof (maybePromise as PromiseLike<unknown>).then === 'function') {
             void (maybePromise as Promise<void>);
           }
         } catch {
@@ -74,7 +74,7 @@ export const ZoomMarkdownEditor = ({
         try {
           inst.store.cancelSetMDContent();
           const maybePromise = inst.store.setMDContent(currentValue);
-          if (maybePromise && typeof (maybePromise as any).then === 'function') {
+          if (maybePromise && typeof (maybePromise as PromiseLike<unknown>).then === 'function') {
             void (maybePromise as Promise<void>);
           }
         } catch {
@@ -83,7 +83,7 @@ export const ZoomMarkdownEditor = ({
       }
     }
     prevOpenRef.current = open;
-  }, [open]);
+  }, [currentValue, open]);
 
   const sanitizeMarkdown = (input: string) => {
     if (!stripMdEditorMetaComments) return String(input ?? '');
@@ -120,7 +120,7 @@ export const ZoomMarkdownEditor = ({
         try {
           inst.store.cancelSetMDContent();
           const maybePromise = inst.store.setMDContent(capped);
-          if (maybePromise && typeof (maybePromise as any).then === 'function') {
+          if (maybePromise && typeof (maybePromise as PromiseLike<unknown>).then === 'function') {
             void (maybePromise as Promise<void>);
           }
         } catch {
@@ -185,7 +185,7 @@ export const ZoomMarkdownEditor = ({
         ) : (
           <MarkdownEditor
             initValue={currentValue}
-            editorRef={inlineEditorRef as any}
+            editorRef={inlineEditorRef}
             onChange={(next) => handleChange(next)}
             readonly={disabled}
             textAreaProps={hideMdEditorBottomSpacer ? { enable: true } : undefined}
@@ -222,7 +222,7 @@ export const ZoomMarkdownEditor = ({
           ) : (
             <MarkdownEditor
               initValue={currentValue}
-              editorRef={modalEditorRef as any}
+              editorRef={modalEditorRef}
               onChange={(next) => handleChange(next)}
               readonly={disabled}
               textAreaProps={hideMdEditorBottomSpacer ? { enable: true } : undefined}

@@ -1,10 +1,10 @@
 import { Typography, Space, Button } from 'antd';
 import { FolderOutlined, EditOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { useWorkspace } from '../../contexts/WorkspaceContext';
+import { useWorkspace } from '../../contexts/workspaceContextStore';
 import { usePermissions } from '../../hooks/usePermissions';
 import type { WorkspaceResponse } from '../../api/management/types';
-import { useGetAgentsApiManagementAgentsGet } from '../../api/management/agents/agents';
+import { getGetAgentsApiManagementAgentsGetQueryKey, useGetAgentsApiManagementAgentsGet } from '../../api/management/agents/agents';
 import { useState } from 'react';
 
 const { Text } = Typography;
@@ -26,7 +26,7 @@ export const WorkspaceItem = ({ workspace }: WorkspaceItemProps) => {
     {
       query: {
         enabled: true,
-        queryKey: ['/api/management/agents/', { workspace_id: workspace.id }],
+        queryKey: getGetAgentsApiManagementAgentsGetQueryKey({ workspace_id: workspace.id }),
       },
     }
   );
@@ -90,4 +90,3 @@ export const WorkspaceItem = ({ workspace }: WorkspaceItemProps) => {
     </div>
   );
 };
-

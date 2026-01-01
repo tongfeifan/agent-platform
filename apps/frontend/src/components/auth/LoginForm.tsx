@@ -33,9 +33,7 @@ export const LoginForm = () => {
     if (!redirectToRef.current) {
       const searchParams = new URLSearchParams(location.search);
       const redirectParam = searchParams.get('redirect');
-      const fromState = (location.state as any)?.from as
-        | { pathname?: string; search?: string; hash?: string }
-        | undefined;
+      const fromState = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from;
 
       const fromPath =
         fromState?.pathname && typeof fromState.pathname === 'string'
@@ -151,7 +149,7 @@ export const LoginForm = () => {
       } else {
         message.error('请输入11位手机号');
       }
-    } catch (error) {
+    } catch {
       // 验证失败，Form 会自动显示错误信息
     }
   };

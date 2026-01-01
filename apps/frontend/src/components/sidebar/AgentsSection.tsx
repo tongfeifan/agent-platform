@@ -2,7 +2,7 @@ import { Typography, Collapse, Button } from 'antd';
 import { PlusOutlined, DownOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useWorkspace } from '../../contexts/WorkspaceContext';
+import { useWorkspace } from '../../contexts/workspaceContextStore';
 import { useAgents } from '../../hooks/useAgents';
 import { usePermissions } from '../../hooks/usePermissions';
 import { PermissionGuard } from '../permissions/PermissionGuard';
@@ -120,4 +120,3 @@ export const AgentsSection = () => {
     </div>
   );
 };
-

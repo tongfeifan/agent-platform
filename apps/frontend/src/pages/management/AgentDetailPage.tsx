@@ -8,9 +8,9 @@ import {
   MoreOutlined,
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { useAgent, useAgents } from '../../hooks/useAgents';
-import { useWorkspace } from '../../contexts/WorkspaceContext';
+import { useWorkspace } from '../../contexts/workspaceContextStore';
 import { usePermissions } from '../../hooks/usePermissions';
 import { AgentConfigEditor } from '../../components/agent/AgentConfigEditor';
 import AgentChatV3 from '../../components/agent/AgentChatV3';
@@ -19,25 +19,11 @@ import { useAgentDeleteConfirm } from '../../components/agent/AgentDeleteConfirm
 import { PermissionGuard } from '../../components/permissions/PermissionGuard';
 import { Modal, Input } from 'antd';
 import type { AgentPublish } from '../../api/management/types';
+import { useSidebar } from '../../components/layout/sidebarContext';
+import { useDebugThread } from '../../hooks/useDebugThread';
+import { usePublishVersionSuggestion } from '../../hooks/usePublishVersionSuggestion';
 
 const { Title } = Typography;
-
-/**
- * 获取下一个正式版本号的 X.Y 部分
- * @param currentVersion 当前版本号，格式为 X.Y.Z
- * @returns 下一个正式版本号的 X.Y 部分（Y+1），如果格式无效返回 "1.1"
- */
-const getNextReleaseMajorMinor = (currentVersion: string | null | undefined): string => {
-  if (!currentVersion) return '1.1';
-  const match = currentVersion.match(/^(\d+)\.(\d+)\.(\d+)$/);
-  if (!match) return '1.1';
-  const major = parseInt(match[1], 10);
-  const minor = parseInt(match[2], 10);
-  const nextMinor = minor + 1;
-  return `${major}.${nextMinor}`;
-};
-
-import { useSidebar } from '../../components/layout/Sidebar';
 
 export const AgentDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -51,73 +37,13 @@ export const AgentDetailPage = () => {
   const { handleDelete } = useAgentDeleteConfirm({ agent: agent ?? null, onDeleted: () => navigate('/management') });
   const { publishAgent, unpublishAgent, isPublishing, isUnpublishing } = useAgents(agent?.workspace_id ?? null);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const suggestedPublishVersion = usePublishVersionSuggestion(agent?.version);
   const [publishVersion, setPublishVersion] = useState<string>('');
-  const prevAgentIdRef = useRef<number | null>(null);
-  const [debugThreadId, setDebugThreadId] = useState<string | null>(null);
-
-  const getOrCreateUuid = (): string => {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      return crypto.randomUUID();
-    }
-    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  };
-
-  const debugThreadStorageKey = (id: number) => `agent-platform:debug-thread:${id}`;
-
-  const loadDebugThreadId = (id: number): string | null => {
-    try {
-      return window.localStorage.getItem(debugThreadStorageKey(id));
-    } catch {
-      return null;
-    }
-  };
-
-  const saveDebugThreadId = (id: number, threadId: string) => {
-    try {
-      window.localStorage.setItem(debugThreadStorageKey(id), threadId);
-    } catch {
-      // ignore (storage might be unavailable)
-    }
-  };
-
-  // 当 agentId 变化时，刷新所有数据
-  useEffect(() => {
-    if (agentId !== null && agentId !== prevAgentIdRef.current) {
-      prevAgentIdRef.current = agentId;
-      // 刷新智能体基本信息
-      refreshAgent();
-    }
-  }, [agentId, refreshAgent]);
-
-  // 调试区：默认沿用本地保存的会话；首次才创建；支持“开启新对话”切换 thread
-  useEffect(() => {
-    if (agentId) {
-      const stored = loadDebugThreadId(agentId);
-      const next = stored || getOrCreateUuid();
-      if (!stored) saveDebugThreadId(agentId, next);
-      setDebugThreadId(next);
-    } else {
-      setDebugThreadId(null);
-    }
-  }, [agentId]);
-
-  const handleNewDebugThread = () => {
-    if (!agentId) return;
-    const next = getOrCreateUuid();
-    saveDebugThreadId(agentId, next);
-    setDebugThreadId(next);
-  };
-
-  // 当打开发布模态框时，自动填充建议的版本号
-  useEffect(() => {
-    if (publishModalOpen && agent) {
-      const suggestedVersion = getNextReleaseMajorMinor(agent.version);
-      setPublishVersion(suggestedVersion);
-    }
-  }, [publishModalOpen, agent]);
+  const { debugThreadId, newDebugThread } = useDebugThread(agentId);
 
   const handlePublish = () => {
     // 始终打开发布模态框
+    setPublishVersion(suggestedPublishVersion);
     setPublishModalOpen(true);
   };
 
@@ -126,7 +52,7 @@ export const AgentDetailPage = () => {
     try {
       await unpublishAgent(agent.id);
       refreshAgent();
-    } catch (error) {
+    } catch {
       // Error handled by hook
     }
   };
@@ -144,7 +70,7 @@ export const AgentDetailPage = () => {
       setPublishModalOpen(false);
       setPublishVersion('');
       refreshAgent();
-    } catch (error) {
+    } catch {
       // Error handled by hook
     }
   };
@@ -295,7 +221,7 @@ export const AgentDetailPage = () => {
                     agentId={agentId}
                     mode="debug"
                     threadId={debugThreadId}
-                    onNewThread={handleNewDebugThread}
+                    onNewThread={newDebugThread}
                   />
                 </div>
               )}

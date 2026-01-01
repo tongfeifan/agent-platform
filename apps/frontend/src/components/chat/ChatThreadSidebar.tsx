@@ -7,6 +7,7 @@ import {
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/zh-cn';
+import './ChatThreadSidebar.css';
 
 dayjs.extend(relativeTime);
 dayjs.locale('zh-cn');
@@ -28,13 +29,13 @@ export const ChatThreadSidebar: React.FC<ChatThreadSidebarProps> = ({
   onThreadChange,
   onNewThread,
 }) => {
+  const threadParams = { mode: mode };
   const { data: threadData, isLoading } = useGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGet(
     agentId,
-    { mode: mode },
+    threadParams,
     {
       query: {
-        queryKey: getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey(agentId, { mode }),
-        enabled: !!agentId,
+        queryKey: getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey(agentId, threadParams),
         refetchOnWindowFocus: true,
       }
     }
@@ -43,15 +44,8 @@ export const ChatThreadSidebar: React.FC<ChatThreadSidebarProps> = ({
   const threads = threadData?.threads || [];
 
   return (
-    <div style={{ 
-      width: 260, 
-      height: '100%', 
-      display: 'flex', 
-      flexDirection: 'column', 
-      borderRight: '1px solid #f0f0f0',
-      background: '#fff'
-    }}>
-      <div style={{ padding: '16px 12px', borderBottom: '1px solid #f0f0f0' }}>
+    <div className="chat-thread-sidebar">
+      <div className="chat-thread-sidebar__header">
         <Button 
           type="primary" 
           icon={<PlusOutlined />} 
@@ -63,7 +57,7 @@ export const ChatThreadSidebar: React.FC<ChatThreadSidebarProps> = ({
         </Button>
       </div>
       
-      <div style={{ flex: 1, overflowY: 'auto', padding: '12px 0' }}>
+      <div className="chat-thread-sidebar__list">
         <List
           loading={isLoading}
           dataSource={threads}
@@ -71,24 +65,10 @@ export const ChatThreadSidebar: React.FC<ChatThreadSidebarProps> = ({
             <div
               key={item.thread_id}
               onClick={() => onThreadChange(item.thread_id)}
-              style={{
-                padding: '12px 16px',
-                cursor: 'pointer',
-                background: currentThreadId === item.thread_id ? '#f0f7ff' : 'transparent',
-                borderLeft: currentThreadId === item.thread_id ? '4px solid #1890ff' : '4px solid transparent',
-                transition: 'all 0.2s',
-                marginBottom: 4,
-              }}
-              onMouseEnter={(e) => {
-                if (currentThreadId !== item.thread_id) {
-                  e.currentTarget.style.background = '#f5f5f5';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (currentThreadId !== item.thread_id) {
-                  e.currentTarget.style.background = 'transparent';
-                }
-              }}
+              className={[
+                'chat-thread-sidebar__item',
+                currentThreadId === item.thread_id ? 'chat-thread-sidebar__item--active' : '',
+              ].filter(Boolean).join(' ')}
             >
               <Space direction="vertical" size={2} style={{ width: '100%' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -111,4 +91,3 @@ export const ChatThreadSidebar: React.FC<ChatThreadSidebarProps> = ({
     </div>
   );
 };
-

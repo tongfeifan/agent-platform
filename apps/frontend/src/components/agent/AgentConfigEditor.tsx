@@ -1,12 +1,13 @@
-import { Card, Space, Spin, Form, message } from 'antd';
-import { useEffect, useRef, useState } from 'react';
-import { useGetAgentConfigApiManagementAgentsAgentIdConfigGet, useUpdateAgentConfigApiManagementAgentsAgentIdConfigPut } from '../../api/management/agents/agents';
+import { Card, Space, Spin, Form } from 'antd';
+import { useEffect, useMemo, useRef } from 'react';
+import { getGetAgentConfigApiManagementAgentsAgentIdConfigGetQueryKey, useGetAgentConfigApiManagementAgentsAgentIdConfigGet, useUpdateAgentConfigApiManagementAgentsAgentIdConfigPut } from '../../api/management/agents/agents';
 import { AgentConfigForm } from './AgentConfigForm';
 import { AgentConfigValidator } from './AgentConfigValidator';
 import { PermissionGuard } from '../permissions/PermissionGuard';
-import { useWorkspace } from '../../contexts/WorkspaceContext';
+import { useWorkspace } from '../../contexts/workspaceContextStore';
 import type { AgentConfigUpdate } from '../../api/management/types';
 import type { FormInstance } from 'antd';
+import { notifyError, notifySuccess } from '../../utils/notify';
 
 interface AgentConfigEditorProps {
   agentId: number;
@@ -20,37 +21,24 @@ const RealTimeValidator = ({
   agentId: number;
   form: FormInstance;
 }) => {
-  const [currentConfig, setCurrentConfig] = useState<AgentConfigUpdate>({
-    config: {
-      name: '',
-      description: '',
-      instructions: '',
-      tools: [],
-      subagents: [],
-    },
-  });
+  const name = Form.useWatch('name', form);
+  const description = Form.useWatch('description', form);
+  const instructions = Form.useWatch('instructions', form);
+  const tools = Form.useWatch('tools', form);
+  const subagents = Form.useWatch('subagents', form);
 
-  useEffect(() => {
-    const updateConfig = () => {
-      setCurrentConfig({
-        config: {
-          name: form.getFieldValue('name') || '',
-          description: form.getFieldValue('description') || '',
-          instructions: form.getFieldValue('instructions') || '',
-          tools: form.getFieldValue('tools') || [],
-          subagents: form.getFieldValue('subagents') || [],
-        },
-      });
-    };
-
-    // Initial update
-    updateConfig();
-
-    // Watch form values
-    const interval = setInterval(updateConfig, 500);
-
-    return () => clearInterval(interval);
-  }, [form]);
+  const currentConfig: AgentConfigUpdate = useMemo(
+    () => ({
+      config: {
+        name: typeof name === 'string' ? name : '',
+        description: typeof description === 'string' ? description : '',
+        instructions: typeof instructions === 'string' ? instructions : '',
+        tools: Array.isArray(tools) ? tools : [],
+        subagents: Array.isArray(subagents) ? subagents : [],
+      },
+    }),
+    [name, description, instructions, tools, subagents]
+  );
 
   return <AgentConfigValidator agentId={agentId} config={currentConfig} />;
 };
@@ -67,18 +55,19 @@ export const AgentConfigEditor = ({ agentId }: AgentConfigEditorProps) => {
     refetch: refreshConfig,
   } = useGetAgentConfigApiManagementAgentsAgentIdConfigGet(agentId, {
     query: {
+      queryKey: getGetAgentConfigApiManagementAgentsAgentIdConfigGetQueryKey(agentId),
       enabled: !!agentId,
-    } as any,
+    },
   });
 
   const updateMutation = useUpdateAgentConfigApiManagementAgentsAgentIdConfigPut({
     mutation: {
       onSuccess: () => {
-        message.success('配置已自动保存');
+        notifySuccess('配置已自动保存');
         refreshConfig();
       },
-      onError: () => {
-        message.error('配置保存失败');
+      onError: (error) => {
+        notifyError(error, '配置保存失败');
       },
     },
   });
@@ -132,7 +121,7 @@ export const AgentConfigEditor = ({ agentId }: AgentConfigEditorProps) => {
           // Error handled by mutation
         }
       }, 1500); // Save after 1.5 seconds of no changes
-    } catch (error) {
+    } catch {
       // Ignore validation errors during typing
     }
   };
@@ -195,4 +184,3 @@ export const AgentConfigEditor = ({ agentId }: AgentConfigEditorProps) => {
     </PermissionGuard>
   );
 };
-
