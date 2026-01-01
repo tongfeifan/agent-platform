@@ -47,6 +47,28 @@ class ChatMessageRepository(BaseRepository[ChatMessage]):
             .all()
         )
 
+    def claim_unowned_messages(
+        self,
+        agent_id: int,
+        user_id: str,
+        thread_id: str,
+        mode: str = "debug",
+    ) -> int:
+        """将 user_id 为空的历史消息归属到指定用户（用于兼容历史数据）"""
+        q = (
+            self.db.query(self.model)
+            .filter(
+                self.model.agent_id == agent_id,
+                self.model.thread_id == thread_id,
+                self.model.mode == mode,
+                self.model.user_id.is_(None),
+            )
+        )
+        updated = q.update({self.model.user_id: user_id}, synchronize_session=False)
+        if updated:
+            self.db.commit()
+        return int(updated or 0)
+
     def create_user_message(
         self, agent_id: int, user_id: str, thread_id: str, text: str, mode: str = "debug"
     ) -> ChatMessage:
@@ -59,6 +81,10 @@ class ChatMessageRepository(BaseRepository[ChatMessage]):
             text: 消息文本
             mode: 运行模式 ("debug" 或 "published")
         """
+        # 兼容历史数据：如果该 thread 存在 user_id 为空的记录，先归属到当前用户，确保刷新后能加载到历史记录
+        self.thread_repo.claim_unowned_thread(agent_id, user_id, thread_id, mode)
+        self.claim_unowned_messages(agent_id, user_id, thread_id, mode)
+
         # 1. 确保 thread 存在
         thread = self.thread_repo.get_by_thread_id(agent_id, user_id, thread_id, mode)
         if not thread:

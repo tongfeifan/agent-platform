@@ -170,6 +170,25 @@ class ChatService:
         
         # 从数据库查询指定模式的聊天记录
         messages = self.chat_message_repo.get_by_thread_id(agent_id, user_id, thread_id, mode=mode)
+
+        # 兼容历史数据：如果历史消息/线程曾以 user_id=NULL 写入（早期版本或异常场景），则允许当前用户“认领”。
+        if not messages:
+            claimed_threads = self.chat_message_repo.thread_repo.claim_unowned_thread(
+                agent_id=agent_id,
+                user_id=user_id,
+                thread_id=thread_id,
+                mode=mode,
+            )
+            claimed_messages = self.chat_message_repo.claim_unowned_messages(
+                agent_id=agent_id,
+                user_id=user_id,
+                thread_id=thread_id,
+                mode=mode,
+            )
+            if claimed_threads or claimed_messages:
+                messages = self.chat_message_repo.get_by_thread_id(
+                    agent_id, user_id, thread_id, mode=mode
+                )
         
         # 转换为前端格式
         return [

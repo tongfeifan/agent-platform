@@ -57,6 +57,28 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
             .first()
         )
 
+    def claim_unowned_thread(
+        self,
+        agent_id: int,
+        user_id: str,
+        thread_id: str,
+        mode: str = "published",
+    ) -> int:
+        """将 user_id 为空的 thread 归属到指定用户（用于兼容历史数据）"""
+        q = (
+            self.db.query(self.model)
+            .filter(
+                self.model.agent_id == agent_id,
+                self.model.thread_id == thread_id,
+                self.model.mode == mode,
+                self.model.user_id.is_(None),
+            )
+        )
+        updated = q.update({self.model.user_id: user_id}, synchronize_session=False)
+        if updated:
+            self.db.commit()
+        return int(updated or 0)
+
     def create_or_update(
         self,
         agent_id: int,

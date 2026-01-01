@@ -65,8 +65,15 @@ export const LoginForm = () => {
   const handleGetVerificationCode = async (phoneNumber: string) => {
     if (countdown > 0 || isCodePending) return;
     setIsCodePending(true);
+    const hadVerificationId = Boolean(verificationId);
+    const hadVerificationInfo = Boolean(verificationInfoRef.current);
     try {
       const formattedPhone = formatPhoneNumber(phoneNumber);
+      // Reset state for a new verification flow.
+      setVerificationId(null);
+      verificationInfoRef.current = null;
+      setIsUser(null);
+      setRequestedPhoneDigits(null);
       const verification = await auth.getVerification({
         phone_number: formattedPhone,
       });
@@ -77,7 +84,11 @@ export const LoginForm = () => {
       message.success('验证码已发送');
       setCountdown(60);
     } catch (error: unknown) {
-      handleError(error, '发送验证码失败，请重试');
+      handleError(error, '发送验证码失败，请重试', {
+        feature: 'auth',
+        action: 'get_verification_code',
+        extras: { had_verification_id: hadVerificationId, had_verification_info: hadVerificationInfo },
+      });
     } finally {
       setIsCodePending(false);
     }
@@ -133,7 +144,14 @@ export const LoginForm = () => {
         loginSuccessRef.current = true;
       }
     } catch (error: unknown) {
-      handleError(error, '操作失败，请检查验证码');
+      handleError(error, '操作失败，请检查验证码', {
+        feature: 'auth',
+        action: verificationInfoRef.current?.is_user ? 'signin' : 'signup',
+        extras: {
+          is_user: Boolean(verificationInfoRef.current?.is_user),
+          has_access_token: false,
+        },
+      });
     } finally {
       setIsPending(false);
     }

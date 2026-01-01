@@ -17,7 +17,7 @@ import type { MessageInfo } from '@ant-design/x-sdk';
 import {
   useXChat,
 } from '@ant-design/x-sdk';
-import { Button, Flex, Popconfirm, Typography } from 'antd';
+import { Button, Flex, Popconfirm, Spin, Typography } from 'antd';
 
 import { useAuth } from '../../hooks/useAuth';
 import { useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet } from '../../api/runtime/agents/agents';
@@ -132,7 +132,12 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({
 
   // ==================== Load Chat History ====================
   const chatHistoryParams = { thread_id: threadId, mode: mode };
-  const { data: chatHistory } = useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet(
+  const {
+    data: chatHistory,
+    isLoading: chatHistoryLoading,
+    isError: chatHistoryIsError,
+    refetch: refetchChatHistory,
+  } = useGetChatHistoryApiRuntimeAgentsAgentIdChathistoryGet(
     agentId,
     chatHistoryParams,
     {
@@ -387,6 +392,37 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({
                   role={role}
                   style={{ flex: 1, overflow: 'auto' }}
                 />
+              ) : chatHistoryLoading ? (
+                <Flex
+                  vertical
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingBottom: '10vh',
+                  }}
+                  gap={12}
+                >
+                  <Spin tip="正在加载历史记录..." />
+                </Flex>
+              ) : chatHistoryIsError ? (
+                <Flex
+                  vertical
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingBottom: '10vh',
+                  }}
+                  gap={12}
+                >
+                  <Typography.Text type="secondary">历史记录加载失败</Typography.Text>
+                  <Button onClick={() => refetchChatHistory()} disabled={isRequesting}>
+                    重试
+                  </Button>
+                </Flex>
               ) : (
                 <Flex
                   vertical
