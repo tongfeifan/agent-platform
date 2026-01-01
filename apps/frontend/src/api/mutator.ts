@@ -4,6 +4,14 @@ import { tokenStorage } from '../utils/storage';
 import { isAuthError } from '../utils/errorHandler';
 import { clearAuthAndRedirectToLogin, refreshAccessToken } from '../utils/authClient';
 
+const TRACE_HEADER = 'X-Trace-Id';
+
+const generateTraceId = () => {
+  const cryptoAny = (globalThis as any).crypto;
+  if (cryptoAny?.randomUUID) return cryptoAny.randomUUID();
+  return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
+};
+
 // 创建 axios 实例
 // baseURL 设置为空字符串，因为生成的 API 代码已经包含了 /api 前缀
 // 如果需要自定义，可以通过环境变量 VITE_API_BASE_URL 设置
@@ -14,10 +22,20 @@ const axiosInstance = axios.create({
 // 请求拦截器：自动添加 Token
 axiosInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    const traceId = (config as any)._traceId || generateTraceId();
+    (config as any)._traceId = traceId;
+
+    const headersAny = config.headers as any;
+    if (headersAny && typeof headersAny.set === 'function') {
+      if (!headersAny.get?.(TRACE_HEADER)) headersAny.set(TRACE_HEADER, traceId);
+    } else {
+      config.headers = config.headers ?? ({} as any);
+      if (!(config.headers as any)[TRACE_HEADER]) (config.headers as any)[TRACE_HEADER] = traceId;
+    }
+
     const token = tokenStorage.get();
     if (token) {
       // Axios v1 中 headers 可能是 AxiosHeaders，优先使用 set
-      const headersAny = config.headers as any;
       if (headersAny && typeof headersAny.set === 'function') {
         headersAny.set('Authorization', `Bearer ${token}`);
       } else {

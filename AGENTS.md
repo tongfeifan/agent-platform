@@ -39,6 +39,10 @@ When you need to change something, start here:
 - **Auth & request logging**:
   - Management: `apps/services/management-service/api/middleware.py`
   - Runtime: `apps/services/runtime-service/api/middleware.py`
+- **Service bootstrap (migrations/logging/trace_id/Sentry)**:
+  - Lifespan + global exception handler: `packages/common/utils/fastapi_bootstrap.py`
+  - Logging + HTTP call logging: `packages/common/utils/logging_config.py`, `packages/common/utils/http_logging.py`
+  - Trace id: `packages/common/utils/trace_id_middleware.py`
 - **Shared DB + migrations**:
   - Models: `packages/common/models/`
   - Repositories: `packages/common/repositories/`
@@ -112,6 +116,8 @@ Use this section as the first stop to locate code by business concept.
   - Auth middleware:
     - `apps/services/management-service/api/middleware.py`
     - `apps/services/runtime-service/api/middleware.py`
+  - CloudBase token verification + caching: `packages/common/auth/cloudbase_auth.py`
+  - Management user mapping (CloudBase uid -> internal `User`): `apps/services/management-service/services/user_service.py`
   - “Who am I” API: `apps/services/management-service/api/routers/users.py` (`GET /api/management/users/me`)
   - User model/repo: `packages/common/models/user.py`, `packages/common/repositories/user_repository.py`
 - **Frontend**
@@ -169,11 +175,13 @@ Use this section as the first stop to locate code by business concept.
   - APIs: `apps/services/runtime-service/api/routers/agents.py`
     - Published agents list: `GET /api/runtime/agents/published`
     - Chat (SSE): `POST /api/runtime/agents/{agent_id}/chat` (`mode: debug|published`)
+    - Resumable chat runs: `POST /api/runtime/agents/{agent_id}/chat/runs` + `GET /api/runtime/chat/runs/{run_id}/events`
     - History: `GET /api/runtime/agents/{agent_id}/chathistory` (`mode` + `thread_id`)
     - Thread list: `GET /api/runtime/agents/{agent_id}/threads` (`mode`)
   - Orchestration: `apps/services/runtime-service/services/chat_service.py`
+  - Resumable run worker: `apps/services/runtime-service/services/chat_run_worker.py`
   - Execution engine: `apps/services/runtime-service/services/agent_executor.py` (+ `llm_adapter.py`, streaming helpers)
-  - DB: `packages/common/models/chat_message.py`, `packages/common/models/chat_thread.py` and corresponding repositories under `packages/common/repositories/`
+  - DB: `packages/common/models/chat_message.py`, `packages/common/models/chat_thread.py`, `packages/common/models/chat_run.py`, `packages/common/models/chat_run_event.py` and corresponding repositories under `packages/common/repositories/`
 - **Frontend**
   - End-user chat page: `apps/frontend/src/pages/chat/AgentChatPage.tsx` (thread selection + “开启新对话”)
   - Chat UI: `apps/frontend/src/components/agent/AgentChatV3.tsx`, `apps/frontend/src/components/chat/ChatThreadSidebar.tsx`
