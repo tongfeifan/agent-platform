@@ -1,0 +1,59 @@
+import asyncio
+import logging
+import os
+from contextlib import asynccontextmanager
+from typing import Callable
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+
+def init_sentry_from_env(*, dsn_env_vars: tuple[str, ...]) -> bool:
+    dsn = None
+    for key in dsn_env_vars:
+        value = os.getenv(key, "").strip()
+        if value:
+            dsn = value
+            break
+    if not dsn:
+        return False
+
+    import sentry_sdk
+
+    send_default_pii = os.getenv("SENTRY_SEND_DEFAULT_PII", "false").strip().lower() in {"1", "true", "yes", "y", "on"}
+    sentry_sdk.init(dsn=dsn, send_default_pii=send_default_pii)
+    return True
+
+
+def create_migration_lifespan(*, init_db: Callable[[], None], logger: logging.Logger):
+    async def _run_init_db_in_background() -> None:
+        try:
+            await asyncio.to_thread(init_db)
+            logger.info("Database initialization (migrations) finished")
+        except Exception:
+            logger.exception("Database initialization (migrations) failed")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        migrations_mode = os.getenv("DB_MIGRATIONS_MODE", "blocking").strip().lower()
+        if migrations_mode in {"background", "async", "non-blocking", "nonblocking"}:
+            logger.info("DB migrations mode=background (will run in background task)")
+            asyncio.create_task(_run_init_db_in_background())
+        else:
+            logger.info("DB migrations mode=blocking (will run before startup completes)")
+            init_db()
+        yield
+
+    return lifespan
+
+
+def install_unhandled_exception_handler(*, app: FastAPI, logger: logging.Logger) -> None:
+    @app.exception_handler(Exception)
+    async def _unhandled_exception_handler(request: Request, exc: Exception):
+        trace_id = getattr(request.state, "trace_id", None)
+        logger.exception("Unhandled exception: %s %s (trace_id=%s)", request.method, request.url.path, trace_id)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Internal Server Error", "trace_id": trace_id},
+        )
+

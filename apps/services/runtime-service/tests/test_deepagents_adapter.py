@@ -429,14 +429,12 @@ class TestCreateDeepAgentFromConfig:
             user_config=user_config,
             system_config=system_config,
         )
-        
-        runtime_config = {}
+
         checkpointer = create_checkpointer()
         
         try:
             agent = create_deep_agent_from_config(
                 full_config=full_config,
-                runtime_config=runtime_config,
                 checkpointer=checkpointer,
             )
             
@@ -477,14 +475,12 @@ class TestCreateDeepAgentFromConfig:
             user_config=user_config,
             system_config=system_config,
         )
-        
-        runtime_config = {}
+
         checkpointer = create_checkpointer()
         
         try:
             agent = create_deep_agent_from_config(
                 full_config=full_config,
-                runtime_config=runtime_config,
                 checkpointer=checkpointer,
             )
             
@@ -523,14 +519,12 @@ class TestCreateDeepAgentFromConfig:
             user_config=user_config,
             system_config=system_config,
         )
-        
-        runtime_config = {}
+
         checkpointer = create_checkpointer()
         
         try:
             agent = create_deep_agent_from_config(
                 full_config=full_config,
-                runtime_config=runtime_config,
                 checkpointer=checkpointer,
             )
             
@@ -538,4 +532,3 @@ class TestCreateDeepAgentFromConfig:
             assert hasattr(agent, "astream")
         except Exception as e:
             pytest.skip(f"Failed to create agent: {e}")
-

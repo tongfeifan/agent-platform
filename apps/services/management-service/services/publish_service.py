@@ -128,62 +128,66 @@ class PublishService:
         Returns:
             更新后的 Agent
         """
-        # 1. 获取 Agent 实体
-        agent = self.get_agent(agent_id)
-        
-        # 2. 验证配置
-        self._validate_agent_config(agent)
-        
-        # 3. 处理版本号
-        if version is None:
-            # 自动生成下一个正式版本号
-            version = self.get_next_version(agent_id, is_debug=False)
-        else:
-            # 验证用户指定的版本号
-            is_valid, error_message = self.validate_version_upgrade(version, agent.version)
-            if not is_valid:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=error_message or "Invalid version",
-                )
-        
-        # 4. 如果已有发布版本，先取消发布（只保留一个发布版本）
-        if agent.status == AgentStatus.PUBLISHED and agent.published_version_id:
-            # 取消当前发布状态
-            self.agent_repository.update(
-                agent_id,
-                status=AgentStatus.DRAFT,
-                published_version_id=None,
-            )
-            # 注意：不删除 AgentVersion 记录，保留历史
-        
-        # 5. 创建版本快照（冻结当前配置）
-        published_at = datetime.now(timezone.utc)
-        agent_version = AgentVersion(
-            agent_id=agent_id,
-            version=version,
-            config=agent.config,  # 冻结当前编辑态配置
-            published_at=published_at,
-        )
-        self.db.add(agent_version)
-        self.db.flush()  # 获取 version_id
-        
-        # 6. 更新 Agent 状态和版本信息
-        updated_agent = self.agent_repository.update(
-            agent_id,
-            status=AgentStatus.PUBLISHED,
-            version=version,
-            published_at=published_at,
-            published_version_id=agent_version.id,
-        )
-        
-        if not updated_agent:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Agent not found",
-            )
-        
-        # 7. 提交事务
-        self.db.commit()
-        return updated_agent
+        try:
+            # 1. 获取 Agent 实体
+            agent = self.get_agent(agent_id)
 
+            # 2. 验证配置
+            self._validate_agent_config(agent)
+
+            # 3. 处理版本号
+            if version is None:
+                # 自动生成下一个正式版本号
+                version = self.get_next_version(agent_id, is_debug=False)
+            else:
+                # 验证用户指定的版本号
+                is_valid, error_message = self.validate_version_upgrade(version, agent.version)
+                if not is_valid:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=error_message or "Invalid version",
+                    )
+
+            # 4. 如果已有发布版本，先取消发布（只保留一个发布版本）
+            if agent.status == AgentStatus.PUBLISHED and agent.published_version_id:
+                self.agent_repository.update(
+                    agent_id,
+                    status=AgentStatus.DRAFT,
+                    published_version_id=None,
+                    commit=False,
+                )
+                # 注意：不删除 AgentVersion 记录，保留历史
+
+            # 5. 创建版本快照（冻结当前配置）
+            published_at = datetime.now(timezone.utc)
+            agent_version = AgentVersion(
+                agent_id=agent_id,
+                version=version,
+                config=agent.config,  # 冻结当前编辑态配置
+                published_at=published_at,
+            )
+            self.db.add(agent_version)
+            self.db.flush()  # 获取 version_id
+
+            # 6. 更新 Agent 状态和版本信息
+            updated_agent = self.agent_repository.update(
+                agent_id,
+                status=AgentStatus.PUBLISHED,
+                version=version,
+                published_at=published_at,
+                published_version_id=agent_version.id,
+                commit=False,
+            )
+
+            if not updated_agent:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Agent not found",
+                )
+
+            # 7. 提交事务（显式提交，确保多表写入的原子性）
+            self.db.commit()
+            return updated_agent
+        except Exception:
+            self.db.rollback()
+            raise

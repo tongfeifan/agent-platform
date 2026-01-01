@@ -399,14 +399,12 @@ def create_tools_from_config(tool_configs: list[ToolConfig]) -> list[Any]:
 
 def create_deep_agent_from_config(
     full_config: FullAgentConfig,
-    runtime_config: dict[str, Any],
     checkpointer: Any,
 ) -> Any:
     """从配置创建 DeepAgent 实例（使用 deepagents 库）
     
     Args:
         full_config: 完整智能体配置
-        runtime_config: 运行时配置
         checkpointer: Checkpointer 实例
         
     Returns:

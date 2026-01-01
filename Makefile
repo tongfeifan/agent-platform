@@ -59,9 +59,9 @@ frontend:
 # 运行测试
 test:
 	@echo "Running management service tests..."
-	cd $(MANAGEMENT_DIR) && uv run pytest tests/ -v || echo "No tests configured yet"
+	cd $(MANAGEMENT_DIR) && env UV_CACHE_DIR=$(ROOT_DIR)/.uv-cache uv run pytest tests/ -v || echo "No tests configured yet"
 	@echo "Running runtime service tests..."
-	cd $(RUNTIME_DIR) && uv run pytest || echo "No tests configured yet"
+	cd $(RUNTIME_DIR) && env UV_CACHE_DIR=$(ROOT_DIR)/.uv-cache uv run pytest || echo "No tests configured yet"
 	@if [ -d "$(FRONTEND_DIR)" ] && [ -f "$(FRONTEND_DIR)/package.json" ]; then \
 		echo "Running frontend tests..."; \
 		cd $(FRONTEND_DIR) && npm test || echo "No tests configured yet"; \
@@ -70,7 +70,7 @@ test:
 # 从根目录运行测试（推荐）
 test-from-root:
 	@echo "Running all tests from root..."
-	uv run pytest apps/services/management-service/tests/ -v
+	env UV_CACHE_DIR=$(ROOT_DIR)/.uv-cache uv run pytest apps/services/management-service/tests/ -v
 
 # 生成API文档
 docs:
@@ -101,4 +101,3 @@ generate-frontend-api: clean-frontend-api
 	else \
 		echo "Frontend not configured yet"; \
 	fi
-

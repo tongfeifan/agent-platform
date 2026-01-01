@@ -1,20 +1,19 @@
-import asyncio
-from contextlib import asynccontextmanager
-
 import logging
-import os
 from fastapi import FastAPI
 from fastapi.security import HTTPBearer
-from fastapi import Request
-from fastapi.responses import JSONResponse
-import sentry_sdk
 
 from api.middleware import AuthMiddleware, RequestLoggingMiddleware
 from api.routers import api_router
 from packages.common.config.env import load_env
 from packages.common.database.init_db import init_db
+from packages.common.utils.fastapi_bootstrap import (
+    create_migration_lifespan,
+    init_sentry_from_env,
+    install_unhandled_exception_handler,
+)
 from packages.common.utils.http_logging import setup_http_logging
 from packages.common.utils.logging_config import setup_logging
+from packages.common.utils.trace_id_middleware import TraceIdMiddleware
 
 # 在导入其他模块之前加载环境变量
 load_env()
@@ -24,14 +23,6 @@ setup_logging("management-service")
 
 # 初始化全局 HTTP 调用日志
 setup_http_logging()
-
-# Sentry
-sentry_sdk.init(
-    dsn="https://920d5bafc520af4032d3ebc85bf3277d@o4510633783459840.ingest.us.sentry.io/4510633796173824",
-    # Add data like request headers and IP for users,
-    # see https://docs.sentry.io/platforms/python/data-management/data-collected/ for more info
-    send_default_pii=True,
-)
 
 # ---- Logging (CloudBase 云托管只收集 stdout/stderr；确保我们把关键日志打出来) ----
 # 说明：
@@ -44,52 +35,15 @@ security_scheme = HTTPBearer()
 
 logger = logging.getLogger(__name__)
 
-
-async def _run_init_db_in_background() -> None:
-    try:
-        await asyncio.to_thread(init_db)
-        logger.info("Database initialization (migrations) finished")
-    except Exception:
-        logger.exception("Database initialization (migrations) failed")
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """应用生命周期管理"""
-    # 启动时初始化数据库
-    # - blocking: 在启动阶段完成 migration（默认，适合本地开发）
-    # - background: 后台执行 migration，避免探针在 migration 期间因端口未监听而重启容器（适合云托管）
-    migrations_mode = os.getenv("DB_MIGRATIONS_MODE", "blocking").strip().lower()
-    if migrations_mode in {"background", "async", "non-blocking", "nonblocking"}:
-        logger.info("DB migrations mode=background (will run in background task)")
-        asyncio.create_task(_run_init_db_in_background())
-    else:
-        logger.info("DB migrations mode=blocking (will run before startup completes)")
-        init_db()
-    yield
-    # 关闭时的清理工作（如果需要）
-
-
 app = FastAPI(
     title="Agent Platform",
     description="Agent Platform API",
     version="0.1.0",
-    lifespan=lifespan,
+    lifespan=create_migration_lifespan(init_db=init_db, logger=logger),
 )
 
-# 记录未捕获异常（否则很多 500 只会变成“Internal Server Error”，容器日志里看不到 traceback）
-@app.exception_handler(Exception)
-async def _unhandled_exception_handler(request: Request, exc: Exception):
-    logger.exception("Unhandled exception: %s %s", request.method, request.url.path)
-    return JSONResponse(
-        status_code=500,
-        content={
-            "detail": f"Internal Server Error: {type(exc).__name__}",
-            "message": str(exc),
-            "path": request.url.path,
-            "method": request.method
-        }
-    )
+init_sentry_from_env(dsn_env_vars=("SENTRY_DSN_MANAGEMENT", "SENTRY_DSN"))
+install_unhandled_exception_handler(app=app, logger=logger)
 
 # 配置OpenAPI文档中的安全方案
 app.openapi_schema = None  # 清除缓存，强制重新生成
@@ -143,6 +97,8 @@ app.openapi = custom_openapi
 app.add_middleware(AuthMiddleware)
 # 添加请求日志中间件（包装在认证中间件外层）
 app.add_middleware(RequestLoggingMiddleware)
+# 添加 trace_id 中间件（最外层）
+app.add_middleware(TraceIdMiddleware)
 
 # 注册路由
 app.include_router(api_router)

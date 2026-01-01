@@ -1,6 +1,8 @@
 from typing import Any, Dict, Optional
 
-from packages.common.schemas.agent_config import AgentConfig, FullAgentConfig, SystemConfig
+from pydantic import ValidationError
+
+from packages.common.schemas.agent_config import AgentConfig, FullAgentConfig, LLMConfig, SystemConfig
 
 
 def merge_configs(user_config: AgentConfig, system_config: SystemConfig) -> FullAgentConfig:
@@ -32,16 +34,31 @@ def deserialize_full_config(config_data: Optional[Dict[str, Any]]) -> Optional[F
     """反序列化配置（从数据库读取）"""
     if config_data is None:
         return None
-    
-    # 兼容旧格式：如果config_data是旧的AgentConfig格式（包含llm字段），需要迁移
-    if "user_config" not in config_data and "system_config" not in config_data:
-        # 旧格式，需要迁移
-        # 这里暂时返回None，让调用方处理迁移逻辑
-        # 或者可以在这里实现自动迁移
+
+    # New format
+    try:
+        return FullAgentConfig.model_validate(config_data)
+    except ValidationError:
+        pass
+
+    # Backward-compat: legacy stored config could be a plain AgentConfig dict.
+    # In that case, we reconstruct FullAgentConfig by attaching a default SystemConfig.
+    try:
+        user_config = AgentConfig.model_validate(config_data)
+        from packages.common.config.system_config import get_system_config
+
+        system_config = get_system_config()
+        llm_obj: object | None = config_data.get("llm")
+        if isinstance(llm_obj, dict):
+            try:
+                system_config = system_config.model_copy(update={"llm": LLMConfig.model_validate(llm_obj)})
+            except ValidationError:
+                pass
+        enable_fs_obj: object | None = config_data.get("enable_file_system")
+        if isinstance(enable_fs_obj, bool):
+            system_config = system_config.model_copy(update={"enable_file_system": enable_fs_obj})
+        return FullAgentConfig(user_config=user_config, system_config=system_config)
+    except ValidationError:
         return None
-    
-    return FullAgentConfig.model_validate(config_data)
-
-
 
 

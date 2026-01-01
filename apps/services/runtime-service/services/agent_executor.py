@@ -16,7 +16,6 @@ if TYPE_CHECKING:
     from langgraph.graph.state import CompiledStateGraph
 
 from packages.common.config.config_manager import deserialize_full_config
-from packages.common.config.runtime_config import RuntimeConfig
 from packages.common.models.agent import Agent, AgentStatus
 from packages.common.repositories.agent_repository import AgentRepository
 from packages.common.repositories.agent_version_repository import AgentVersionRepository
@@ -125,17 +124,6 @@ class AgentExecutor:
         
         return full_config
     
-    def get_runtime_config(self, full_config: FullAgentConfig) -> dict[str, Any]:
-        """生成系统运行时配置
-        
-        Args:
-            full_config: 完整配置
-            
-        Returns:
-            运行时配置字典
-        """
-        return RuntimeConfig.get_runtime_config(full_config)
-    
     def get_current_version(self, agent: Agent, mode: str = "published") -> str | None:
         """获取当前版本号
         
@@ -177,7 +165,6 @@ class AgentExecutor:
         self,
         agent_id: int,
         full_config: FullAgentConfig,
-        runtime_config: dict[str, Any],
         version: str | None = None,
         mode: str = "published",
     ) -> "CompiledStateGraph[Any, Any, Any, Any]":
@@ -188,7 +175,6 @@ class AgentExecutor:
         Args:
             agent_id: Agent ID
             full_config: 完整配置
-            runtime_config: 运行时配置
             version: 版本号（可选，如果不提供则从数据库获取）
             mode: 运行模式
             
@@ -230,7 +216,6 @@ class AgentExecutor:
             # 创建 Agent 实例
             agent_instance = create_deep_agent_from_config(
                 full_config=full_config,
-                runtime_config=runtime_config,
                 checkpointer=checkpointer,
             )
             

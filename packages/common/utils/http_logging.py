@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable, Optional
 
 import httpx
+import json
 
 logger = logging.getLogger("http_client")
 
@@ -36,10 +37,23 @@ _SENSITIVE_HEADER_KEYS: set[str] = {
     "x-auth-token",
 }
 
+_SENSITIVE_JSON_KEY_FRAGMENTS: tuple[str, ...] = (
+    "authorization",
+    "token",
+    "access_token",
+    "refresh_token",
+    "api_key",
+    "apikey",
+    "secret",
+    "password",
+    "passwd",
+)
+
 
 def _load_http_log_config() -> _HTTPLogConfig:
-    log_headers = os.getenv("HTTP_LOG_HEADERS", "true").strip().lower() in {"1", "true", "yes", "y", "on"}
-    log_body = os.getenv("HTTP_LOG_BODY", "true").strip().lower() in {"1", "true", "yes", "y", "on"}
+    # 默认不记录 headers/body，避免误打敏感数据；需要时可通过环境变量显式开启
+    log_headers = os.getenv("HTTP_LOG_HEADERS", "false").strip().lower() in {"1", "true", "yes", "y", "on"}
+    log_body = os.getenv("HTTP_LOG_BODY", "false").strip().lower() in {"1", "true", "yes", "y", "on"}
     body_max_bytes_str = os.getenv("HTTP_LOG_BODY_MAX_BYTES", "4096").strip()
     try:
         body_max_bytes = max(0, int(body_max_bytes_str))
@@ -84,6 +98,25 @@ def _truncate_bytes(data: bytes, max_bytes: int) -> tuple[bytes, bool]:
     return data[:max_bytes], True
 
 
+def _looks_sensitive_json_key(key: str) -> bool:
+    lowered = key.lower()
+    return any(fragment in lowered for fragment in _SENSITIVE_JSON_KEY_FRAGMENTS)
+
+
+def _redact_json(value: Any) -> Any:
+    if isinstance(value, dict):
+        out: dict[str, Any] = {}
+        for k, v in value.items():
+            if isinstance(k, str) and _looks_sensitive_json_key(k):
+                out[k] = "<redacted>"
+            else:
+                out[k] = _redact_json(v)
+        return out
+    if isinstance(value, list):
+        return [_redact_json(v) for v in value]
+    return value
+
+
 def _format_body_bytes(data: bytes, content_type: Optional[str], max_bytes: int) -> str:
     if not data:
         return ""
@@ -92,6 +125,13 @@ def _format_body_bytes(data: bytes, content_type: Optional[str], max_bytes: int)
 
     if _guess_is_textual(content_type):
         text = truncated_data.decode("utf-8", errors="replace")
+        if (not truncated) and content_type and "application/json" in content_type.lower():
+            try:
+                parsed = json.loads(text)
+                redacted = _redact_json(parsed)
+                return json.dumps(redacted, ensure_ascii=False)
+            except Exception:
+                pass
         if truncated:
             return f"{text}\n<... truncated, total={len(data)} bytes ...>"
         return text
@@ -237,4 +277,3 @@ def setup_http_logging() -> None:
     httpx.AsyncClient.send = patched_async_client_send
     setattr(setup_http_logging, "_patched", True)
     logger.info("Global HTTP client logging initialized")
-

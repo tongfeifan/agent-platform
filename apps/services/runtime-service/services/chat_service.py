@@ -68,23 +68,19 @@ class ChatService:
         
         # 3. 加载完整配置
         full_config = self.agent_executor.load_agent_config(agent, mode=mode)
-        
-        # 4. 生成运行时配置
-        runtime_config = self.agent_executor.get_runtime_config(full_config)
-        
-        # 5. 获取或创建 Agent 实例（异步，因为需要创建异步 checkpointer）
+
+        # 4. 获取或创建 Agent 实例（异步，因为需要创建异步 checkpointer）
         agent_instance = await self.agent_executor.get_or_create_agent_instance(
             agent_id=agent_id,
             full_config=full_config,
-            runtime_config=runtime_config,
             version=agent.version,
             mode=mode,
         )
         
-        # 6. 初始化流状态
+        # 5. 初始化流状态
         state = StreamState()
         
-        # 7. 执行流式对话
+        # 6. 执行流式对话
         config = {"configurable": {"thread_id": thread_id}}
         input_data = {"messages": [HumanMessage(content=message)]}
         
@@ -119,12 +115,12 @@ class ChatService:
             # "Caught handled exception, but response already started."
             yield {
                 "id": state.chunk_id + 1,
-                "error": {"type": type(e).__name__, "message": error_msg},
-                "text": f"\n[Error: {type(e).__name__}: {error_msg}]",
+                "error": {"type": "InternalServerError", "message": "Internal Server Error"},
+                "text": "\n[Error: Internal Server Error]",
             }
             return
         finally:
-            # 8. 流式响应结束时，保存 AI 回复到数据库
+            # 7. 流式响应结束时，保存 AI 回复到数据库
             if state.has_yielded:
                 try:
                     execution_steps = state.get_ordered_execution_steps()

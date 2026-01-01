@@ -22,30 +22,38 @@ class BaseRepository(Generic[ModelType]):
         """获取所有记录（支持分页）"""
         return self.db.query(self.model).offset(skip).limit(limit).all()
 
-    def create(self, **kwargs) -> ModelType:
+    def create(self, *, commit: bool = True, **kwargs) -> ModelType:
         """创建新记录"""
         instance = self.model(**kwargs)
         self.db.add(instance)
-        self.db.commit()
+        if commit:
+            self.db.commit()
+        else:
+            self.db.flush()
         self.db.refresh(instance)
         return instance
 
-    def update(self, id: int, **kwargs) -> Optional[ModelType]:
+    def update(self, id: int, *, commit: bool = True, **kwargs) -> Optional[ModelType]:
         """更新记录"""
         instance = self.get(id)
         if instance:
             for key, value in kwargs.items():
                 setattr(instance, key, value)
-            self.db.commit()
+            if commit:
+                self.db.commit()
+            else:
+                self.db.flush()
             self.db.refresh(instance)
         return instance
 
-    def delete(self, id: int) -> bool:
+    def delete(self, id: int, *, commit: bool = True) -> bool:
         """删除记录"""
         instance = self.get(id)
         if instance:
             self.db.delete(instance)
-            self.db.commit()
+            if commit:
+                self.db.commit()
+            else:
+                self.db.flush()
             return True
         return False
-

@@ -1,12 +1,18 @@
 import time
 from typing import Optional
 import logging
+import asyncio
 
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from packages.common.auth.cloudbase_auth import CloudBaseAuthError, verify_access_token
+from packages.common.auth.cloudbase_auth import (
+    CloudBaseAuthError,
+    get_cached_user_info,
+    put_cached_user_info,
+    verify_access_token,
+)
 from packages.common.database.session import get_db
 from services.user_service import UserService
 from sqlalchemy.exc import IntegrityError, OperationalError
@@ -42,12 +48,16 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         path = request.url.path
         method = request.method
         query_params = str(request.query_params)
+        trace_id = getattr(request.state, "trace_id", None)
         
         request_info = f"{method} {path}"
         if query_params:
             request_info += f"?{query_params}"
             
-        logging.info(f"==> [Request] {request_info}")
+        if trace_id:
+            logging.info(f"==> [Request] {request_info} - Trace: {trace_id}")
+        else:
+            logging.info(f"==> [Request] {request_info}")
 
         try:
             response = await call_next(request)
@@ -56,7 +66,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             user_id = getattr(request.state, "user_id", "Guest")
             
             logging.info(
-                f"<== [Response] {request_info} - User: {user_id} - "
+                f"<== [Response] {request_info} - User: {user_id} - Trace: {trace_id} - "
                 f"Status: {response.status_code} - Time: {process_time:.2f}ms"
             )
             return response
@@ -95,11 +105,16 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
         # 验证 CloudBase token
         try:
-            cloudbase_user_info = verify_access_token(token)
+            cached_user_info = get_cached_user_info(token)
+            if cached_user_info is not None:
+                cloudbase_user_info = cached_user_info
+            else:
+                cloudbase_user_info = await asyncio.to_thread(verify_access_token, token)
+                put_cached_user_info(token, cloudbase_user_info)
         except CloudBaseAuthError as e:
             return JSONResponse(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                content={"detail": f"Could not validate credentials: {str(e)}"},
+                content={"detail": "Could not validate credentials"},
                 headers={"WWW-Authenticate": "Bearer"},
             )
 

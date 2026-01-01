@@ -308,15 +308,12 @@ class TestAgentRuntimeService:
         
         # 加载配置
         full_config = executor.load_agent_config(test_agent, mode="debug")
-        from packages.common.config.runtime_config import RuntimeConfig
-        runtime_config = RuntimeConfig.get_runtime_config(full_config)
         
         try:
             # 第一次创建实例（异步）
             instance1 = await executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
-                runtime_config,
                 version=test_agent.version,
                 mode="debug",
             )
@@ -329,7 +326,6 @@ class TestAgentRuntimeService:
             instance2 = await executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
-                runtime_config,
                 version=test_agent.version,
                 mode="debug",
             )
@@ -350,15 +346,12 @@ class TestAgentRuntimeService:
         
         # 加载配置
         full_config = executor.load_agent_config(test_agent, mode="debug")
-        from packages.common.config.runtime_config import RuntimeConfig
-        runtime_config = RuntimeConfig.get_runtime_config(full_config)
         
         try:
             # 创建实例（异步）
             instance1 = await executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
-                runtime_config,
                 version=test_agent.version,
                 mode="debug",
             )
@@ -370,7 +363,6 @@ class TestAgentRuntimeService:
             instance2 = await executor.get_or_create_agent_instance(
                 test_agent.id,
                 full_config,
-                runtime_config,
                 version=test_agent.version,
                 mode="debug",
             )
@@ -457,6 +449,7 @@ class TestAgentRuntimeService:
         with pytest.raises(HTTPException) as exc_info:
             await service.get_chat_history(
                 agent_id=999,
+                user_id="u1",
                 thread_id="test_thread",
             )
         
@@ -471,6 +464,7 @@ class TestAgentRuntimeService:
         # 获取不存在的 thread_id 的历史记录
         history = await service.get_chat_history(
             agent_id=test_agent.id,
+            user_id="u1",
             thread_id="non_existent_thread",
         )
         

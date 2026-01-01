@@ -4,6 +4,9 @@
 """
 
 from dataclasses import dataclass
+import os
+import threading
+import time
 from typing import Optional
 
 import httpx
@@ -24,6 +27,43 @@ class CloudBaseUserInfo:
 
 class CloudBaseAuthError(Exception):
     """CloudBase 认证错误"""
+
+
+_CACHE_TTL_SECONDS = float(os.getenv("CLOUDBASE_TOKEN_CACHE_TTL_SECONDS", "30").strip() or "30")
+_CACHE_MAX_SIZE = int(os.getenv("CLOUDBASE_TOKEN_CACHE_MAX_SIZE", "2048").strip() or "2048")
+_TOKEN_CACHE: dict[str, tuple[CloudBaseUserInfo, float]] = {}
+_TOKEN_CACHE_LOCK = threading.Lock()
+
+
+def get_cached_user_info(access_token: str) -> CloudBaseUserInfo | None:
+    if _CACHE_TTL_SECONDS <= 0:
+        return None
+    now = time.monotonic()
+    with _TOKEN_CACHE_LOCK:
+        cached = _TOKEN_CACHE.get(access_token)
+        if not cached:
+            return None
+        user_info, expires_at = cached
+        if expires_at <= now:
+            _TOKEN_CACHE.pop(access_token, None)
+            return None
+        return user_info
+
+
+def put_cached_user_info(access_token: str, user_info: CloudBaseUserInfo) -> None:
+    if _CACHE_TTL_SECONDS <= 0 or _CACHE_MAX_SIZE <= 0:
+        return
+    now = time.monotonic()
+    expires_at = now + _CACHE_TTL_SECONDS
+    with _TOKEN_CACHE_LOCK:
+        if len(_TOKEN_CACHE) >= _CACHE_MAX_SIZE:
+            # Opportunistic cleanup; keep it simple.
+            expired_keys = [k for k, (_, exp) in _TOKEN_CACHE.items() if exp <= now]
+            for k in expired_keys:
+                _TOKEN_CACHE.pop(k, None)
+            if len(_TOKEN_CACHE) >= _CACHE_MAX_SIZE:
+                _TOKEN_CACHE.pop(next(iter(_TOKEN_CACHE)), None)
+        _TOKEN_CACHE[access_token] = (user_info, expires_at)
 
 
 def verify_access_token(access_token: str) -> CloudBaseUserInfo:
@@ -96,4 +136,3 @@ def verify_access_token(access_token: str) -> CloudBaseUserInfo:
         raise CloudBaseAuthError(f"Request failed: {str(e)}") from e
     except Exception as e:
         raise CloudBaseAuthError(f"Unexpected error: {str(e)}") from e
-
