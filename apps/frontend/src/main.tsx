@@ -8,13 +8,29 @@ import App from './App.tsx'
 
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN
 if (sentryDsn) {
+  const tracesSampleRate = Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? '0')
+  const environment = import.meta.env.VITE_SENTRY_ENVIRONMENT
+  const release = import.meta.env.VITE_SENTRY_RELEASE
+  const debug = import.meta.env.VITE_SENTRY_DEBUG === 'true'
+
+  const traceTargets: Array<string | RegExp> = [/^\/api\//]
+  const apiBaseUrl = import.meta.env.VITE_API_BASE_URL
+  if (apiBaseUrl) traceTargets.push(apiBaseUrl)
+
+  const browserTracing = Sentry.browserTracingIntegration?.()
+
   Sentry.init({
     dsn: sentryDsn,
     sendDefaultPii: false,
     enableLogs: import.meta.env.MODE !== 'production',
+    tracesSampleRate,
+    environment,
+    release,
+    debug,
+    integrations: browserTracing ? [browserTracing] : undefined,
+    tracePropagationTargets: traceTargets,
   })
 }
-
 
 const queryClient = new QueryClient({
   defaultOptions: {

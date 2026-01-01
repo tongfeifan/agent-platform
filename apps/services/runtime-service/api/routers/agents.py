@@ -104,6 +104,12 @@ async def chat_agent(
             # Keep traceback in logs, but never raise from streaming body iterator.
             import logging
             logging.getLogger(__name__).exception("Unhandled exception in SSE generator")
+            try:
+                import sentry_sdk
+
+                sentry_sdk.capture_exception(e)
+            except Exception:
+                pass
             # Never raise from a StreamingResponse body iterator. Yield a final error chunk instead.
             err_chunk = {
                 "id": 0,

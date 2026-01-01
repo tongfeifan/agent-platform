@@ -21,7 +21,31 @@ def init_sentry_from_env(*, dsn_env_vars: tuple[str, ...]) -> bool:
     import sentry_sdk
 
     send_default_pii = os.getenv("SENTRY_SEND_DEFAULT_PII", "false").strip().lower() in {"1", "true", "yes", "y", "on"}
-    sentry_sdk.init(dsn=dsn, send_default_pii=send_default_pii)
+    environment = os.getenv("SENTRY_ENVIRONMENT", "").strip() or None
+    release = os.getenv("SENTRY_RELEASE", "").strip() or None
+    debug = os.getenv("SENTRY_DEBUG", "false").strip().lower() in {"1", "true", "yes", "y", "on"}
+
+    def _parse_rate(name: str, default: float) -> float:
+        raw = os.getenv(name, "").strip()
+        if not raw:
+            return default
+        try:
+            return float(raw)
+        except ValueError:
+            return default
+
+    traces_sample_rate = _parse_rate("SENTRY_TRACES_SAMPLE_RATE", 0.0)
+    profiles_sample_rate = _parse_rate("SENTRY_PROFILES_SAMPLE_RATE", 0.0)
+
+    sentry_sdk.init(
+        dsn=dsn,
+        send_default_pii=send_default_pii,
+        environment=environment,
+        release=release,
+        debug=debug,
+        traces_sample_rate=traces_sample_rate,
+        profiles_sample_rate=profiles_sample_rate,
+    )
     return True
 
 
@@ -52,8 +76,15 @@ def install_unhandled_exception_handler(*, app: FastAPI, logger: logging.Logger)
     async def _unhandled_exception_handler(request: Request, exc: Exception):
         trace_id = getattr(request.state, "trace_id", None)
         logger.exception("Unhandled exception: %s %s (trace_id=%s)", request.method, request.url.path, trace_id)
+        try:
+            import sentry_sdk
+
+            sentry_sdk.set_tag("trace_id", trace_id)
+            sentry_sdk.capture_exception(exc)
+        except Exception:
+            # Never fail the exception handler due to Sentry issues.
+            pass
         return JSONResponse(
             status_code=500,
             content={"detail": "Internal Server Error", "trace_id": trace_id},
         )
-

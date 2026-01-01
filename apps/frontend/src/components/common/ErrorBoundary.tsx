@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { Result, Button } from 'antd';
 import { HomeOutlined } from '@ant-design/icons';
+import * as Sentry from '@sentry/react';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -23,10 +24,18 @@ class ErrorBoundaryClass extends Component<ErrorBoundaryProps, ErrorBoundaryStat
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    // 在生产环境中，这里可以发送错误到日志服务
     if (import.meta.env.DEV) {
       console.error('ErrorBoundary caught an error:', error, errorInfo);
     }
+
+    Sentry.withScope((scope) => {
+      scope.setLevel('error');
+      scope.setTag('error_boundary', 'react');
+      scope.setExtra('componentStack', errorInfo.componentStack);
+      scope.setExtra('url', window.location.href);
+      scope.setExtra('userAgent', navigator.userAgent);
+      Sentry.captureException(error);
+    });
   }
 
   handleReset = () => {
@@ -68,4 +77,3 @@ class ErrorBoundaryClass extends Component<ErrorBoundaryProps, ErrorBoundaryStat
 }
 
 export const ErrorBoundary = ErrorBoundaryClass;
-

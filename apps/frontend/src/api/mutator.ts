@@ -1,14 +1,20 @@
 import axios, { AxiosError } from 'axios';
-import type { AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
+import type { AxiosHeaders, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
+import * as Sentry from '@sentry/react';
 import { tokenStorage } from '../utils/storage';
 import { isAuthError } from '../utils/errorHandler';
 import { clearAuthAndRedirectToLogin, refreshAccessToken } from '../utils/authClient';
 
 const TRACE_HEADER = 'X-Trace-Id';
 
+type TraceableAxiosRequestConfig = InternalAxiosRequestConfig & {
+  _traceId?: string;
+  _retry?: boolean;
+};
+
 const generateTraceId = () => {
-  const cryptoAny = (globalThis as any).crypto;
-  if (cryptoAny?.randomUUID) return cryptoAny.randomUUID();
+  const uuid = globalThis.crypto?.randomUUID?.();
+  if (uuid) return uuid;
   return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
 };
 
@@ -22,26 +28,14 @@ const axiosInstance = axios.create({
 // 请求拦截器：自动添加 Token
 axiosInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const traceId = (config as any)._traceId || generateTraceId();
-    (config as any)._traceId = traceId;
-
-    const headersAny = config.headers as any;
-    if (headersAny && typeof headersAny.set === 'function') {
-      if (!headersAny.get?.(TRACE_HEADER)) headersAny.set(TRACE_HEADER, traceId);
-    } else {
-      config.headers = config.headers ?? ({} as any);
-      if (!(config.headers as any)[TRACE_HEADER]) (config.headers as any)[TRACE_HEADER] = traceId;
-    }
+    const traceableConfig = config as TraceableAxiosRequestConfig;
+    const traceId = traceableConfig._traceId || generateTraceId();
+    traceableConfig._traceId = traceId;
+    traceableConfig.headers.set(TRACE_HEADER, traceId);
 
     const token = tokenStorage.get();
     if (token) {
-      // Axios v1 中 headers 可能是 AxiosHeaders，优先使用 set
-      if (headersAny && typeof headersAny.set === 'function') {
-        headersAny.set('Authorization', `Bearer ${token}`);
-      } else {
-        config.headers = config.headers ?? ({} as any);
-        (config.headers as any).Authorization = `Bearer ${token}`;
-      }
+      traceableConfig.headers.set('Authorization', `Bearer ${token}`);
     }
 
     return config;
@@ -55,11 +49,35 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
+    const isCanceled = axios.isCancel(error);
+    if (!isCanceled && !isAuthError(error)) {
+      Sentry.withScope((scope) => {
+        scope.setLevel('error');
+        scope.setTag('error_boundary', 'axios');
+
+        const cfg = (error.config || {}) as TraceableAxiosRequestConfig;
+        scope.setExtra('method', cfg.method);
+        scope.setExtra('url', cfg.baseURL ? `${cfg.baseURL}${cfg.url || ''}` : cfg.url);
+        scope.setExtra('status', error.response?.status);
+
+        const requestTraceId = cfg._traceId;
+        const responseHeaders = error.response?.headers;
+        const responseTraceId =
+          responseHeaders && typeof (responseHeaders as AxiosHeaders).get === 'function'
+            ? (responseHeaders as AxiosHeaders).get(TRACE_HEADER)
+            : undefined;
+        scope.setExtra('request_trace_id', requestTraceId);
+        scope.setExtra('response_trace_id', responseTraceId);
+
+        Sentry.captureException(error);
+      });
+    }
+
     if (!isAuthError(error)) {
       return Promise.reject(error);
     }
 
-    const originalRequest = (error.config || {}) as any;
+    const originalRequest = (error.config || {}) as TraceableAxiosRequestConfig;
     if (originalRequest._retry) {
       clearAuthAndRedirectToLogin();
       return Promise.reject(error);

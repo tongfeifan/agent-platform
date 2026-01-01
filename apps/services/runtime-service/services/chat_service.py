@@ -103,6 +103,12 @@ class ChatService:
                 "Error in chat_agent_stream for agent_id=%s",
                 agent_id,
             )
+            try:
+                import sentry_sdk
+
+                sentry_sdk.capture_exception(e)
+            except Exception:
+                pass
             error_msg = str(e) or repr(e)
             
             # 检查是否是代理配置错误
