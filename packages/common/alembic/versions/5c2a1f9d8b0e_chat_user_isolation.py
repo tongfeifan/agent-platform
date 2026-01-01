@@ -76,18 +76,22 @@ def upgrade() -> None:
         if not _column_exists("chat_threads", "user_id"):
             batch_op.add_column(sa.Column("user_id", sa.String(length=255), nullable=True))
 
-        if not _index_exists("chat_threads", "ix_chat_threads_user_id"):
-            batch_op.create_index("ix_chat_threads_user_id", ["user_id"], unique=False)
-
-        # Replace uniqueness scope: (agent_id, thread_id, mode) -> (agent_id, user_id, thread_id, mode)
-        if _index_exists("chat_threads", "ix_chat_threads_agent_thread_mode"):
-            batch_op.drop_index("ix_chat_threads_agent_thread_mode")
+        # Create the new composite index first. MySQL/InnoDB may require an index starting
+        # with the FK column(s) (e.g. chat_threads.agent_id) before allowing other indexes
+        # to be dropped.
         if not _index_exists("chat_threads", "ix_chat_threads_agent_user_thread_mode"):
             batch_op.create_index(
                 "ix_chat_threads_agent_user_thread_mode",
                 ["agent_id", "user_id", "thread_id", "mode"],
                 unique=True,
             )
+
+        if not _index_exists("chat_threads", "ix_chat_threads_user_id"):
+            batch_op.create_index("ix_chat_threads_user_id", ["user_id"], unique=False)
+
+        # Replace uniqueness scope: (agent_id, thread_id, mode) -> (agent_id, user_id, thread_id, mode)
+        if _index_exists("chat_threads", "ix_chat_threads_agent_thread_mode"):
+            batch_op.drop_index("ix_chat_threads_agent_thread_mode")
 
     # chat_messages
     with op.batch_alter_table("chat_messages", schema=None) as batch_op:
