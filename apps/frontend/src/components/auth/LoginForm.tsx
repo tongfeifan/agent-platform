@@ -112,10 +112,18 @@ export const LoginForm = () => {
     }
 
     setIsPending(true);
+    let phase:
+      | 'verify_code'
+      | 'signin'
+      | 'signup'
+      | 'get_access_token'
+      | 'set_access_token'
+      | 'done' = 'verify_code';
     try {
       const formattedPhone = formatPhoneNumber(values.phone_number);
 
       // 先验证验证码，获取 verification_token
+      phase = 'verify_code';
       const verificationTokenRes = await auth.verify({
         verification_id: verificationId,
         verification_code: values.verification_code,
@@ -123,11 +131,13 @@ export const LoginForm = () => {
 
       // 已注册：登录；未注册：注册（注册成功会自动登录）
       if (verificationInfoRef.current?.is_user) {
+        phase = 'signin';
         await auth.signIn({
           username: formattedPhone,
           verification_token: verificationTokenRes.verification_token,
         });
       } else {
+        phase = 'signup';
         await auth.signUp({
           phone_number: formattedPhone,
           verification_code: values.verification_code,
@@ -137,19 +147,29 @@ export const LoginForm = () => {
       }
 
       // 获取 accessToken
+      phase = 'get_access_token';
       const { accessToken } = await auth.getAccessToken();
       if (accessToken) {
+        phase = 'set_access_token';
         login(accessToken);
         message.success(verificationInfoRef.current?.is_user ? '登录成功' : '注册成功');
         loginSuccessRef.current = true;
+        phase = 'done';
+      } else {
+        throw new Error('CloudBase accessToken missing after auth flow');
       }
     } catch (error: unknown) {
       handleError(error, '操作失败，请检查验证码', {
         feature: 'auth',
         action: verificationInfoRef.current?.is_user ? 'signin' : 'signup',
         extras: {
+          phase,
           is_user: Boolean(verificationInfoRef.current?.is_user),
           has_access_token: false,
+          has_verification_id: Boolean(verificationId),
+          requested_phone_digits_match:
+            Boolean(requestedPhoneDigits) &&
+            (values.phone_number ?? '').replace(/\D/g, '').slice(-11) === requestedPhoneDigits,
         },
       });
     } finally {

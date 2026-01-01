@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Input, Modal, Segmented, Space, Tooltip, Typography } from 'antd';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Button, Input, Modal, Segmented, Space, Spin, Tooltip, Typography } from 'antd';
 import { ExpandOutlined } from '@ant-design/icons';
 
-import { MarkdownEditor } from '@ant-design/md-editor';
 import type { MarkdownEditorInstance } from '@ant-design/md-editor/dist/MarkdownEditor/types';
 
 const { Text } = Typography;
+
+const LazyMarkdownEditor = lazy(async () => {
+  const mod = await import('@ant-design/md-editor');
+  return { default: mod.MarkdownEditor };
+});
 
 export interface ZoomMarkdownEditorProps {
   value?: string;
@@ -31,7 +35,7 @@ export const ZoomMarkdownEditor = ({
   hideMdEditorBottomSpacer = true,
 }: ZoomMarkdownEditorProps) => {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<'visual' | 'source'>('visual');
+  const [mode, setMode] = useState<'visual' | 'source'>('source');
   const currentValue = value ?? '';
   const lastEmittedValueRef = useRef(currentValue);
   const inlineEditorRef = useRef<MarkdownEditorInstance | null>(null);
@@ -183,14 +187,22 @@ export const ZoomMarkdownEditor = ({
             style={{ height: '100%', border: 0, resize: 'none' }}
           />
         ) : (
-          <MarkdownEditor
-            initValue={currentValue}
-            editorRef={inlineEditorRef}
-            onChange={(next) => handleChange(next)}
-            readonly={disabled}
-            textAreaProps={hideMdEditorBottomSpacer ? { enable: true } : undefined}
-            height="100%"
-          />
+          <Suspense
+            fallback={
+              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Spin />
+              </div>
+            }
+          >
+            <LazyMarkdownEditor
+              initValue={currentValue}
+              editorRef={inlineEditorRef}
+              onChange={(next) => handleChange(next)}
+              readonly={disabled}
+              textAreaProps={hideMdEditorBottomSpacer ? { enable: true } : undefined}
+              height="100%"
+            />
+          </Suspense>
         )}
       </div>
 
@@ -220,14 +232,22 @@ export const ZoomMarkdownEditor = ({
               style={{ height: '100%', resize: 'none' }}
             />
           ) : (
-            <MarkdownEditor
-              initValue={currentValue}
-              editorRef={modalEditorRef}
-              onChange={(next) => handleChange(next)}
-              readonly={disabled}
-              textAreaProps={hideMdEditorBottomSpacer ? { enable: true } : undefined}
-              height="100%"
-            />
+            <Suspense
+              fallback={
+                <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Spin />
+                </div>
+              }
+            >
+              <LazyMarkdownEditor
+                initValue={currentValue}
+                editorRef={modalEditorRef}
+                onChange={(next) => handleChange(next)}
+                readonly={disabled}
+                textAreaProps={hideMdEditorBottomSpacer ? { enable: true } : undefined}
+                height="100%"
+              />
+            </Suspense>
           )}
         </div>
       </Modal>

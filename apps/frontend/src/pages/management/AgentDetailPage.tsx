@@ -8,12 +8,10 @@ import {
   MoreOutlined,
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { useAgent, useAgents } from '../../hooks/useAgents';
 import { useWorkspace } from '../../contexts/workspaceContextStore';
 import { usePermissions } from '../../hooks/usePermissions';
-import { AgentConfigEditor } from '../../components/agent/AgentConfigEditor';
-import AgentChatV3 from '../../components/agent/AgentChatV3';
 import { AgentEditModal } from '../../components/agent/AgentEditModal';
 import { useAgentDeleteConfirm } from '../../components/agent/AgentDeleteConfirm';
 import { PermissionGuard } from '../../components/permissions/PermissionGuard';
@@ -24,6 +22,13 @@ import { useDebugThread } from '../../hooks/useDebugThread';
 import { usePublishVersionSuggestion } from '../../hooks/usePublishVersionSuggestion';
 
 const { Title } = Typography;
+
+const AgentConfigEditor = lazy(async () => {
+  const mod = await import('../../components/agent/AgentConfigEditor');
+  return { default: mod.AgentConfigEditor };
+});
+
+const AgentChatV3 = lazy(() => import('../../components/agent/AgentChatV3'));
 
 export const AgentDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -207,7 +212,17 @@ export const AgentDetailPage = () => {
       >
         {/* Left Column - Config Form */}
         <Col xs={24} lg={14} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-          {agentId && <AgentConfigEditor key={agentId} agentId={agentId} />}
+          {agentId && (
+            <Suspense
+              fallback={
+                <div style={{ textAlign: 'center', padding: '24px' }}>
+                  <Spin />
+                </div>
+              }
+            >
+              <AgentConfigEditor key={agentId} agentId={agentId} />
+            </Suspense>
+          )}
         </Col>
 
         {/* Right Column - Chat Debug Area */}
@@ -216,13 +231,21 @@ export const AgentDetailPage = () => {
             <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
               {debugThreadId && (
                 <div style={{ flex: 1, minHeight: 0 }}>
-                  <AgentChatV3
-                    key={`${agentId}-${debugThreadId}`}
-                    agentId={agentId}
-                    mode="debug"
-                    threadId={debugThreadId}
-                    onNewThread={newDebugThread}
-                  />
+                  <Suspense
+                    fallback={
+                      <div style={{ textAlign: 'center', padding: '24px' }}>
+                        <Spin />
+                      </div>
+                    }
+                  >
+                    <AgentChatV3
+                      key={`${agentId}-${debugThreadId}`}
+                      agentId={agentId}
+                      mode="debug"
+                      threadId={debugThreadId}
+                      onNewThread={newDebugThread}
+                    />
+                  </Suspense>
                 </div>
               )}
             </div>

@@ -1,15 +1,16 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Layout, Spin, Typography, Button, Input, Modal, Space, Tooltip, message, Drawer, Grid } from 'antd';
 import { ArrowLeftOutlined, ShareAltOutlined, CopyOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChatThreadSidebar } from '../../components/chat/ChatThreadSidebar';
-import AgentChatV3 from '../../components/agent/AgentChatV3';
 import { getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey, useGetPublishedAgentDetailApiRuntimeAgentsAgentIdGet } from '../../api/runtime/agents/agents';
 
 const { Content, Header, Sider } = Layout;
 const { Title } = Typography;
 const { useBreakpoint } = Grid;
+
+const AgentChatV3 = lazy(() => import('../../components/agent/AgentChatV3'));
 
 export const AgentChatPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -180,14 +181,22 @@ export const AgentChatPage: React.FC = () => {
         
         <Content style={{ position: 'relative', overflow: 'hidden' }}>
           {currentThreadId && (
-            <AgentChatV3
-              key={`${agent.id}-${currentThreadId}`}
-              agentId={agent.id}
-              threadId={currentThreadId}
-              mode={chatMode}
-              onMessageSuccess={refreshThreads}
-              onNewThread={handleNewThread}
-            />
+            <Suspense
+              fallback={
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
+                  <Spin size="large" />
+                </div>
+              }
+            >
+              <AgentChatV3
+                key={`${agent.id}-${currentThreadId}`}
+                agentId={agent.id}
+                threadId={currentThreadId}
+                mode={chatMode}
+                onMessageSuccess={refreshThreads}
+                onNewThread={handleNewThread}
+              />
+            </Suspense>
           )}
         </Content>
       </Layout>
