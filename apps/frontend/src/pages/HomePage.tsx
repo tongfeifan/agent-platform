@@ -60,82 +60,88 @@ export const HomePage = () => {
             </div>
             <div>
                 {isAuthenticated ? (
-                    <Button type="text" icon={<DashboardOutlined />} onClick={() => navigate('/management')}>
+                    <Button className="home-console-entry" type="text" icon={<DashboardOutlined />} onClick={() => navigate('/management')}>
                         进入控制台
                     </Button>
-                ) : (
+                ) : !isAuthenticated ? (
                     <Button type="text" icon={<LoginOutlined />} onClick={() => navigate('/login', { state: { from: location } })}>
                         登录
                     </Button>
-                )}
+                ) : null}
             </div>
         </Header>
 
         <Content style={{ marginTop: 64 }}>
+	            <style>{`
+	                @keyframes bounce {
+	                    0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+	                    40% {transform: translateY(-10px);}
+	                    60% {transform: translateY(-5px);}
+	                }
+	                @media (max-width: 767px) {
+	                    .home-hero { display: none !important; }
+	                    .home-console-entry { display: none !important; }
+	                }
+	            `}</style>
             {/* Hero Section - 80vh */}
-            <div style={{ 
-                height: 'calc(80vh - 64px)', 
-                display: 'flex', 
-                flexDirection: 'column', 
-                justifyContent: 'center', 
-                alignItems: 'center',
-                background: 'linear-gradient(180deg, #fff 0%, #f0f2f5 100%)',
-                textAlign: 'center',
-                padding: '0 24px',
-                position: 'relative'
-            }}>
-                <div style={{ maxWidth: 800 }}>
-                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
-                        <img
-                            src="/vite.svg"
-                            alt="墨鱼搭"
-                            width={84}
-                            height={84}
-                            style={{ display: 'block' }}
-                        />
+            <div
+                className="home-hero"
+                style={{ 
+                    height: 'calc(80vh - 64px)', 
+                    display: 'flex', 
+                    flexDirection: 'column', 
+                    justifyContent: 'center', 
+                    alignItems: 'center',
+                    background: 'linear-gradient(180deg, #fff 0%, #f0f2f5 100%)',
+                    textAlign: 'center',
+                    padding: '0 24px',
+                    position: 'relative'
+                }}>
+                    <div style={{ maxWidth: 800 }}>
+                        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+                            <img
+                                src="/vite.svg"
+                                alt="墨鱼搭"
+                                width={84}
+                                height={84}
+                                style={{ display: 'block' }}
+                            />
+                        </div>
+                        <Title level={1} style={{ fontSize: '3rem', marginBottom: 24 }}>
+                            “每个人，都值得拥有一个'专属智能体助手'”
+                        </Title>
+                        <Text type="secondary" style={{ fontSize: '1.2rem', display: 'block', marginBottom: 48 }}>
+                            拒绝代码，拒绝复杂，拒绝运维。你的专属智能体助手，三分钟上线，摸鱼从此开始。
+                        </Text>
+                        <Button 
+                            type="primary" 
+                            size="large" 
+                            shape="round"
+                            icon={<PlusOutlined />} 
+                            style={{ height: 56, padding: '0 48px', fontSize: 18 }}
+                            onClick={handleCreateClick}
+                        >
+                            {isAuthenticated ? '创建我的智能体' : '立即开始'}
+                        </Button>
                     </div>
-                    <Title level={1} style={{ fontSize: '3rem', marginBottom: 24 }}>
-                        “每个人，都值得拥有一个'专属智能体助手'”
-                    </Title>
-                    <Text type="secondary" style={{ fontSize: '1.2rem', display: 'block', marginBottom: 48 }}>
-                        拒绝代码，拒绝复杂，拒绝运维。你的专属智能体助手，三分钟上线，摸鱼从此开始。
-                    </Text>
-                    <Button 
-                        type="primary" 
-                        size="large" 
-                        shape="round"
-                        icon={<PlusOutlined />} 
-                        style={{ height: 56, padding: '0 48px', fontSize: 18 }}
-                        onClick={handleCreateClick}
+                    
+                    <div 
+                        style={{ 
+                            position: 'absolute', 
+                            bottom: 40, 
+                            cursor: 'pointer',
+                            animation: 'bounce 2s infinite'
+                        }}
+                        onClick={scrollToAgents}
                     >
-                        {isAuthenticated ? '创建我的智能体' : '立即开始'}
-                    </Button>
-                </div>
-                
-                <div 
-                    style={{ 
-                        position: 'absolute', 
-                        bottom: 40, 
-                        cursor: 'pointer',
-                        animation: 'bounce 2s infinite'
-                    }}
-                    onClick={scrollToAgents}
-                >
-                    <div style={{ marginBottom: 8, color: '#888' }}>发现更多</div>
-                    <ArrowDownOutlined style={{ fontSize: 24, color: '#888' }} />
-                </div>
-                <style>{`
-                    @keyframes bounce {
-                        0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
-                        40% {transform: translateY(-10px);}
-                        60% {transform: translateY(-5px);}
-                    }
-                `}</style>
-            </div>
+	                        <div style={{ marginBottom: 8, color: '#888' }}>发现更多</div>
+	                        <ArrowDownOutlined style={{ fontSize: 24, color: '#888' }} />
+	                    </div>
+	                </div>
 
-            {/* Agents List Section */}
-            <div ref={agentsRef} style={{ padding: '64px 24px', background: '#f0f2f5', minHeight: '60vh' }}>
-                <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+	            {/* Agents List Section */}
+	            <div ref={agentsRef} style={{ padding: '64px 24px', background: '#f0f2f5', minHeight: '60vh' }}>
+	                <div style={{ maxWidth: 1200, margin: '0 auto' }}>
                     <Title level={3} style={{ marginBottom: 32, textAlign: 'center' }}>
                         精选智能体
                     </Title>
