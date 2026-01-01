@@ -1,4 +1,4 @@
-from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, Index
+from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String
 from sqlalchemy.orm import relationship
 from datetime import datetime, timezone
 
@@ -11,8 +11,9 @@ class ChatThread(BaseModel):
     __tablename__ = "chat_threads"
     __table_args__ = (
         Index(
-            "ix_chat_threads_agent_thread_mode",
+            "ix_chat_threads_agent_user_thread_mode",
             "agent_id",
+            "user_id",
             "thread_id",
             "mode",
             unique=True,
@@ -20,6 +21,8 @@ class ChatThread(BaseModel):
     )
 
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False)
+    # CloudBase uid（runtime-service 的 request.state.user_id）
+    user_id = Column(String(255), nullable=True, index=True)
     thread_id = Column(String(255), nullable=False, index=True)
     title = Column(String(255), nullable=True)  # 可选的标题（默认用第一条消息）
     mode = Column(String(20), nullable=False, default="published")

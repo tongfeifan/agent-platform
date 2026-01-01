@@ -10,7 +10,9 @@ class ChatMessage(BaseModel):
     __tablename__ = "chat_messages"
 
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False)
-    thread_id = Column(String(255), nullable=False)  # 会话 ID，通常是 user_id
+    # CloudBase uid（runtime-service 的 request.state.user_id）
+    user_id = Column(String(255), nullable=True, index=True)
+    thread_id = Column(String(255), nullable=False)  # 会话 ID（客户端生成）
     role = Column(String(50), nullable=False)  # "user" 或 "assistant"
     content = Column(JSON, nullable=False)  # {"text": "...", "execution_steps": [...]}
     mode = Column(String(20), nullable=False, default="debug")  # "debug" 或 "published" - 运行模式
@@ -24,5 +26,12 @@ class ChatMessage(BaseModel):
     __table_args__ = (
         Index("ix_chat_messages_agent_thread", "agent_id", "thread_id"),
         Index("ix_chat_messages_agent_thread_mode", "agent_id", "thread_id", "mode"),
+        Index("ix_chat_messages_agent_user_thread", "agent_id", "user_id", "thread_id"),
+        Index(
+            "ix_chat_messages_agent_user_thread_mode",
+            "agent_id",
+            "user_id",
+            "thread_id",
+            "mode",
+        ),
     )
-

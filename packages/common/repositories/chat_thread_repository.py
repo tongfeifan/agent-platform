@@ -13,12 +13,18 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
         super().__init__(ChatThread, db)
 
     def get_by_agent(
-        self, agent_id: int, mode: str = "published", skip: int = 0, limit: int = 100
+        self,
+        agent_id: int,
+        user_id: str,
+        mode: str = "published",
+        skip: int = 0,
+        limit: int = 100,
     ) -> List[ChatThread]:
         """获取指定智能体的所有会话列表
         
         Args:
             agent_id: Agent ID
+            user_id: 用户 ID（CloudBase uid）
             mode: 运行模式 ("debug" 或 "published")
             skip: 跳过数量
             limit: 限制数量
@@ -27,6 +33,7 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
             self.db.query(self.model)
             .filter(
                 self.model.agent_id == agent_id,
+                self.model.user_id == user_id,
                 self.model.mode == mode,
             )
             .order_by(self.model.last_message_at.desc())
@@ -36,13 +43,14 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
         )
 
     def get_by_thread_id(
-        self, agent_id: int, thread_id: str, mode: str = "published"
+        self, agent_id: int, user_id: str, thread_id: str, mode: str = "published"
     ) -> Optional[ChatThread]:
         """根据 thread_id 获取会话记录"""
         return (
             self.db.query(self.model)
             .filter(
                 self.model.agent_id == agent_id,
+                self.model.user_id == user_id,
                 self.model.thread_id == thread_id,
                 self.model.mode == mode,
             )
@@ -50,18 +58,24 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
         )
 
     def create_or_update(
-        self, agent_id: int, thread_id: str, mode: str = "published", title: Optional[str] = None
+        self,
+        agent_id: int,
+        user_id: str,
+        thread_id: str,
+        mode: str = "published",
+        title: Optional[str] = None,
     ) -> ChatThread:
         """创建或更新会话记录
         
         如果记录不存在则创建，如果存在且提供了 title 则更新。
         """
-        thread = self.get_by_thread_id(agent_id, thread_id, mode)
+        thread = self.get_by_thread_id(agent_id, user_id, thread_id, mode)
         
         now = datetime.now(timezone.utc)
         if not thread:
             thread = self.create(
                 agent_id=agent_id,
+                user_id=user_id,
                 thread_id=thread_id,
                 mode=mode,
                 title=title or "新对话",
@@ -76,10 +90,14 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
         return thread
 
     def update_last_message(
-        self, agent_id: int, thread_id: str, mode: str = "published"
+        self,
+        agent_id: int,
+        user_id: str,
+        thread_id: str,
+        mode: str = "published",
     ) -> Optional[ChatThread]:
         """更新最后消息时间和计数"""
-        thread = self.get_by_thread_id(agent_id, thread_id, mode)
+        thread = self.get_by_thread_id(agent_id, user_id, thread_id, mode)
         if thread:
             now = datetime.now(timezone.utc)
             thread.last_message_at = now
@@ -88,12 +106,15 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
             self.db.refresh(thread)
         return thread
 
-    def delete_thread(self, agent_id: int, thread_id: str, mode: str = "published") -> bool:
+    def delete_thread(
+        self, agent_id: int, user_id: str, thread_id: str, mode: str = "published"
+    ) -> bool:
         """删除会话及其关联的消息"""
         thread = (
             self.db.query(self.model)
             .filter(
                 self.model.agent_id == agent_id,
+                self.model.user_id == user_id,
                 self.model.thread_id == thread_id,
                 self.model.mode == mode,
             )

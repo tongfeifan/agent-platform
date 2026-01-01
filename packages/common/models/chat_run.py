@@ -14,6 +14,8 @@ class ChatRun(BaseModel):
     __tablename__ = "chat_runs"
 
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False, index=True)
+    # CloudBase uid（runtime-service 的 request.state.user_id）
+    user_id = Column(String(255), nullable=True, index=True)
     thread_id = Column(String(255), nullable=False, index=True)
     mode = Column(String(20), nullable=False, default="published", index=True)
 

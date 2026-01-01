@@ -16,6 +16,7 @@ class ChatRunRepository(BaseRepository[ChatRun]):
     def create_run(
         self,
         agent_id: int,
+        user_id: str,
         thread_id: str,
         user_message: str,
         mode: str = "published",
@@ -23,6 +24,7 @@ class ChatRunRepository(BaseRepository[ChatRun]):
         now = datetime.now(timezone.utc)
         return self.create(
             agent_id=agent_id,
+            user_id=user_id,
             thread_id=thread_id,
             user_message=user_message,
             mode=mode,
@@ -53,4 +55,3 @@ class ChatRunRepository(BaseRepository[ChatRun]):
         self.db.commit()
         self.db.refresh(run)
         return run
-

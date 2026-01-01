@@ -45,16 +45,28 @@ def test_chat_threads_thread_id_unique_per_agent_mode(db_session: Session) -> No
     )
 
     repo = ChatThreadRepository(db_session)
+    user_a = "u-a"
+    user_b = "u-b"
 
     # Same thread_id across different agents should be allowed.
-    repo.create_or_update(agent_id=agent_1.id, thread_id="shared-thread", mode="published")
-    repo.create_or_update(agent_id=agent_2.id, thread_id="shared-thread", mode="published")
+    repo.create_or_update(agent_id=agent_1.id, user_id=user_a, thread_id="shared-thread", mode="published")
+    repo.create_or_update(agent_id=agent_2.id, user_id=user_a, thread_id="shared-thread", mode="published")
 
     # Same thread_id within the same agent but different mode should be allowed.
-    repo.create_or_update(agent_id=agent_1.id, thread_id="shared-by-mode", mode="published")
-    repo.create_or_update(agent_id=agent_1.id, thread_id="shared-by-mode", mode="debug")
+    repo.create_or_update(agent_id=agent_1.id, user_id=user_a, thread_id="shared-by-mode", mode="published")
+    repo.create_or_update(agent_id=agent_1.id, user_id=user_a, thread_id="shared-by-mode", mode="debug")
+
+    # Same thread_id within the same agent/mode but different users should be allowed.
+    repo.create_or_update(agent_id=agent_1.id, user_id=user_a, thread_id="shared-by-user", mode="published")
+    repo.create_or_update(agent_id=agent_1.id, user_id=user_b, thread_id="shared-by-user", mode="published")
 
     # But within the same (agent_id, thread_id, mode) it should remain unique.
     with pytest.raises(IntegrityError):
-        repo.create(agent_id=agent_1.id, thread_id="shared-thread", mode="published", title="dup")
+        repo.create(
+            agent_id=agent_1.id,
+            user_id=user_a,
+            thread_id="shared-thread",
+            mode="published",
+            title="dup",
+        )
     db_session.rollback()

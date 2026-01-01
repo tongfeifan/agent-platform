@@ -40,9 +40,10 @@ def test_chat_run_create_and_stream_events(app, db_session, test_agent, monkeypa
         return None
 
     monkeypatch.setattr("api.routers.agents.start_chat_run", _noop_start_chat_run)
+    # Make uid == token for easy multi-user testing.
     monkeypatch.setattr(
         "api.middleware.verify_access_token",
-        lambda _: type("CloudBaseUserInfoStub", (), {"uid": "u1"})(),
+        lambda token: type("CloudBaseUserInfoStub", (), {"uid": token})(),
     )
 
     client = _authed_client(app)
@@ -50,7 +51,7 @@ def test_chat_run_create_and_stream_events(app, db_session, test_agent, monkeypa
     resp = client.post(
         f"/api/runtime/agents/{test_agent.id}/chat/runs",
         json={"thread_id": "t1", "message": "hello", "mode": "published"},
-        headers={"Authorization": "Bearer test-token"},
+        headers={"Authorization": "Bearer u1"},
     )
     assert resp.status_code == 200
     run_id = resp.json()["run_id"]
@@ -69,7 +70,7 @@ def test_chat_run_create_and_stream_events(app, db_session, test_agent, monkeypa
     with client.stream(
         "GET",
         f"/api/runtime/chat/runs/{run_id}/events?after_id=0&max_seconds=5",
-        headers={"Authorization": "Bearer test-token"},
+        headers={"Authorization": "Bearer u1"},
     ) as r:
         assert r.status_code == 200
         body = "".join(list(r.iter_text()))
@@ -81,17 +82,24 @@ def test_chat_run_create_and_stream_events(app, db_session, test_agent, monkeypa
     assert 'data: {"id": 2, "text": "b"}' in body
     assert "data: " + json.dumps({"done": True}) in body
 
+    # Different users should not be able to access this run.
+    forbidden = client.get(
+        f"/api/runtime/chat/runs/{run_id}/events?after_id=0&max_seconds=5",
+        headers={"Authorization": "Bearer u2"},
+    )
+    assert forbidden.status_code == 404
+
 
 def test_chat_run_stream_resume_after_id(app, db_session, monkeypatch):
     monkeypatch.setattr(
         "api.middleware.verify_access_token",
-        lambda _: type("CloudBaseUserInfoStub", (), {"uid": "u1"})(),
+        lambda token: type("CloudBaseUserInfoStub", (), {"uid": token})(),
     )
 
     client = _authed_client(app)
 
     run_repo = ChatRunRepository(db_session)
-    run = run_repo.create_run(agent_id=1, thread_id="t1", user_message="hi", mode="published")
+    run = run_repo.create_run(agent_id=1, user_id="u1", thread_id="t1", user_message="hi", mode="published")
 
     event_repo = ChatRunEventRepository(db_session)
     e1 = event_repo.append_event(run.id, {"id": 1, "text": "a"})
@@ -101,7 +109,7 @@ def test_chat_run_stream_resume_after_id(app, db_session, monkeypatch):
     with client.stream(
         "GET",
         f"/api/runtime/chat/runs/{run.id}/events?after_id={e1.id}&max_seconds=5",
-        headers={"Authorization": "Bearer test-token"},
+        headers={"Authorization": "Bearer u1"},
     ) as r:
         assert r.status_code == 200
         body = "".join(list(r.iter_text()))
@@ -113,19 +121,19 @@ def test_chat_run_stream_resume_after_id(app, db_session, monkeypatch):
 def test_chat_run_stream_terminal_without_events_emits_done(app, db_session, monkeypatch):
     monkeypatch.setattr(
         "api.middleware.verify_access_token",
-        lambda _: type("CloudBaseUserInfoStub", (), {"uid": "u1"})(),
+        lambda token: type("CloudBaseUserInfoStub", (), {"uid": token})(),
     )
 
     client = _authed_client(app)
 
     run_repo = ChatRunRepository(db_session)
-    run = run_repo.create_run(agent_id=1, thread_id="t1", user_message="hi", mode="published")
+    run = run_repo.create_run(agent_id=1, user_id="u1", thread_id="t1", user_message="hi", mode="published")
     run_repo.mark_completed(run.id)
 
     with client.stream(
         "GET",
         f"/api/runtime/chat/runs/{run.id}/events?after_id=0&max_seconds=5",
-        headers={"Authorization": "Bearer test-token"},
+        headers={"Authorization": "Bearer u1"},
     ) as r:
         assert r.status_code == 200
         body = "".join(list(r.iter_text()))

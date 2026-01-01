@@ -2,7 +2,7 @@ import asyncio
 import json
 import time
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -57,6 +57,7 @@ async def get_published_agent_detail(
 async def chat_agent(
     agent_id: int,
     chat_request: ChatRequest,
+    request: Request,
     db: Session = Depends(get_db),
 ) -> StreamingResponse:
     """与智能体聊天（流式响应，适配 antdesign/x）
@@ -66,6 +67,7 @@ async def chat_agent(
     - "debug": 使用当前编辑态的配置（用于调试未发布的 agent）
     """
     service = AgentRuntimeService(db)
+    user_id = getattr(request.state, "user_id", None)
 
     # 获取消息内容、thread_id 和 mode
     message = chat_request.get_message()
@@ -87,7 +89,13 @@ async def chat_agent(
     async def generate_stream():
         """生成 SSE 流式响应（适配 antdesign/x）"""
         try:
-            async for chunk in service.chat_agent_stream(agent_id, message, thread_id, mode=mode):
+            async for chunk in service.chat_agent_stream(
+                agent_id,
+                message,
+                thread_id,
+                mode=mode,
+                user_id=user_id,
+            ):
                 # 格式化为 SSE 格式：id:1\ndata: {json}\n\n
                 chunk_id = chunk.get("id", 0)
                 yield f"id:{chunk_id}\ndata: {json.dumps(chunk)}\n\n"
@@ -115,6 +123,7 @@ async def chat_agent(
 async def create_chat_run(
     agent_id: int,
     chat_request: ChatRequest,
+    request: Request,
     db: Session = Depends(get_db),
 ) -> ChatRunCreateResponse:
     """创建可续传的聊天运行（用于网关强制 60s 断开的场景）
@@ -136,9 +145,17 @@ async def create_chat_run(
             detail="thread_id is required",
         )
 
+    user_id = getattr(request.state, "user_id", None)
+    if not user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+        )
+
     run_repo = ChatRunRepository(db)
     run = run_repo.create_run(
         agent_id=agent_id,
+        user_id=user_id,
         thread_id=thread_id,
         user_message=message,
         mode=mode,
@@ -152,6 +169,7 @@ async def create_chat_run(
 @router.get("/chat/runs/{run_id}/events")
 async def stream_chat_run_events(
     run_id: int,
+    request: Request,
     after_id: int = Query(0, ge=0, description="从该事件 ID 之后开始续传"),
     max_seconds: int = Query(55, ge=5, le=55, description="单次连接最长持续时间（避免被网关强制断开）"),
     db: Session = Depends(get_db),
@@ -159,6 +177,17 @@ async def stream_chat_run_events(
     """以 SSE 形式流式返回 run 的事件（支持断开续传）"""
     event_repo = ChatRunEventRepository(db)
     run_repo = ChatRunRepository(db)
+    user_id = getattr(request.state, "user_id", None)
+    if not user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+        )
+
+    run = run_repo.get(run_id)
+    if not run or run.user_id != user_id:
+        # Don't leak existence across users.
+        raise HTTPException(status_code=404, detail="Run not found")
 
     async def generate_stream():
         cursor = after_id
@@ -176,7 +205,7 @@ async def stream_chat_run_events(
                 continue
 
             run = run_repo.get(run_id)
-            if not run:
+            if not run or run.user_id != user_id:
                 err = {"error": {"type": "NotFound", "message": "run_id not found"}, "done": True}
                 yield f"id:{cursor}\ndata: {json.dumps(err)}\n\n"
                 return
@@ -214,6 +243,7 @@ async def get_chat_history(
     agent_id: int,
     thread_id: str = Query(..., description="会话 ID"),
     mode: str = Query("debug", description="运行模式：debug=调试模式，published=发布模式"),
+    request: Request = None,
     db: Session = Depends(get_db),
 ) -> ChatHistoryResponse:
     """获取聊天历史
@@ -223,6 +253,12 @@ async def get_chat_history(
     - "published": 获取发布模式的聊天记录
     """
     service = AgentRuntimeService(db)
+    user_id = getattr(request.state, "user_id", None) if request else None
+    if not user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+        )
     
     if not thread_id:
         raise HTTPException(
@@ -236,7 +272,7 @@ async def get_chat_history(
             detail="mode must be 'debug' or 'published'",
         )
     
-    messages_data = await service.get_chat_history(agent_id, thread_id, mode=mode)
+    messages_data = await service.get_chat_history(agent_id, user_id, thread_id, mode=mode)
     
     # 将字典列表转换为 ChatMessage 对象列表
     messages = [ChatMessage(**msg) for msg in messages_data]
@@ -250,11 +286,18 @@ async def get_agent_threads(
     mode: str = Query("published", description="运行模式：debug=调试模式，published=发布模式"),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=100),
+    request: Request = None,
     db: Session = Depends(get_db),
 ) -> ThreadListResponse:
     """获取智能体的会话列表"""
     thread_repo = ChatThreadRepository(db)
-    threads = thread_repo.get_by_agent(agent_id, mode=mode, skip=skip, limit=limit)
+    user_id = getattr(request.state, "user_id", None) if request else None
+    if not user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+        )
+    threads = thread_repo.get_by_agent(agent_id, user_id, mode=mode, skip=skip, limit=limit)
     
     return ThreadListResponse(
         threads=[

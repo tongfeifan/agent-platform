@@ -44,6 +44,7 @@ class ChatService:
         message: str,
         thread_id: str,
         mode: str = "published",
+        user_id: str | None = None,
     ) -> AsyncGenerator[dict[str, Any], None]:
         """与智能体聊天（流式响应）
         
@@ -59,8 +60,11 @@ class ChatService:
         # 1. 获取 Agent 实体
         agent = self.agent_executor.get_agent(agent_id)
         
+        if not user_id:
+            raise ValueError("user_id is required for chat")
+
         # 2. 保存用户消息到数据库
-        self.chat_message_repo.create_user_message(agent_id, thread_id, message, mode=mode)
+        self.chat_message_repo.create_user_message(agent_id, user_id, thread_id, message, mode=mode)
         
         # 3. 加载完整配置
         full_config = self.agent_executor.load_agent_config(agent, mode=mode)
@@ -130,6 +134,7 @@ class ChatService:
                     )
                     self.chat_message_repo.create_assistant_message(
                         agent_id=agent_id,
+                        user_id=user_id,
                         thread_id=thread_id,
                         content=content,
                         mode=mode,
@@ -144,6 +149,7 @@ class ChatService:
     async def get_chat_history(
         self,
         agent_id: int,
+        user_id: str,
         thread_id: str,
         mode: str = "debug",
     ) -> list[dict[str, Any]]:
@@ -161,7 +167,7 @@ class ChatService:
         self.agent_executor.get_agent(agent_id)
         
         # 从数据库查询指定模式的聊天记录
-        messages = self.chat_message_repo.get_by_thread_id(agent_id, thread_id, mode=mode)
+        messages = self.chat_message_repo.get_by_thread_id(agent_id, user_id, thread_id, mode=mode)
         
         # 转换为前端格式
         return [

@@ -118,6 +118,7 @@ async def start_chat_run(run_id: int) -> None:
                 message=run.user_message,
                 thread_id=run.thread_id,
                 mode=run.mode,
+                user_id=run.user_id,
             ):
                 if isinstance(chunk, dict) and chunk.get("error"):
                     had_error = True
