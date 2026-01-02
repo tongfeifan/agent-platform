@@ -85,6 +85,7 @@ export const LoginForm = () => {
       verificationInfoRef.current = null;
       setIsUser(null);
       setRequestedPhoneDigits(null);
+      form.setFieldsValue({ verification_code: '' });
       const verification = await auth.getVerification({
         phone_number: formattedPhone,
       });
@@ -246,17 +247,21 @@ export const LoginForm = () => {
       <Form.Item
         label="验证码"
         name="verification_code"
+        getValueFromEvent={(event) => (event?.target?.value ?? '').replace(/\D/g, '')}
         rules={[
           { required: true, message: '请输入验证码' },
           { pattern: /^\d{6}$/, message: '请输入6位数字验证码' },
         ]}
       >
-        <Input.OTP
-          length={6}
+        <Input
+          placeholder="请输入6位验证码"
           inputMode="numeric"
-          formatter={(str) => str.replace(/\D/g, '')}
-          styles={{ input: { width: 40 } }}
-          style={{ margin: '0 auto', width: 'fit-content' }}
+          autoComplete="one-time-code"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          maxLength={6}
+          style={{ margin: '0 auto', textAlign: 'center', letterSpacing: '0.35em' }}
         />
       </Form.Item>
 
