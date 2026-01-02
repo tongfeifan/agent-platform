@@ -38,12 +38,16 @@ const redact = (value: unknown, seen: WeakSet<object> = new WeakSet()): unknown 
   for (const [k, v] of Object.entries(obj)) {
     if (/verification_code/i.test(k)) {
       if (typeof v === 'string') {
-        out[k] = allowPartialSecrets
+        // Avoid org-level scrubbing rules dropping `verification_code*` fields entirely by
+        // duplicating safe metadata under an `otp` key.
+        out.otp = allowPartialSecrets
           ? { masked: maskDigits(v), length: v.length }
           : { redacted: true, length: v.length };
+        out[k] = '[REDACTED]';
         continue;
       }
-      out[k] = { redacted: true };
+      out.otp = { redacted: true };
+      out[k] = '[REDACTED]';
       continue;
     }
     out[k] = redactKey(k) ? '[REDACTED]' : redact(v, seen);

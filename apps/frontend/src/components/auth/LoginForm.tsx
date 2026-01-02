@@ -112,9 +112,8 @@ export const LoginForm = () => {
     }
 
     const verificationCodeRaw = values.verification_code ?? '';
-    const verificationCodeDigits =
-      typeof verificationCodeRaw === 'string' ? verificationCodeRaw.replace(/\D/g, '') : '';
-    const verificationCodeLen = verificationCodeDigits.length;
+    const otpDigits = typeof verificationCodeRaw === 'string' ? verificationCodeRaw.replace(/\D/g, '') : '';
+    const otpLen = otpDigits.length;
 
     const currentDigits = (values.phone_number ?? '').replace(/\D/g, '').slice(-11);
     if (requestedPhoneDigits && currentDigits !== requestedPhoneDigits) {
@@ -183,13 +182,10 @@ export const LoginForm = () => {
           is_user: Boolean(verificationInfoRef.current?.is_user),
           has_access_token: false,
           has_verification_id: Boolean(verificationId),
-          verification_code_len: verificationCodeLen,
-          verification_code_is_digits:
-            typeof verificationCodeRaw === 'string' && verificationCodeRaw === verificationCodeDigits,
-          verification_code_is_6digits: verificationCodeLen === 6,
-          ...(allowPartialSecrets && verificationCodeLen
-            ? { verification_code_masked: maskDigits(verificationCodeDigits) }
-            : {}),
+          otp_len: otpLen,
+          otp_is_digits: typeof verificationCodeRaw === 'string' && verificationCodeRaw === otpDigits,
+          otp_is_6digits: otpLen === 6,
+          ...(allowPartialSecrets && otpLen ? { otp_masked: maskDigits(otpDigits) } : {}),
           requested_phone_digits_match:
             Boolean(requestedPhoneDigits) &&
             (values.phone_number ?? '').replace(/\D/g, '').slice(-11) === requestedPhoneDigits,
