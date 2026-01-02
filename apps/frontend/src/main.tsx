@@ -13,6 +13,9 @@ if (sentryDsn) {
   const environment = import.meta.env.VITE_SENTRY_ENVIRONMENT
   const release = import.meta.env.VITE_SENTRY_RELEASE
   const debug = import.meta.env.VITE_SENTRY_DEBUG === 'true'
+  const enableLogs = !['0', 'false', 'no', 'off'].includes(
+    String(import.meta.env.VITE_SENTRY_ENABLE_LOGS ?? 'true').trim().toLowerCase(),
+  )
 
   const traceTargets: Array<string | RegExp> = [/^\/api\//]
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL
@@ -23,7 +26,7 @@ if (sentryDsn) {
   Sentry.init({
     dsn: sentryDsn,
     sendDefaultPii: false,
-    enableLogs: import.meta.env.MODE !== 'production',
+    enableLogs,
     tracesSampleRate,
     environment,
     release,

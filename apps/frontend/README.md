@@ -33,6 +33,8 @@ npm run build
 - 开发服务器端口：3000
 - API 代理：`/api` 请求会代理到 `http://localhost:8000`
 - 配置文件：`vite.config.ts`
+- 环境变量：`apps/frontend/.env`（示例见 `apps/frontend/.env.example`）
+  - Sentry（可选）：`VITE_SENTRY_DSN` / `VITE_SENTRY_ENABLE_LOGS`
 
 ## 项目结构
 

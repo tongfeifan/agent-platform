@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from api.dependencies import get_db
 from api.middleware import AuthMiddleware
 from api.routers.agents import router as agents_router
+from packages.common.auth.user_mapping import get_or_create_user_by_cloudbase
 from packages.common.repositories.chat_message_repository import ChatMessageRepository
 
 
@@ -29,8 +30,10 @@ def test_threads_and_history_are_isolated_by_user(app, db_session, test_agent, m
     )
 
     repo = ChatMessageRepository(db_session)
-    repo.create_user_message(test_agent.id, "u1", "t1", "hello-u1", mode="published")
-    repo.create_user_message(test_agent.id, "u2", "t2", "hello-u2", mode="published")
+    u1 = get_or_create_user_by_cloudbase(db_session, cloudbase_uid="u1")
+    u2 = get_or_create_user_by_cloudbase(db_session, cloudbase_uid="u2")
+    repo.create_user_message(test_agent.id, u1.id, "t1", "hello-u1", mode="published")
+    repo.create_user_message(test_agent.id, u2.id, "t2", "hello-u2", mode="published")
 
     client = TestClient(app)
 
@@ -55,40 +58,3 @@ def test_threads_and_history_are_isolated_by_user(app, db_session, test_agent, m
     )
     assert h.status_code == 200
     assert h.json()["messages"] == []
-
-
-def test_history_can_claim_unowned_messages(app, db_session, test_agent, monkeypatch):
-    # Make uid == token for easy testing.
-    monkeypatch.setattr(
-        "api.middleware.verify_access_token",
-        lambda token: type("CloudBaseUserInfoStub", (), {"uid": token})(),
-    )
-
-    repo = ChatMessageRepository(db_session)
-    # Simulate legacy/abnormal rows written without user_id.
-    repo.create(
-        agent_id=test_agent.id,
-        user_id=None,
-        thread_id="t-unowned",
-        role="user",
-        content={"text": "hello-unowned"},
-        mode="debug",
-        thread_id_fk=None,
-    )
-
-    client = TestClient(app)
-
-    r = client.get(
-        f"/api/runtime/agents/{test_agent.id}/chathistory?mode=debug&thread_id=t-unowned",
-        headers={"Authorization": "Bearer u1"},
-    )
-    assert r.status_code == 200
-    assert r.json()["messages"] == [{"role": "user", "content": {"text": "hello-unowned"}}]
-
-    # After claim, other users should not see it.
-    r2 = client.get(
-        f"/api/runtime/agents/{test_agent.id}/chathistory?mode=debug&thread_id=t-unowned",
-        headers={"Authorization": "Bearer u2"},
-    )
-    assert r2.status_code == 200
-    assert r2.json()["messages"] == []

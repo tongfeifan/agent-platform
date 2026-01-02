@@ -21,8 +21,10 @@ class ChatThread(BaseModel):
     )
 
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False)
-    # CloudBase uid（runtime-service 的 request.state.user_id）
-    user_id = Column(String(255), nullable=True, index=True)
+    # internal user id
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    # CloudBase uid（仅用于调试/追踪，不作为关联键）
+    cloudbase_uid = Column(String(255), nullable=True, index=True)
     thread_id = Column(String(255), nullable=False, index=True)
     title = Column(String(255), nullable=True)  # 可选的标题（默认用第一条消息）
     mode = Column(String(20), nullable=False, default="published")

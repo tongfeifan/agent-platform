@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from api.dependencies import get_db
 from api.middleware import AuthMiddleware
 from api.routers.agents import router as agents_router
+from packages.common.auth.user_mapping import get_or_create_user_by_cloudbase
 from packages.common.repositories.chat_run_event_repository import ChatRunEventRepository
 from packages.common.repositories.chat_run_repository import ChatRunRepository
 
@@ -99,7 +100,8 @@ def test_chat_run_stream_resume_after_id(app, db_session, monkeypatch):
     client = _authed_client(app)
 
     run_repo = ChatRunRepository(db_session)
-    run = run_repo.create_run(agent_id=1, user_id="u1", thread_id="t1", user_message="hi", mode="published")
+    user = get_or_create_user_by_cloudbase(db_session, cloudbase_uid="u1")
+    run = run_repo.create_run(agent_id=1, user_id=user.id, thread_id="t1", user_message="hi", mode="published")
 
     event_repo = ChatRunEventRepository(db_session)
     e1 = event_repo.append_event(run.id, {"id": 1, "text": "a"})
@@ -127,7 +129,8 @@ def test_chat_run_stream_terminal_without_events_emits_done(app, db_session, mon
     client = _authed_client(app)
 
     run_repo = ChatRunRepository(db_session)
-    run = run_repo.create_run(agent_id=1, user_id="u1", thread_id="t1", user_message="hi", mode="published")
+    user = get_or_create_user_by_cloudbase(db_session, cloudbase_uid="u1")
+    run = run_repo.create_run(agent_id=1, user_id=user.id, thread_id="t1", user_message="hi", mode="published")
     run_repo.mark_completed(run.id)
 
     with client.stream(

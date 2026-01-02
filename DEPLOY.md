@@ -23,6 +23,7 @@
    - `DATABASE_URL`: MySQL 连接字符串
    - `JWT_SECRET_KEY`: JWT 密钥
    - `JWT_ALGORITHM`: HS256
+   - （可选）Sentry：`SENTRY_DSN_MANAGEMENT`（或统一用 `SENTRY_DSN`）+ `SENTRY_ENABLE_LOGS=true`
 7. 点击"创建并部署"
 
 ### 2. 部署 Runtime Service
@@ -32,7 +33,7 @@
 - 服务路径：`/api/runtime`
 - Dockerfile 路径：`apps/services/runtime-service/Dockerfile`
 - 容器端口：`8001`
-- 环境变量：`DATABASE_URL` 等
+- 环境变量：`DATABASE_URL` 等（可选 Sentry：`SENTRY_DSN_RUNTIME`/`SENTRY_DSN` + `SENTRY_ENABLE_LOGS=true`）
 
 ### 3. 部署前端
 
@@ -41,6 +42,8 @@
 3. 先构建前端：
    ```bash
    cd apps/frontend
+   # 可选：在构建时注入 Sentry（示例见 apps/frontend/.env.example）
+   # VITE_SENTRY_DSN=... VITE_SENTRY_ENABLE_LOGS=true npm run build
    npm install
    npm run build
    ```
@@ -79,4 +82,3 @@ cloudbase hosting deploy dist -e cloud1-7g8clj4m983cac84
 2. **环境变量**：两个服务必须使用相同的 `DATABASE_URL`
 3. **CORS 配置**：Runtime Service 的 CORS 需要配置为生产域名
 4. **服务路径**：确保服务路径配置正确（`/api/management` 和 `/api/runtime`）
-

@@ -24,6 +24,7 @@ def init_sentry_from_env(*, dsn_env_vars: tuple[str, ...]) -> bool:
     environment = os.getenv("SENTRY_ENVIRONMENT", "").strip() or None
     release = os.getenv("SENTRY_RELEASE", "").strip() or None
     debug = os.getenv("SENTRY_DEBUG", "false").strip().lower() in {"1", "true", "yes", "y", "on"}
+    enable_logs = os.getenv("SENTRY_ENABLE_LOGS", "false").strip().lower() in {"1", "true", "yes", "y", "on"}
 
     def _parse_rate(name: str, default: float) -> float:
         raw = os.getenv(name, "").strip()
@@ -45,6 +46,7 @@ def init_sentry_from_env(*, dsn_env_vars: tuple[str, ...]) -> bool:
         debug=debug,
         traces_sample_rate=traces_sample_rate,
         profiles_sample_rate=profiles_sample_rate,
+        enable_logs=enable_logs,
     )
     return True
 

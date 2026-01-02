@@ -10,8 +10,10 @@ class ChatMessage(BaseModel):
     __tablename__ = "chat_messages"
 
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False)
-    # CloudBase uid（runtime-service 的 request.state.user_id）
-    user_id = Column(String(255), nullable=True, index=True)
+    # internal user id
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    # CloudBase uid（仅用于调试/追踪，不作为关联键）
+    cloudbase_uid = Column(String(255), nullable=True, index=True)
     thread_id = Column(String(255), nullable=False)  # 会话 ID（客户端生成）
     role = Column(String(50), nullable=False)  # "user" 或 "assistant"
     content = Column(JSON, nullable=False)  # {"text": "...", "execution_steps": [...]}

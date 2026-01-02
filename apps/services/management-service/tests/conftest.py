@@ -15,6 +15,10 @@ from packages.common.models.user import User
 from packages.common.models.workspace import Workspace
 from packages.common.models.agent import Agent
 from packages.common.models.workspace_member import WorkspaceMember
+from packages.common.models.chat_message import ChatMessage
+from packages.common.models.chat_thread import ChatThread
+from packages.common.models.chat_run import ChatRun
+from packages.common.models.chat_run_event import ChatRunEvent
 
 
 @pytest.fixture(scope="function")
@@ -40,4 +44,3 @@ def db_session() -> Session:
         session.close()
         Base.metadata.drop_all(bind=test_engine)
         test_engine.dispose()
-

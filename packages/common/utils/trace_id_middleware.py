@@ -20,8 +20,13 @@ class TraceIdMiddleware(BaseHTTPMiddleware):
             trace_id = uuid.uuid4().hex
 
         request.state.trace_id = trace_id
+        try:
+            import sentry_sdk
+
+            sentry_sdk.set_tag("trace_id", trace_id)
+        except Exception:
+            pass
 
         response = await call_next(request)
         response.headers.setdefault(_TRACE_HEADER, trace_id)
         return response
-

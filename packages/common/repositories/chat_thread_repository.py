@@ -15,7 +15,7 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
     def get_by_agent(
         self,
         agent_id: int,
-        user_id: str,
+        user_id: int,
         mode: str = "published",
         skip: int = 0,
         limit: int = 100,
@@ -24,7 +24,7 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
         
         Args:
             agent_id: Agent ID
-            user_id: 用户 ID（CloudBase uid）
+            user_id: 用户 ID（internal users.id）
             mode: 运行模式 ("debug" 或 "published")
             skip: 跳过数量
             limit: 限制数量
@@ -43,7 +43,7 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
         )
 
     def get_by_thread_id(
-        self, agent_id: int, user_id: str, thread_id: str, mode: str = "published"
+        self, agent_id: int, user_id: int, thread_id: str, mode: str = "published"
     ) -> Optional[ChatThread]:
         """根据 thread_id 获取会话记录"""
         return (
@@ -57,32 +57,10 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
             .first()
         )
 
-    def claim_unowned_thread(
-        self,
-        agent_id: int,
-        user_id: str,
-        thread_id: str,
-        mode: str = "published",
-    ) -> int:
-        """将 user_id 为空的 thread 归属到指定用户（用于兼容历史数据）"""
-        q = (
-            self.db.query(self.model)
-            .filter(
-                self.model.agent_id == agent_id,
-                self.model.thread_id == thread_id,
-                self.model.mode == mode,
-                self.model.user_id.is_(None),
-            )
-        )
-        updated = q.update({self.model.user_id: user_id}, synchronize_session=False)
-        if updated:
-            self.db.commit()
-        return int(updated or 0)
-
     def create_or_update(
         self,
         agent_id: int,
-        user_id: str,
+        user_id: int,
         thread_id: str,
         mode: str = "published",
         title: Optional[str] = None,
@@ -114,7 +92,7 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
     def update_last_message(
         self,
         agent_id: int,
-        user_id: str,
+        user_id: int,
         thread_id: str,
         mode: str = "published",
     ) -> Optional[ChatThread]:
@@ -129,7 +107,7 @@ class ChatThreadRepository(BaseRepository[ChatThread]):
         return thread
 
     def delete_thread(
-        self, agent_id: int, user_id: str, thread_id: str, mode: str = "published"
+        self, agent_id: int, user_id: int, thread_id: str, mode: str = "published"
     ) -> bool:
         """删除会话及其关联的消息"""
         thread = (

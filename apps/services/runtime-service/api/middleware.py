@@ -77,6 +77,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
             )
 
         request.state.cloudbase_uid = cloudbase_user_info.uid
+        request.state.cloudbase_phone_number = getattr(cloudbase_user_info, "phone_number", None)
+        request.state.cloudbase_nick_name = getattr(cloudbase_user_info, "nick_name", None)
         return await call_next(request)
 
 

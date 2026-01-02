@@ -16,7 +16,7 @@ class ChatRunRepository(BaseRepository[ChatRun]):
     def create_run(
         self,
         agent_id: int,
-        user_id: str,
+        user_id: int,
         thread_id: str,
         user_message: str,
         mode: str = "published",

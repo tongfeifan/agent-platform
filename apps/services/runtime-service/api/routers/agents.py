@@ -21,6 +21,7 @@ from services.chat_run_worker import start_chat_run
 from packages.common.repositories.chat_thread_repository import ChatThreadRepository
 from packages.common.repositories.chat_run_repository import ChatRunRepository
 from packages.common.repositories.chat_run_event_repository import ChatRunEventRepository
+from packages.common.auth.user_mapping import get_or_create_user_by_cloudbase
 
 router = APIRouter()
 
@@ -68,6 +69,8 @@ async def chat_agent(
     """
     service = AgentRuntimeService(db)
     cloudbase_uid = getattr(request.state, "cloudbase_uid", None)
+    phone_number = getattr(request.state, "cloudbase_phone_number", None)
+    nick_name = getattr(request.state, "cloudbase_nick_name", None)
     trace_id = getattr(request.state, "trace_id", None)
 
     # 获取消息内容、thread_id 和 mode
@@ -87,6 +90,18 @@ async def chat_agent(
             detail="thread_id is required",
         )
 
+    if not cloudbase_uid:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+        )
+    user = get_or_create_user_by_cloudbase(
+        db,
+        cloudbase_uid=cloudbase_uid,
+        phone_number=phone_number,
+        nick_name=nick_name,
+    )
+
     async def generate_stream():
         """生成 SSE 流式响应（适配 antdesign/x）"""
         try:
@@ -95,7 +110,7 @@ async def chat_agent(
                 message,
                 thread_id,
                 mode=mode,
-                user_id=cloudbase_uid,
+                user_id=user.id,
             ):
                 # 格式化为 SSE 格式：id:1\ndata: {json}\n\n
                 chunk_id = chunk.get("id", 0)
@@ -160,16 +175,24 @@ async def create_chat_run(
         )
 
     cloudbase_uid = getattr(request.state, "cloudbase_uid", None)
+    phone_number = getattr(request.state, "cloudbase_phone_number", None)
+    nick_name = getattr(request.state, "cloudbase_nick_name", None)
     if not cloudbase_uid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated",
         )
 
+    user = get_or_create_user_by_cloudbase(
+        db,
+        cloudbase_uid=cloudbase_uid,
+        phone_number=phone_number,
+        nick_name=nick_name,
+    )
     run_repo = ChatRunRepository(db)
     run = run_repo.create_run(
         agent_id=agent_id,
-        user_id=cloudbase_uid,
+        user_id=user.id,
         thread_id=thread_id,
         user_message=message,
         mode=mode,
@@ -192,14 +215,22 @@ async def stream_chat_run_events(
     event_repo = ChatRunEventRepository(db)
     run_repo = ChatRunRepository(db)
     cloudbase_uid = getattr(request.state, "cloudbase_uid", None)
+    phone_number = getattr(request.state, "cloudbase_phone_number", None)
+    nick_name = getattr(request.state, "cloudbase_nick_name", None)
     if not cloudbase_uid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated",
         )
 
+    user = get_or_create_user_by_cloudbase(
+        db,
+        cloudbase_uid=cloudbase_uid,
+        phone_number=phone_number,
+        nick_name=nick_name,
+    )
     run = run_repo.get(run_id)
-    if not run or run.user_id != cloudbase_uid:
+    if not run or run.user_id != user.id:
         # Don't leak existence across users.
         raise HTTPException(status_code=404, detail="Run not found")
 
@@ -219,7 +250,7 @@ async def stream_chat_run_events(
                 continue
 
             run = run_repo.get(run_id)
-            if not run or run.user_id != cloudbase_uid:
+            if not run or run.user_id != user.id:
                 err = {"error": {"type": "NotFound", "message": "run_id not found"}, "done": True}
                 yield f"id:{cursor}\ndata: {json.dumps(err)}\n\n"
                 return
@@ -268,6 +299,8 @@ async def get_chat_history(
     """
     service = AgentRuntimeService(db)
     cloudbase_uid = getattr(request.state, "cloudbase_uid", None) if request else None
+    phone_number = getattr(request.state, "cloudbase_phone_number", None) if request else None
+    nick_name = getattr(request.state, "cloudbase_nick_name", None) if request else None
     if not cloudbase_uid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -286,7 +319,13 @@ async def get_chat_history(
             detail="mode must be 'debug' or 'published'",
         )
     
-    messages_data = await service.get_chat_history(agent_id, cloudbase_uid, thread_id, mode=mode)
+    user = get_or_create_user_by_cloudbase(
+        db,
+        cloudbase_uid=cloudbase_uid,
+        phone_number=phone_number,
+        nick_name=nick_name,
+    )
+    messages_data = await service.get_chat_history(agent_id, user.id, thread_id, mode=mode)
     
     # 将字典列表转换为 ChatMessage 对象列表
     messages = [ChatMessage(**msg) for msg in messages_data]
@@ -306,12 +345,20 @@ async def get_agent_threads(
     """获取智能体的会话列表"""
     thread_repo = ChatThreadRepository(db)
     cloudbase_uid = getattr(request.state, "cloudbase_uid", None) if request else None
+    phone_number = getattr(request.state, "cloudbase_phone_number", None) if request else None
+    nick_name = getattr(request.state, "cloudbase_nick_name", None) if request else None
     if not cloudbase_uid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated",
         )
-    threads = thread_repo.get_by_agent(agent_id, cloudbase_uid, mode=mode, skip=skip, limit=limit)
+    user = get_or_create_user_by_cloudbase(
+        db,
+        cloudbase_uid=cloudbase_uid,
+        phone_number=phone_number,
+        nick_name=nick_name,
+    )
+    threads = thread_repo.get_by_agent(agent_id, user.id, mode=mode, skip=skip, limit=limit)
     
     return ThreadListResponse(
         threads=[

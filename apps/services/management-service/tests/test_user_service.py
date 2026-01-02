@@ -149,3 +149,35 @@ class TestUserService:
         user = service.get_user_by_id(999)
 
         assert user is None
+
+    def test_get_or_create_user_by_cloudbase_uid_creates_user_with_phone(self, db_session: Session):
+        service = UserService(db_session)
+
+        user = service.get_or_create_user_by_cloudbase_uid(
+            cloudbase_uid="uid_1",
+            phone_number="+86 138-0013-8000",
+            nick_name="User A",
+        )
+
+        assert user.id is not None
+        assert user.cloudbase_uid == "uid_1"
+        assert user.phone_number == "8613800138000"
+
+    def test_get_or_create_user_by_cloudbase_uid_reuses_user_by_phone_when_uid_changes(self, db_session: Session):
+        service = UserService(db_session)
+
+        user1 = service.get_or_create_user_by_cloudbase_uid(
+            cloudbase_uid="uid_old",
+            phone_number="+86 138-0013-8000",
+            nick_name="User A",
+        )
+
+        user2 = service.get_or_create_user_by_cloudbase_uid(
+            cloudbase_uid="uid_new",
+            phone_number="(+86) 13800138000",
+            nick_name="User A",
+        )
+
+        assert user2.id == user1.id
+        assert user2.cloudbase_uid == "uid_new"
+        assert db_session.query(User).count() == 1

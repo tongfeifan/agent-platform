@@ -17,7 +17,7 @@ class ChatMessageRepository(BaseRepository[ChatMessage]):
     def get_by_thread_id(
         self,
         agent_id: int,
-        user_id: str,
+        user_id: int,
         thread_id: str,
         mode: str = "debug",
         skip: int = 0,
@@ -27,7 +27,7 @@ class ChatMessageRepository(BaseRepository[ChatMessage]):
         
         Args:
             agent_id: Agent ID
-            user_id: 用户 ID（CloudBase uid）
+            user_id: 用户 ID（internal users.id）
             thread_id: 会话 ID
             mode: 运行模式 ("debug" 或 "published")
             skip: 跳过数量
@@ -47,44 +47,18 @@ class ChatMessageRepository(BaseRepository[ChatMessage]):
             .all()
         )
 
-    def claim_unowned_messages(
-        self,
-        agent_id: int,
-        user_id: str,
-        thread_id: str,
-        mode: str = "debug",
-    ) -> int:
-        """将 user_id 为空的历史消息归属到指定用户（用于兼容历史数据）"""
-        q = (
-            self.db.query(self.model)
-            .filter(
-                self.model.agent_id == agent_id,
-                self.model.thread_id == thread_id,
-                self.model.mode == mode,
-                self.model.user_id.is_(None),
-            )
-        )
-        updated = q.update({self.model.user_id: user_id}, synchronize_session=False)
-        if updated:
-            self.db.commit()
-        return int(updated or 0)
-
     def create_user_message(
-        self, agent_id: int, user_id: str, thread_id: str, text: str, mode: str = "debug"
+        self, agent_id: int, user_id: int, thread_id: str, text: str, mode: str = "debug"
     ) -> ChatMessage:
         """创建用户消息
         
         Args:
             agent_id: Agent ID
-            user_id: 用户 ID（CloudBase uid）
+            user_id: 用户 ID（internal users.id）
             thread_id: 会话 ID
             text: 消息文本
             mode: 运行模式 ("debug" 或 "published")
         """
-        # 兼容历史数据：如果该 thread 存在 user_id 为空的记录，先归属到当前用户，确保刷新后能加载到历史记录
-        self.thread_repo.claim_unowned_thread(agent_id, user_id, thread_id, mode)
-        self.claim_unowned_messages(agent_id, user_id, thread_id, mode)
-
         # 1. 确保 thread 存在
         thread = self.thread_repo.get_by_thread_id(agent_id, user_id, thread_id, mode)
         if not thread:
@@ -110,7 +84,7 @@ class ChatMessageRepository(BaseRepository[ChatMessage]):
     def create_assistant_message(
         self,
         agent_id: int,
-        user_id: str,
+        user_id: int,
         thread_id: str,
         content: dict[str, Any],
         mode: str = "debug",
@@ -119,7 +93,7 @@ class ChatMessageRepository(BaseRepository[ChatMessage]):
         
         Args:
             agent_id: Agent ID
-            user_id: 用户 ID（CloudBase uid）
+            user_id: 用户 ID（internal users.id）
             thread_id: 会话 ID
             content: 消息内容
             mode: 运行模式 ("debug" 或 "published")
