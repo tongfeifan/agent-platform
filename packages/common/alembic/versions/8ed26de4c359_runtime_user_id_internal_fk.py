@@ -74,6 +74,12 @@ def upgrade() -> None:
 
     # chat_threads
     if not _column_exists("chat_threads", "cloudbase_uid"):
+        # MySQL/InnoDB requires an index on FK columns. In this schema, `chat_threads.agent_id` could
+        # have been backed only by the composite index `ix_chat_threads_agent_user_thread_mode`.
+        # Create a dedicated index first so we can safely drop/replace the composite index.
+        if not _index_exists("chat_threads", "ix_chat_threads_agent_id"):
+            op.create_index("ix_chat_threads_agent_id", "chat_threads", ["agent_id"], unique=False)
+
         thread_comp_idx_exists = _index_exists("chat_threads", "ix_chat_threads_agent_user_thread_mode")
         thread_user_idx_exists = _index_exists("chat_threads", "ix_chat_threads_user_id")
         with op.batch_alter_table("chat_threads", schema=None) as batch_op:
