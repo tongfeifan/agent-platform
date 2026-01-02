@@ -76,11 +76,17 @@ const sanitizeFingerprintPart = (value: string) => {
 
 const extractErrorTelemetry = (error: unknown): Record<string, unknown> => {
   if (error instanceof Error) {
+    const ownProps: Record<string, unknown> = {};
+    for (const key of Object.keys(error as unknown as Record<string, unknown>)) {
+      if (key === 'name' || key === 'message' || key === 'stack') continue;
+      ownProps[key] = redact((error as unknown as Record<string, unknown>)[key]);
+    }
     return {
       kind: 'Error',
       name: error.name,
       message: error.message,
       stack: error.stack,
+      ...(Object.keys(ownProps).length ? { props: ownProps } : {}),
       ...(asRecord((error as unknown as { cause?: unknown }).cause)
         ? { cause: redact((error as unknown as { cause?: unknown }).cause) }
         : {}),
@@ -100,12 +106,15 @@ const extractErrorTelemetry = (error: unknown): Record<string, unknown> => {
     (typeof obj.errMsg === 'string' && obj.errMsg.trim() ? obj.errMsg : undefined) ??
     (typeof obj.errmsg === 'string' && obj.errmsg.trim() ? obj.errmsg : undefined) ??
     (typeof obj.errorMessage === 'string' && obj.errorMessage.trim() ? obj.errorMessage : undefined) ??
-    (typeof obj.error_message === 'string' && obj.error_message.trim() ? obj.error_message : undefined);
+    (typeof obj.error_message === 'string' && obj.error_message.trim() ? obj.error_message : undefined) ??
+    (typeof obj.error_description === 'string' && obj.error_description.trim() ? obj.error_description : undefined) ??
+    (typeof obj.errorDescription === 'string' && obj.errorDescription.trim() ? obj.errorDescription : undefined);
   if (msg) telemetry.message = msg;
 
   const code =
     (typeof obj.code === 'string' || typeof obj.code === 'number' ? obj.code : undefined) ??
     (typeof obj.errCode === 'string' || typeof obj.errCode === 'number' ? obj.errCode : undefined) ??
+    (typeof obj.errcode === 'string' || typeof obj.errcode === 'number' ? obj.errcode : undefined) ??
     (typeof obj.errorCode === 'string' || typeof obj.errorCode === 'number' ? obj.errorCode : undefined);
   if (code !== undefined) telemetry.code = code;
 
@@ -165,7 +174,10 @@ export const extractErrorMessage = (error: unknown): string => {
     const errorMessage = obj.errorMessage ?? obj.error_message;
     if (typeof errorMessage === 'string' && errorMessage.trim()) return errorMessage;
 
-    const code = obj.code ?? obj.errCode ?? obj.errorCode;
+    const errorDescription = obj.error_description ?? obj.errorDescription;
+    if (typeof errorDescription === 'string' && errorDescription.trim()) return errorDescription;
+
+    const code = obj.code ?? obj.errCode ?? obj.errcode ?? obj.errorCode;
     if ((typeof code === 'string' || typeof code === 'number') && String(code).trim()) {
       return `错误码：${code}`;
     }

@@ -62,6 +62,17 @@ export const LoginForm = () => {
     return `+86 ${last11}`;
   };
 
+  const allowPartialSecrets = import.meta.env.DEV && import.meta.env.VITE_SENTRY_PARTIAL_SECRETS === 'true';
+
+  const maskDigits = (value: string, keepStart: number = 1, keepEnd: number = 1): string => {
+    const str = value ?? '';
+    const len = str.length;
+    if (len <= keepStart + keepEnd) return '*'.repeat(Math.max(0, len));
+    const start = str.slice(0, keepStart);
+    const end = str.slice(len - keepEnd);
+    return `${start}${'*'.repeat(len - keepStart - keepEnd)}${end}`;
+  };
+
   const handleGetVerificationCode = async (phoneNumber: string) => {
     if (countdown > 0 || isCodePending) return;
     setIsCodePending(true);
@@ -99,6 +110,11 @@ export const LoginForm = () => {
       message.error('请先获取验证码');
       return;
     }
+
+    const verificationCodeRaw = values.verification_code ?? '';
+    const verificationCodeDigits =
+      typeof verificationCodeRaw === 'string' ? verificationCodeRaw.replace(/\D/g, '') : '';
+    const verificationCodeLen = verificationCodeDigits.length;
 
     const currentDigits = (values.phone_number ?? '').replace(/\D/g, '').slice(-11);
     if (requestedPhoneDigits && currentDigits !== requestedPhoneDigits) {
@@ -167,6 +183,13 @@ export const LoginForm = () => {
           is_user: Boolean(verificationInfoRef.current?.is_user),
           has_access_token: false,
           has_verification_id: Boolean(verificationId),
+          verification_code_len: verificationCodeLen,
+          verification_code_is_digits:
+            typeof verificationCodeRaw === 'string' && verificationCodeRaw === verificationCodeDigits,
+          verification_code_is_6digits: verificationCodeLen === 6,
+          ...(allowPartialSecrets && verificationCodeLen
+            ? { verification_code_masked: maskDigits(verificationCodeDigits) }
+            : {}),
           requested_phone_digits_match:
             Boolean(requestedPhoneDigits) &&
             (values.phone_number ?? '').replace(/\D/g, '').slice(-11) === requestedPhoneDigits,

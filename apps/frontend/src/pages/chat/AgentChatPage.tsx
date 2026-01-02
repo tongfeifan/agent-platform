@@ -133,7 +133,11 @@ export const AgentChatPage: React.FC = () => {
       {messageContextHolder}
       {/* 侧边栏：对话列表（大屏展示，小屏用悬浮按钮 + Drawer） */}
       {!isSmallScreen && (
-        <Sider width={280} theme="light" style={{ borderRight: '1px solid #f0f0f0' }}>
+        <Sider
+          width={280}
+          theme="light"
+          style={{ borderRight: '1px solid #f0f0f0', height: '100vh', overflow: 'hidden' }}
+        >
           <ChatThreadSidebar
             agentId={agent.id}
             currentThreadId={currentThreadId}
@@ -145,7 +149,7 @@ export const AgentChatPage: React.FC = () => {
       )}
 
       {/* 主聊天区域 */}
-      <Layout style={{ background: '#fff' }}>
+      <Layout style={{ background: '#fff', minHeight: 0 }}>
         <Header style={{ 
           height: 60, 
           padding: '0 24px', 
@@ -179,7 +183,7 @@ export const AgentChatPage: React.FC = () => {
           </div>
         </Header>
         
-        <Content style={{ position: 'relative', overflow: 'hidden' }}>
+        <Content style={{ position: 'relative', overflow: 'hidden', flex: 1, minHeight: 0, display: 'flex' }}>
           {currentThreadId && (
             <Suspense
               fallback={
@@ -188,14 +192,16 @@ export const AgentChatPage: React.FC = () => {
                 </div>
               }
             >
-              <AgentChatV3
-                key={`${agent.id}-${currentThreadId}`}
-                agentId={agent.id}
-                threadId={currentThreadId}
-                mode={chatMode}
-                onMessageSuccess={refreshThreads}
-                onNewThread={handleNewThread}
-              />
+              <div style={{ flex: 1, minHeight: 0 }}>
+                <AgentChatV3
+                  key={`${agent.id}-${currentThreadId}`}
+                  agentId={agent.id}
+                  threadId={currentThreadId}
+                  mode={chatMode}
+                  onMessageSuccess={refreshThreads}
+                  onNewThread={handleNewThread}
+                />
+              </div>
             </Suspense>
           )}
         </Content>

@@ -1,4 +1,4 @@
-import { Typography, Button, Space, Spin, Row, Col, Dropdown } from 'antd';
+import { Typography, Button, Space, Spin, Row, Col, Dropdown, Grid } from 'antd';
 import type { MenuProps } from 'antd';
 import {
   EditOutlined,
@@ -22,6 +22,7 @@ import { useDebugThread } from '../../hooks/useDebugThread';
 import { usePublishVersionSuggestion } from '../../hooks/usePublishVersionSuggestion';
 
 const { Title } = Typography;
+const { useBreakpoint } = Grid;
 
 const AgentConfigEditor = lazy(async () => {
   const mod = await import('../../components/agent/AgentConfigEditor');
@@ -35,6 +36,8 @@ export const AgentDetailPage = () => {
   const { collapsed } = useSidebar();
   const agentId = id ? parseInt(id, 10) : null;
   const navigate = useNavigate();
+  const screens = useBreakpoint();
+  const isLargeScreen = !!screens.lg;
   const { currentWorkspace } = useWorkspace();
   const { agent, isLoading, refreshAgent } = useAgent(agentId);
   const { canEdit, canDelete, canPublish } = usePermissions(currentWorkspace?.id ?? null);
@@ -208,10 +211,25 @@ export const AgentDetailPage = () => {
           marginTop: 16,
           minHeight: 0,
           display: 'flex',
+          alignItems: 'stretch',
+          flexWrap: isLargeScreen ? 'nowrap' : 'wrap',
+          overflowY: isLargeScreen ? 'hidden' : 'auto',
+          overflowX: 'hidden',
         }}
       >
         {/* Left Column - Config Form */}
-        <Col xs={24} lg={14} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        <Col
+          xs={24}
+          lg={14}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 0,
+            ...(isLargeScreen
+              ? { height: '100%', maxHeight: '100%', overflowY: 'auto', overflowX: 'hidden' }
+              : {}),
+          }}
+        >
           {agentId && (
             <Suspense
               fallback={
@@ -226,7 +244,18 @@ export const AgentDetailPage = () => {
         </Col>
 
         {/* Right Column - Chat Debug Area */}
-        <Col xs={24} lg={10} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        <Col
+          xs={24}
+          lg={10}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 0,
+            ...(isLargeScreen
+              ? { height: '100%', maxHeight: '100%', overflow: 'hidden' }
+              : {}),
+          }}
+        >
           {agentId && (
             <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
               {debugThreadId && (

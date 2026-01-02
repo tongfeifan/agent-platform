@@ -45,10 +45,10 @@ const styles = {
     display: 'flex',
     flexDirection: 'column' as const,
     background: '#ffffff',
+    minHeight: 0,
   },
   chat: {
-    height: 'calc(100vh - 140px)', // keep chat within viewport; adjust as needed for page chrome
-    maxHeight: 'calc(100vh - 140px)',
+    flex: 1,
     width: '100%',
     boxSizing: 'border-box' as const,
     display: 'flex',

@@ -5,6 +5,7 @@ import * as Sentry from '@sentry/react'
 import 'antd/dist/reset.css'
 import './index.css'
 import App from './App.tsx'
+import { installCloudbaseAuthFetchBreadcrumbs } from './utils/sentryCloudbaseFetch'
 
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN
 if (sentryDsn) {
@@ -30,6 +31,8 @@ if (sentryDsn) {
     integrations: browserTracing ? [browserTracing] : undefined,
     tracePropagationTargets: traceTargets,
   })
+
+  installCloudbaseAuthFetchBreadcrumbs()
 }
 
 const queryClient = new QueryClient({

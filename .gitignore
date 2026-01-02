@@ -29,3 +29,5 @@ docs/*/index.html
 ops/.env
 ops/data/
 node_modules
+apps/services/runtime-service/agent_platform.db-shm
+apps/services/runtime-service/agent_platform.db-wal
