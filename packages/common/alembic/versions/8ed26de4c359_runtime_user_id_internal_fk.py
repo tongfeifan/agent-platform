@@ -68,9 +68,30 @@ def _column_exists(table: str, column_name: str) -> bool:
     return False
 
 
+def _drop_leftover_alembic_tmp_tables_for_sqlite() -> None:
+    """Clean up leftover Alembic batch temp tables on SQLite.
+
+    If a previous migration attempt crashed mid-batch, Alembic can leave tables like
+    `_alembic_tmp_<table>` behind. Retrying the migration will then fail with
+    "table _alembic_tmp_<table> already exists".
+    """
+    conn = op.get_bind()
+    if conn.dialect.name != "sqlite":
+        return
+
+    for tmp_table in (
+        "_alembic_tmp_chat_threads",
+        "_alembic_tmp_chat_messages",
+        "_alembic_tmp_chat_runs",
+    ):
+        op.execute(sa.text(f"DROP TABLE IF EXISTS {tmp_table}"))
+
+
 def upgrade() -> None:
     conn = op.get_bind()
     dialect = conn.dialect.name
+
+    _drop_leftover_alembic_tmp_tables_for_sqlite()
 
     # chat_threads
     if not _column_exists("chat_threads", "cloudbase_uid"):
@@ -82,105 +103,204 @@ def upgrade() -> None:
 
         thread_comp_idx_exists = _index_exists("chat_threads", "ix_chat_threads_agent_user_thread_mode")
         thread_user_idx_exists = _index_exists("chat_threads", "ix_chat_threads_user_id")
-        with op.batch_alter_table("chat_threads", schema=None) as batch_op:
-            if thread_comp_idx_exists:
-                batch_op.drop_index("ix_chat_threads_agent_user_thread_mode")
-            if thread_user_idx_exists:
-                batch_op.drop_index("ix_chat_threads_user_id")
+        if dialect == "sqlite":
+            # SQLite batch mode can mishandle "rename column + add new column with old name" in a
+            # single batch (name collision). Split into two batches.
+            with op.batch_alter_table("chat_threads", schema=None) as batch_op:
+                if thread_comp_idx_exists:
+                    batch_op.drop_index("ix_chat_threads_agent_user_thread_mode")
+                if thread_user_idx_exists:
+                    batch_op.drop_index("ix_chat_threads_user_id")
 
-            batch_op.alter_column(
-                "user_id",
-                existing_type=sa.String(length=255),
-                new_column_name="cloudbase_uid",
-                existing_nullable=True,
-            )
+                batch_op.alter_column(
+                    "user_id",
+                    existing_type=sa.String(length=255),
+                    new_column_name="cloudbase_uid",
+                    existing_nullable=True,
+                )
 
-            batch_op.add_column(sa.Column("user_id", sa.Integer(), nullable=True))
-            batch_op.create_foreign_key(
-                "fk_chat_threads_user_id_users",
-                "users",
-                ["user_id"],
-                ["id"],
-                ondelete="CASCADE",
-            )
-            batch_op.create_index("ix_chat_threads_user_id", ["user_id"], unique=False)
-            batch_op.create_index(
-                "ix_chat_threads_agent_user_thread_mode",
-                ["agent_id", "user_id", "thread_id", "mode"],
-                unique=True,
-            )
+            with op.batch_alter_table("chat_threads", schema=None) as batch_op:
+                batch_op.add_column(sa.Column("user_id", sa.Integer(), nullable=True))
+                batch_op.create_foreign_key(
+                    "fk_chat_threads_user_id_users",
+                    "users",
+                    ["user_id"],
+                    ["id"],
+                    ondelete="CASCADE",
+                )
+                batch_op.create_index("ix_chat_threads_user_id", ["user_id"], unique=False)
+                batch_op.create_index(
+                    "ix_chat_threads_agent_user_thread_mode",
+                    ["agent_id", "user_id", "thread_id", "mode"],
+                    unique=True,
+                )
+        else:
+            with op.batch_alter_table("chat_threads", schema=None) as batch_op:
+                if thread_comp_idx_exists:
+                    batch_op.drop_index("ix_chat_threads_agent_user_thread_mode")
+                if thread_user_idx_exists:
+                    batch_op.drop_index("ix_chat_threads_user_id")
+
+                batch_op.alter_column(
+                    "user_id",
+                    existing_type=sa.String(length=255),
+                    new_column_name="cloudbase_uid",
+                    existing_nullable=True,
+                )
+
+                batch_op.add_column(sa.Column("user_id", sa.Integer(), nullable=True))
+                batch_op.create_foreign_key(
+                    "fk_chat_threads_user_id_users",
+                    "users",
+                    ["user_id"],
+                    ["id"],
+                    ondelete="CASCADE",
+                )
+                batch_op.create_index("ix_chat_threads_user_id", ["user_id"], unique=False)
+                batch_op.create_index(
+                    "ix_chat_threads_agent_user_thread_mode",
+                    ["agent_id", "user_id", "thread_id", "mode"],
+                    unique=True,
+                )
 
     # chat_messages
     if not _column_exists("chat_messages", "cloudbase_uid"):
         msg_user_idx_exists = _index_exists("chat_messages", "ix_chat_messages_user_id")
         msg_agent_user_thread_idx_exists = _index_exists("chat_messages", "ix_chat_messages_agent_user_thread")
         msg_agent_user_thread_mode_idx_exists = _index_exists("chat_messages", "ix_chat_messages_agent_user_thread_mode")
-        with op.batch_alter_table("chat_messages", schema=None) as batch_op:
-            if msg_user_idx_exists:
-                batch_op.drop_index("ix_chat_messages_user_id")
-            if msg_agent_user_thread_idx_exists:
-                batch_op.drop_index("ix_chat_messages_agent_user_thread")
-            if msg_agent_user_thread_mode_idx_exists:
-                batch_op.drop_index("ix_chat_messages_agent_user_thread_mode")
+        if dialect == "sqlite":
+            with op.batch_alter_table("chat_messages", schema=None) as batch_op:
+                if msg_user_idx_exists:
+                    batch_op.drop_index("ix_chat_messages_user_id")
+                if msg_agent_user_thread_idx_exists:
+                    batch_op.drop_index("ix_chat_messages_agent_user_thread")
+                if msg_agent_user_thread_mode_idx_exists:
+                    batch_op.drop_index("ix_chat_messages_agent_user_thread_mode")
 
-            batch_op.alter_column(
-                "user_id",
-                existing_type=sa.String(length=255),
-                new_column_name="cloudbase_uid",
-                existing_nullable=True,
-            )
+                batch_op.alter_column(
+                    "user_id",
+                    existing_type=sa.String(length=255),
+                    new_column_name="cloudbase_uid",
+                    existing_nullable=True,
+                )
 
-            batch_op.add_column(sa.Column("user_id", sa.Integer(), nullable=True))
-            batch_op.create_foreign_key(
-                "fk_chat_messages_user_id_users",
-                "users",
-                ["user_id"],
-                ["id"],
-                ondelete="CASCADE",
-            )
-            batch_op.create_index("ix_chat_messages_user_id", ["user_id"], unique=False)
-            batch_op.create_index(
-                "ix_chat_messages_agent_user_thread",
-                ["agent_id", "user_id", "thread_id"],
-                unique=False,
-            )
-            batch_op.create_index(
-                "ix_chat_messages_agent_user_thread_mode",
-                ["agent_id", "user_id", "thread_id", "mode"],
-                unique=False,
-            )
+            with op.batch_alter_table("chat_messages", schema=None) as batch_op:
+                batch_op.add_column(sa.Column("user_id", sa.Integer(), nullable=True))
+                batch_op.create_foreign_key(
+                    "fk_chat_messages_user_id_users",
+                    "users",
+                    ["user_id"],
+                    ["id"],
+                    ondelete="CASCADE",
+                )
+                batch_op.create_index("ix_chat_messages_user_id", ["user_id"], unique=False)
+                batch_op.create_index(
+                    "ix_chat_messages_agent_user_thread",
+                    ["agent_id", "user_id", "thread_id"],
+                    unique=False,
+                )
+                batch_op.create_index(
+                    "ix_chat_messages_agent_user_thread_mode",
+                    ["agent_id", "user_id", "thread_id", "mode"],
+                    unique=False,
+                )
+        else:
+            with op.batch_alter_table("chat_messages", schema=None) as batch_op:
+                if msg_user_idx_exists:
+                    batch_op.drop_index("ix_chat_messages_user_id")
+                if msg_agent_user_thread_idx_exists:
+                    batch_op.drop_index("ix_chat_messages_agent_user_thread")
+                if msg_agent_user_thread_mode_idx_exists:
+                    batch_op.drop_index("ix_chat_messages_agent_user_thread_mode")
+
+                batch_op.alter_column(
+                    "user_id",
+                    existing_type=sa.String(length=255),
+                    new_column_name="cloudbase_uid",
+                    existing_nullable=True,
+                )
+
+                batch_op.add_column(sa.Column("user_id", sa.Integer(), nullable=True))
+                batch_op.create_foreign_key(
+                    "fk_chat_messages_user_id_users",
+                    "users",
+                    ["user_id"],
+                    ["id"],
+                    ondelete="CASCADE",
+                )
+                batch_op.create_index("ix_chat_messages_user_id", ["user_id"], unique=False)
+                batch_op.create_index(
+                    "ix_chat_messages_agent_user_thread",
+                    ["agent_id", "user_id", "thread_id"],
+                    unique=False,
+                )
+                batch_op.create_index(
+                    "ix_chat_messages_agent_user_thread_mode",
+                    ["agent_id", "user_id", "thread_id", "mode"],
+                    unique=False,
+                )
 
     # chat_runs
     if not _column_exists("chat_runs", "cloudbase_uid"):
         run_user_idx_exists = _index_exists("chat_runs", "ix_chat_runs_user_id")
         run_agent_user_thread_mode_idx_exists = _index_exists("chat_runs", "ix_chat_runs_agent_user_thread_mode")
-        with op.batch_alter_table("chat_runs", schema=None) as batch_op:
-            if run_user_idx_exists:
-                batch_op.drop_index("ix_chat_runs_user_id")
-            if run_agent_user_thread_mode_idx_exists:
-                batch_op.drop_index("ix_chat_runs_agent_user_thread_mode")
+        if dialect == "sqlite":
+            with op.batch_alter_table("chat_runs", schema=None) as batch_op:
+                if run_user_idx_exists:
+                    batch_op.drop_index("ix_chat_runs_user_id")
+                if run_agent_user_thread_mode_idx_exists:
+                    batch_op.drop_index("ix_chat_runs_agent_user_thread_mode")
 
-            batch_op.alter_column(
-                "user_id",
-                existing_type=sa.String(length=255),
-                new_column_name="cloudbase_uid",
-                existing_nullable=True,
-            )
+                batch_op.alter_column(
+                    "user_id",
+                    existing_type=sa.String(length=255),
+                    new_column_name="cloudbase_uid",
+                    existing_nullable=True,
+                )
 
-            batch_op.add_column(sa.Column("user_id", sa.Integer(), nullable=True))
-            batch_op.create_foreign_key(
-                "fk_chat_runs_user_id_users",
-                "users",
-                ["user_id"],
-                ["id"],
-                ondelete="CASCADE",
-            )
-            batch_op.create_index("ix_chat_runs_user_id", ["user_id"], unique=False)
-            batch_op.create_index(
-                "ix_chat_runs_agent_user_thread_mode",
-                ["agent_id", "user_id", "thread_id", "mode"],
-                unique=False,
-            )
+            with op.batch_alter_table("chat_runs", schema=None) as batch_op:
+                batch_op.add_column(sa.Column("user_id", sa.Integer(), nullable=True))
+                batch_op.create_foreign_key(
+                    "fk_chat_runs_user_id_users",
+                    "users",
+                    ["user_id"],
+                    ["id"],
+                    ondelete="CASCADE",
+                )
+                batch_op.create_index("ix_chat_runs_user_id", ["user_id"], unique=False)
+                batch_op.create_index(
+                    "ix_chat_runs_agent_user_thread_mode",
+                    ["agent_id", "user_id", "thread_id", "mode"],
+                    unique=False,
+                )
+        else:
+            with op.batch_alter_table("chat_runs", schema=None) as batch_op:
+                if run_user_idx_exists:
+                    batch_op.drop_index("ix_chat_runs_user_id")
+                if run_agent_user_thread_mode_idx_exists:
+                    batch_op.drop_index("ix_chat_runs_agent_user_thread_mode")
+
+                batch_op.alter_column(
+                    "user_id",
+                    existing_type=sa.String(length=255),
+                    new_column_name="cloudbase_uid",
+                    existing_nullable=True,
+                )
+
+                batch_op.add_column(sa.Column("user_id", sa.Integer(), nullable=True))
+                batch_op.create_foreign_key(
+                    "fk_chat_runs_user_id_users",
+                    "users",
+                    ["user_id"],
+                    ["id"],
+                    ondelete="CASCADE",
+                )
+                batch_op.create_index("ix_chat_runs_user_id", ["user_id"], unique=False)
+                batch_op.create_index(
+                    "ix_chat_runs_agent_user_thread_mode",
+                    ["agent_id", "user_id", "thread_id", "mode"],
+                    unique=False,
+                )
 
     # backfill user_id from users.cloudbase_uid
     if dialect == "mysql":
@@ -209,27 +329,30 @@ def upgrade() -> None:
             )
         )
     else:
-        op.execute(
-            sa.text(
-                "UPDATE chat_threads SET user_id = ("
-                "SELECT id FROM users WHERE users.cloudbase_uid = chat_threads.cloudbase_uid"
-                ") WHERE cloudbase_uid IS NOT NULL"
+        if _column_exists("chat_threads", "cloudbase_uid"):
+            op.execute(
+                sa.text(
+                    "UPDATE chat_threads SET user_id = ("
+                    "SELECT id FROM users WHERE users.cloudbase_uid = chat_threads.cloudbase_uid"
+                    ") WHERE cloudbase_uid IS NOT NULL"
+                )
             )
-        )
-        op.execute(
-            sa.text(
-                "UPDATE chat_messages SET user_id = ("
-                "SELECT id FROM users WHERE users.cloudbase_uid = chat_messages.cloudbase_uid"
-                ") WHERE cloudbase_uid IS NOT NULL"
+        if _column_exists("chat_messages", "cloudbase_uid"):
+            op.execute(
+                sa.text(
+                    "UPDATE chat_messages SET user_id = ("
+                    "SELECT id FROM users WHERE users.cloudbase_uid = chat_messages.cloudbase_uid"
+                    ") WHERE cloudbase_uid IS NOT NULL"
+                )
             )
-        )
-        op.execute(
-            sa.text(
-                "UPDATE chat_runs SET user_id = ("
-                "SELECT id FROM users WHERE users.cloudbase_uid = chat_runs.cloudbase_uid"
-                ") WHERE cloudbase_uid IS NOT NULL"
+        if _column_exists("chat_runs", "cloudbase_uid"):
+            op.execute(
+                sa.text(
+                    "UPDATE chat_runs SET user_id = ("
+                    "SELECT id FROM users WHERE users.cloudbase_uid = chat_runs.cloudbase_uid"
+                    ") WHERE cloudbase_uid IS NOT NULL"
+                )
             )
-        )
 
     # Drop unmapped legacy rows (unowned / missing users).
     op.execute(
