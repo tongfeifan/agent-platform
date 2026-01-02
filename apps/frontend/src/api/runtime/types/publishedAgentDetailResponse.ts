@@ -8,6 +8,7 @@
 import type { PublishedAgentDetailResponseDescription } from './publishedAgentDetailResponseDescription';
 import type { PublishedAgentDetailResponseVersion } from './publishedAgentDetailResponseVersion';
 import type { PublishedAgentDetailResponsePublishedAt } from './publishedAgentDetailResponsePublishedAt';
+import type { PublishedAgentAuthor } from './publishedAgentAuthor';
 import type { AgentStatus } from './agentStatus';
 
 /**
@@ -19,6 +20,7 @@ export interface PublishedAgentDetailResponse {
   description?: PublishedAgentDetailResponseDescription;
   version?: PublishedAgentDetailResponseVersion;
   published_at?: PublishedAgentDetailResponsePublishedAt;
+  authors?: PublishedAgentAuthor[];
   created_at: string;
   updated_at: string;
   status: AgentStatus;

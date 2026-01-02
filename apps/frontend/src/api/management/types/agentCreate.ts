@@ -7,6 +7,7 @@
  */
 import type { AgentCreateDescription } from './agentCreateDescription';
 import type { AgentCreateConfig } from './agentCreateConfig';
+import type { AgentCreateAuthorIds } from './agentCreateAuthorIds';
 
 /**
  * 创建智能体请求 Schema
@@ -16,4 +17,5 @@ export interface AgentCreate {
   description?: AgentCreateDescription;
   workspace_id: number;
   config?: AgentCreateConfig;
+  author_ids?: AgentCreateAuthorIds;
 }

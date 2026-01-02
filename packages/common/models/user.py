@@ -1,6 +1,7 @@
 from sqlalchemy import Column, String
 from sqlalchemy.orm import relationship
 
+from packages.common.models.agent import agent_authors
 from packages.common.models.base import BaseModel
 
 
@@ -18,3 +19,9 @@ class User(BaseModel):
 
     # 关系
     workspace_memberships = relationship("WorkspaceMember", back_populates="user", cascade="all, delete-orphan")
+    authored_agents = relationship(
+        "Agent",
+        secondary=agent_authors,
+        back_populates="authors",
+        lazy="selectin",
+    )

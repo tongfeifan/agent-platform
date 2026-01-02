@@ -10,6 +10,7 @@ import type { AgentStatus } from './agentStatus';
 import type { AgentResponseVersion } from './agentResponseVersion';
 import type { AgentResponsePublishedAt } from './agentResponsePublishedAt';
 import type { AgentResponseConfig } from './agentResponseConfig';
+import type { UserBriefResponse } from './userBriefResponse';
 
 /**
  * 智能体响应 Schema
@@ -23,6 +24,7 @@ export interface AgentResponse {
   version?: AgentResponseVersion;
   published_at?: AgentResponsePublishedAt;
   config?: AgentResponseConfig;
+  authors?: UserBriefResponse[];
   created_at: string;
   updated_at: string;
 }

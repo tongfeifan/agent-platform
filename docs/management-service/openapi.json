@@ -1309,6 +1309,20 @@
                 "type": "null"
               }
             ]
+          },
+          "author_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Ids"
           }
         },
         "type": "object",
@@ -1398,6 +1412,14 @@
               }
             ]
           },
+          "authors": {
+            "items": {
+              "$ref": "#/components/schemas/UserBriefResponse"
+            },
+            "type": "array",
+            "title": "Authors",
+            "default": []
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -1464,6 +1486,20 @@
                 "type": "null"
               }
             ]
+          },
+          "author_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Ids"
           }
         },
         "type": "object",
@@ -1627,6 +1663,25 @@
         ],
         "title": "ToolConfig",
         "description": "工具配置"
+      },
+      "UserBriefResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nick_name": {
+            "type": "string",
+            "title": "Nick Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nick_name"
+        ],
+        "title": "UserBriefResponse",
+        "description": "用户简要信息（用于嵌套展示）"
       },
       "UserResponse": {
         "properties": {

@@ -35,10 +35,18 @@ class UserResponse(UserBase):
     model_config = {"from_attributes": True}
 
 
+class UserBriefResponse(BaseSchema):
+    """用户简要信息（用于嵌套展示）"""
+
+    id: int
+    nick_name: str
+
+    model_config = {"from_attributes": True}
+
+
 class TokenResponse(BaseSchema):
     """Token响应 Schema"""
 
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
-

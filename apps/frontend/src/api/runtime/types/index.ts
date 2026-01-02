@@ -19,6 +19,7 @@ export * from './getAgentThreadsApiRuntimeAgentsAgentIdThreadsGetParams';
 export * from './getChatHistoryApiRuntimeAgentsAgentIdChathistoryGetParams';
 export * from './getPublishedAgentsApiRuntimeAgentsPublishedGetParams';
 export * from './hTTPValidationError';
+export * from './publishedAgentAuthor';
 export * from './publishedAgentDetailResponse';
 export * from './publishedAgentDetailResponseDescription';
 export * from './publishedAgentDetailResponsePublishedAt';

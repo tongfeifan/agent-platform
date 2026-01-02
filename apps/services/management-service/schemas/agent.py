@@ -4,6 +4,7 @@ from typing import Optional
 from packages.common.models.agent import AgentStatus
 from packages.common.schemas.agent_config import AgentConfig
 from packages.common.schemas.base import BaseSchema
+from schemas.user import UserBriefResponse
 
 
 class AgentBase(BaseSchema):
@@ -21,6 +22,7 @@ class AgentCreate(BaseSchema):
     description: Optional[str] = None
     workspace_id: int
     config: Optional[AgentConfig] = None
+    author_ids: Optional[list[int]] = None
 
 
 class AgentUpdate(BaseSchema):
@@ -29,6 +31,7 @@ class AgentUpdate(BaseSchema):
     name: Optional[str] = None
     description: Optional[str] = None
     config: Optional[AgentConfig] = None
+    author_ids: Optional[list[int]] = None
 
 
 class AgentPublish(BaseSchema):
@@ -54,8 +57,8 @@ class AgentResponse(AgentBase):
     version: Optional[str] = None
     published_at: Optional[datetime] = None
     config: Optional[AgentConfig] = None
+    authors: list[UserBriefResponse] = []
     created_at: datetime
     updated_at: datetime
 
     model_config = {"from_attributes": True}
-

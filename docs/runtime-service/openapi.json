@@ -601,6 +601,25 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "PublishedAgentAuthor": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nick_name": {
+            "type": "string",
+            "title": "Nick Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nick_name"
+        ],
+        "title": "PublishedAgentAuthor",
+        "description": "已发布智能体作者信息"
+      },
       "PublishedAgentDetailResponse": {
         "properties": {
           "id": {
@@ -644,6 +663,14 @@
               }
             ],
             "title": "Published At"
+          },
+          "authors": {
+            "items": {
+              "$ref": "#/components/schemas/PublishedAgentAuthor"
+            },
+            "type": "array",
+            "title": "Authors",
+            "default": []
           },
           "created_at": {
             "type": "string",
@@ -713,6 +740,14 @@
               }
             ],
             "title": "Published At"
+          },
+          "authors": {
+            "items": {
+              "$ref": "#/components/schemas/PublishedAgentAuthor"
+            },
+            "type": "array",
+            "title": "Authors",
+            "default": []
           },
           "created_at": {
             "type": "string",

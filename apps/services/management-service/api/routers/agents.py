@@ -36,6 +36,7 @@ def _agent_to_response(agent: Agent, service: AgentService) -> AgentResponse:
         "status": agent.status,
         "version": agent.version,
         "published_at": agent.published_at,
+        "authors": [{"id": u.id, "nick_name": u.nick_name} for u in (agent.authors or [])],
         "created_at": agent.created_at,
         "updated_at": agent.updated_at,
         "config": service.deserialize_agent_config(agent.config),
@@ -60,7 +61,7 @@ async def create_agent(
     )
 
     service = AgentService(db)
-    agent = service.create_agent(agent_data)
+    agent = service.create_agent(agent_data, created_by_user_id=current_user_id)
     return _agent_to_response(agent, service)
 
 
@@ -245,4 +246,3 @@ async def validate_agent_config(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
         )
-

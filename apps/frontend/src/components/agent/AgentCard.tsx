@@ -11,6 +11,7 @@ interface AgentCardProps {
 
 export const AgentCard = ({ agent }: AgentCardProps) => {
   const navigate = useNavigate();
+  const authorNames = agent.authors?.map((a) => a.nick_name).filter(Boolean).join(', ') || '-';
 
   const handleChatClick = () => {
     // 跳转到新的对话页面
@@ -39,6 +40,10 @@ export const AgentCard = ({ agent }: AgentCardProps) => {
         <Paragraph ellipsis={{ rows: 2 }} type="secondary" style={{ minHeight: 44, margin: 0 }}>
           {agent.description || '暂无描述'}
         </Paragraph>
+
+        <Text type="secondary" style={{ fontSize: 12 }}>
+          author: {authorNames}
+        </Text>
         
         {agent.published_at && (
             <Text type="secondary" style={{ fontSize: 12 }}>

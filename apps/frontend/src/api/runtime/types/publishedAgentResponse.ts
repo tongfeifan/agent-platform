@@ -8,6 +8,7 @@
 import type { PublishedAgentResponseDescription } from './publishedAgentResponseDescription';
 import type { PublishedAgentResponseVersion } from './publishedAgentResponseVersion';
 import type { PublishedAgentResponsePublishedAt } from './publishedAgentResponsePublishedAt';
+import type { PublishedAgentAuthor } from './publishedAgentAuthor';
 
 /**
  * 已发布智能体响应 Schema
@@ -18,6 +19,7 @@ export interface PublishedAgentResponse {
   description?: PublishedAgentResponseDescription;
   version?: PublishedAgentResponseVersion;
   published_at?: PublishedAgentResponsePublishedAt;
+  authors?: PublishedAgentAuthor[];
   created_at: string;
   updated_at: string;
 }

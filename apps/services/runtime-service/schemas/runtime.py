@@ -54,6 +54,13 @@ class ThreadListResponse(BaseSchema):
     threads: list[ThreadInfo]
 
 
+class PublishedAgentAuthor(BaseSchema):
+    """已发布智能体作者信息"""
+
+    id: int
+    nick_name: str
+
+
 class PublishedAgentResponse(BaseSchema):
     """已发布智能体响应 Schema"""
 
@@ -62,6 +69,7 @@ class PublishedAgentResponse(BaseSchema):
     description: Optional[str] = None
     version: Optional[str] = None
     published_at: Optional[datetime] = None
+    authors: list[PublishedAgentAuthor] = []
     created_at: datetime
     updated_at: datetime
 

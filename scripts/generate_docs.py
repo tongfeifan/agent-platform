@@ -9,6 +9,7 @@
 """
 import json
 import sys
+import importlib.util
 from pathlib import Path
 from typing import Any
 
@@ -22,31 +23,51 @@ def export_openapi_json(service_name: str) -> dict[str, Any]:
     # 设置环境变量避免数据库初始化
     import os
     os.environ["DOCS_GENERATION"] = "true"
-    
+
     if service_name == "management":
-        # 修改sys.path以正确导入
         service_dir = project_root / "apps" / "services" / "management-service"
-        sys.path.insert(0, str(service_dir))
-        # 临时修改工作目录
-        original_cwd = os.getcwd()
-        os.chdir(service_dir)
-        try:
-            from main import app
-        finally:
-            os.chdir(original_cwd)
         output_dir = project_root / "docs" / "management-service"
     elif service_name == "runtime":
         service_dir = project_root / "apps" / "services" / "runtime-service"
-        sys.path.insert(0, str(service_dir))
-        original_cwd = os.getcwd()
-        os.chdir(service_dir)
-        try:
-            from main import app
-        finally:
-            os.chdir(original_cwd)
         output_dir = project_root / "docs" / "runtime-service"
     else:
         raise ValueError(f"未知的服务名称: {service_name}")
+
+    # The two services share top-level module names (main/api/schemas/services). Importing both in the
+    # same Python process will cause module cache collisions (e.g. `import main` returning the first
+    # service's module). To avoid this, we (1) load `main.py` by file path under a unique module name
+    # and (2) cleanup any modules loaded from the service directory after exporting OpenAPI.
+    original_sys_path = list(sys.path)
+    original_cwd = os.getcwd()
+    modules_before = set(sys.modules.keys())
+    sys.path.insert(0, str(service_dir))
+    os.chdir(service_dir)
+    try:
+        main_path = service_dir / "main.py"
+        module_name = f"openapi_export_{service_name}_main"
+        spec = importlib.util.spec_from_file_location(module_name, main_path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"无法加载模块: {main_path}")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[module_name] = module
+        spec.loader.exec_module(module)
+        app = getattr(module, "app")
+    finally:
+        os.chdir(original_cwd)
+        sys.path[:] = original_sys_path
+
+        # Remove modules that were imported from this service directory to prevent collisions when
+        # exporting the other service in the same process.
+        for name in set(sys.modules.keys()) - modules_before:
+            mod = sys.modules.get(name)
+            mod_file = getattr(mod, "__file__", None)
+            if not mod_file:
+                continue
+            try:
+                if Path(mod_file).resolve().is_relative_to(service_dir.resolve()):
+                    del sys.modules[name]
+            except Exception:
+                continue
 
     # 创建输出目录
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -128,4 +149,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

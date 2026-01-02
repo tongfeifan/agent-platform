@@ -12,7 +12,11 @@ from packages.common.config.config_manager import (
 )
 from packages.common.config.system_config import get_system_config
 from packages.common.models.agent import Agent, AgentStatus
+from packages.common.models.user import User
+from packages.common.models.workspace_member import WorkspaceRole
 from packages.common.repositories.agent_repository import AgentRepository
+from packages.common.repositories.user_repository import UserRepository
+from packages.common.repositories.workspace_member_repository import WorkspaceMemberRepository
 from packages.common.schemas.agent_config import AgentConfig, FullAgentConfig
 from packages.common.utils.version_utils import VersionUtils
 from schemas.agent import AgentCreate, AgentUpdate
@@ -66,7 +70,41 @@ class AgentService(BaseService[AgentRepository]):
             return None
         return extract_user_config(full_config)
 
-    def create_agent(self, agent_data: AgentCreate) -> Agent:
+    def _resolve_author_users(self, workspace_id: int, author_ids: list[int]) -> list[User]:
+        """解析 author_ids -> User 列表，并校验必须属于 workspace。"""
+        unique_author_ids: list[int] = []
+        seen: set[int] = set()
+        for user_id in author_ids:
+            if user_id in seen:
+                continue
+            seen.add(user_id)
+            unique_author_ids.append(user_id)
+
+        if not unique_author_ids:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="author_ids cannot be empty",
+            )
+
+        member_repo = WorkspaceMemberRepository(self.db)
+        user_repo = UserRepository(self.db)
+        authors: list[User] = []
+        for user_id in unique_author_ids:
+            if not member_repo.get_by_workspace_and_user(workspace_id, user_id):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"User {user_id} is not a member of this workspace",
+                )
+            user = user_repo.get(user_id)
+            if not user:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"User {user_id} not found",
+                )
+            authors.append(user)
+        return authors
+
+    def create_agent(self, agent_data: AgentCreate, *, created_by_user_id: int | None = None) -> Agent:
         """创建智能体"""
         # 验证工作空间是否存在
         workspace_service = WorkspaceService(self.db)
@@ -91,11 +129,31 @@ class AgentService(BaseService[AgentRepository]):
         full_config = merge_configs(user_config, system_config)
 
         # 序列化完整配置
-        create_data = agent_data.model_dump()
+        create_data = agent_data.model_dump(exclude={"author_ids"})
         create_data["config"] = self._serialize_config(full_config)
         create_data["version"] = self.INITIAL_CONFIG_VERSION
 
-        return self.repository.create(**create_data)
+        requested_author_ids = agent_data.author_ids
+        if not requested_author_ids:
+            if created_by_user_id is not None:
+                requested_author_ids = [created_by_user_id]
+            else:
+                member_repo = WorkspaceMemberRepository(self.db)
+                members = member_repo.get_by_workspace_id(agent_data.workspace_id)
+                owner = next((m for m in members if m.role == WorkspaceRole.OWNER), None)
+                if not owner:
+                    raise HTTPException(
+                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                        detail="Workspace has no OWNER to assign as agent author",
+                    )
+                requested_author_ids = [owner.user_id]
+        authors = self._resolve_author_users(agent_data.workspace_id, requested_author_ids)
+
+        agent = self.repository.create(commit=False, **create_data)
+        agent.authors = authors
+        self.db.commit()
+        self.db.refresh(agent)
+        return agent
 
     def get_agent(self, agent_id: int) -> Agent:
         """获取智能体"""
@@ -121,6 +179,7 @@ class AgentService(BaseService[AgentRepository]):
 
         # 处理配置更新
         update_data = agent_data.model_dump(exclude_unset=True)
+        author_ids = update_data.pop("author_ids", None)
         if "config" in update_data and update_data["config"] is not None:
             # 验证用户配置
             user_config = agent_data.config
@@ -146,13 +205,15 @@ class AgentService(BaseService[AgentRepository]):
                 next_version = self.INITIAL_CONFIG_VERSION
             update_data["version"] = next_version
 
-        updated_agent = self.repository.update(agent_id, **update_data)
-        if not updated_agent:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Agent not found",
-            )
-        return updated_agent
+        for key, value in update_data.items():
+            setattr(agent, key, value)
+
+        if author_ids is not None:
+            agent.authors = self._resolve_author_users(agent.workspace_id, author_ids)
+
+        self.db.commit()
+        self.db.refresh(agent)
+        return agent
 
     def delete_agent(self, agent_id: int) -> bool:
         """删除智能体"""

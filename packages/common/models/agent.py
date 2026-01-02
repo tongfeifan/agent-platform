@@ -1,9 +1,11 @@
 import enum
 
-from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text
+from datetime import datetime, timezone
+
+from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Table, Text
 from sqlalchemy.orm import foreign, relationship
 
-from packages.common.models.base import BaseModel
+from packages.common.models.base import Base, BaseModel
 from packages.common.models.agent_version import AgentVersion
 
 
@@ -13,6 +15,22 @@ class AgentStatus(enum.Enum):
     DRAFT = "draft"
     PUBLISHED = "published"
     ARCHIVED = "archived"
+
+
+agent_authors = Table(
+    "agent_authors",
+    Base.metadata,
+    Column("agent_id", Integer, ForeignKey("agents.id", ondelete="CASCADE"), primary_key=True),
+    Column("user_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("created_at", DateTime, default=lambda: datetime.now(timezone.utc), nullable=False),
+    Column(
+        "updated_at",
+        DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    ),
+)
 
 
 class Agent(BaseModel):
@@ -48,4 +66,9 @@ class Agent(BaseModel):
         uselist=False,
         viewonly=True,
     )
-
+    authors = relationship(
+        "User",
+        secondary=agent_authors,
+        back_populates="authored_agents",
+        lazy="selectin",
+    )

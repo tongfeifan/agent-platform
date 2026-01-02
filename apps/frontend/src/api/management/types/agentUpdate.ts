@@ -8,6 +8,7 @@
 import type { AgentUpdateName } from './agentUpdateName';
 import type { AgentUpdateDescription } from './agentUpdateDescription';
 import type { AgentUpdateConfig } from './agentUpdateConfig';
+import type { AgentUpdateAuthorIds } from './agentUpdateAuthorIds';
 
 /**
  * 更新智能体请求 Schema
@@ -16,4 +17,5 @@ export interface AgentUpdate {
   name?: AgentUpdateName;
   description?: AgentUpdateDescription;
   config?: AgentUpdateConfig;
+  author_ids?: AgentUpdateAuthorIds;
 }
