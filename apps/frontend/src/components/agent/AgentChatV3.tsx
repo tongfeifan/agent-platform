@@ -73,6 +73,19 @@ const styles = {
     maxWidth: '840px',
     margin: '0 auto',
   },
+  aiHintWrap: {
+    width: '100%',
+    maxWidth: '840px',
+    margin: '0 auto',
+    textAlign: 'center' as const,
+  },
+  aiHintText: {
+    display: 'block',
+    fontSize: 12,
+    lineHeight: '16px',
+    marginTop: 8,
+    userSelect: 'none' as const,
+  },
 };
 
 // ==================== Context ====================
@@ -116,6 +129,14 @@ const Footer: React.FC<{
     <div style={{ display: 'flex' }}>{id && <Actions items={Items} />}</div>
   ) : null;
 };
+
+const AiGeneratedHint: React.FC = () => (
+  <div style={styles.aiHintWrap}>
+    <Typography.Text type="secondary" style={styles.aiHintText}>
+      内容由AI生成,仅供参考
+    </Typography.Text>
+  </div>
+);
 
 // ==================== Main Component ====================
 const AgentChatV3: React.FC<AgentChatV3Props> = ({
@@ -453,6 +474,7 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({
                         padding: '8px'
                       }}
                     />
+                    <AiGeneratedHint />
                   </div>
                 </Flex>
               )}
@@ -462,7 +484,7 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({
             {messages?.length > 0 && (
               <Flex
                 vertical
-                gap={12}
+                gap={0}
                 justify="center"
                 style={{
                   marginInline: 24,
@@ -482,6 +504,7 @@ const AgentChatV3: React.FC<AgentChatV3Props> = ({
                   style={styles.sender}
                   placeholder="输入消息..."
                 />
+                <AiGeneratedHint />
               </Flex>
             )}
           </div>

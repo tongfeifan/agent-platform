@@ -1,5 +1,5 @@
 import { Alert } from 'antd';
-import { CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
+import { CloseCircleOutlined } from '@ant-design/icons';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useValidateAgentConfigApiManagementAgentsAgentIdConfigValidatePost } from '../../api/management/agents/agents';
 import type { AgentConfigUpdate } from '../../api/management/types';
@@ -14,7 +14,7 @@ export const AgentConfigValidator = ({
   config,
 }: AgentConfigValidatorProps) => {
   const [validationResult, setValidationResult] = useState<{
-    status: 'success' | 'error' | null;
+    status: 'error' | null;
     message: string;
   }>({ status: null, message: '' });
   const validateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -23,11 +23,8 @@ export const AgentConfigValidator = ({
   const validateMutation =
     useValidateAgentConfigApiManagementAgentsAgentIdConfigValidatePost({
       mutation: {
-        onSuccess: (data) => {
-          setValidationResult({
-            status: 'success',
-            message: data.message || '配置验证通过',
-          });
+        onSuccess: () => {
+          setValidationResult({ status: null, message: '' });
         },
         onError: (error: unknown) => {
           let errorMessage = '配置验证失败';
@@ -69,6 +66,8 @@ export const AgentConfigValidator = ({
         // Only validate if instructions are provided
         setValidationResult({ status: null, message: '' });
         validateMutation.mutate({ agentId, data: config });
+      } else {
+        setValidationResult({ status: null, message: '' });
       }
     }, 1000); // Validate after 1 second of no changes
 
@@ -85,20 +84,6 @@ export const AgentConfigValidator = ({
 
   return (
     <>
-      {validationResult.status === 'success' && (
-        <Alert
-          message="验证成功"
-          description={validationResult.message}
-          type="success"
-          icon={<CheckCircleOutlined />}
-          showIcon
-          closable
-          onClose={() =>
-            setValidationResult({ status: null, message: '' })
-          }
-        />
-      )}
-
       {validationResult.status === 'error' && (
         <Alert
           message="验证失败"

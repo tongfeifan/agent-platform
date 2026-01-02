@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { auth } from '../../utils/cloudbase';
 import { handleError } from '../../utils/errorHandler';
+import { OtpCodeInput } from './OtpCodeInput';
 
 export const LoginForm = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login, isAuthenticated, isLoading } = useAuth();
   const [form] = Form.useForm();
+  const watchedVerificationCode = Form.useWatch('verification_code', form);
   const [isPending, setIsPending] = useState(false);
   const [isCodePending, setIsCodePending] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -19,6 +21,7 @@ export const LoginForm = () => {
   const verificationInfoRef = useRef<{ verification_id?: string; is_user?: boolean } | null>(null);
   const loginSuccessRef = useRef(false);
   const redirectToRef = useRef<string | null>(null);
+  const lastAutoSubmitKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (countdown <= 0) return;
@@ -53,6 +56,37 @@ export const LoginForm = () => {
       loginSuccessRef.current = false;
     }
   }, [isAuthenticated, isLoading, location.search, location.state, navigate]);
+
+  useEffect(() => {
+    const code = typeof watchedVerificationCode === 'string' ? watchedVerificationCode.replace(/\D/g, '') : '';
+    if (code.length !== 6) {
+      lastAutoSubmitKeyRef.current = null;
+      return;
+    }
+    if (isPending || isCodePending) return;
+    if (!verificationId || !verificationInfoRef.current) return;
+
+    const phone = String(form.getFieldValue('phone_number') ?? '');
+    if (!/^\d{11}$/.test(phone)) return;
+    if (requestedPhoneDigits && phone !== requestedPhoneDigits) return;
+
+    if (isUser === false) {
+      const name = String(form.getFieldValue('name') ?? '').trim();
+      if (!name) return;
+    }
+
+    const key = `${verificationId}:${code}:${String(isUser)}`;
+    if (lastAutoSubmitKeyRef.current === key) return;
+
+    const timer = window.setTimeout(() => {
+      const current = String(form.getFieldValue('verification_code') ?? '').replace(/\D/g, '');
+      if (current !== code) return;
+      lastAutoSubmitKeyRef.current = key;
+      form.submit();
+    }, 200);
+
+    return () => window.clearTimeout(timer);
+  }, [form, isCodePending, isPending, isUser, requestedPhoneDigits, verificationId, watchedVerificationCode]);
 
   // 将手机号标准化为 CloudBase 期望的格式：`+86 186xxxxxxxx`
   // 表单里只要求输入 11 位数字，但这里也兼容用户粘贴带国家码/空格的情况。
@@ -219,7 +253,7 @@ export const LoginForm = () => {
       onFinish={onFinish}
       layout="vertical"
       autoComplete="off"
-      style={{ maxWidth: 280, width: '100%', margin: '0 auto' }}
+      style={{ maxWidth: 300, width: '100%', margin: '0 auto' }}
     >
       <Form.Item
         label="手机号"
@@ -232,37 +266,29 @@ export const LoginForm = () => {
         <Space.Compact block>
           <Space.Addon>+86</Space.Addon>
           <Input placeholder="138xxxxxxxxx" maxLength={11} />
-          <Button
-            type="default"
-            onClick={handleGetCode}
-            disabled={countdown > 0 || isCodePending}
-            loading={isCodePending}
-            style={{ borderRadius: 6 }}
-          >
-            {countdown > 0 ? `${countdown}s后重试` : '获取验证码'}
-          </Button>
+          <Space.Addon>
+            <Button
+              type="text"
+              onClick={handleGetCode}
+              disabled={countdown > 0 || isCodePending}
+              loading={isCodePending}
+            >
+              {countdown > 0 ? `${countdown}s后重试` : '获取验证码'}
+            </Button>
+          </Space.Addon>
         </Space.Compact>
       </Form.Item>
 
       <Form.Item
         label="验证码"
         name="verification_code"
-        getValueFromEvent={(event) => (event?.target?.value ?? '').replace(/\D/g, '')}
+        getValueFromEvent={(v) => (typeof v === 'string' ? v.replace(/\D/g, '') : '')}
         rules={[
           { required: true, message: '请输入验证码' },
           { pattern: /^\d{6}$/, message: '请输入6位数字验证码' },
         ]}
       >
-        <Input
-          placeholder="请输入6位验证码"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          maxLength={6}
-          style={{ margin: '0 auto', textAlign: 'center', letterSpacing: '0.35em' }}
-        />
+        <OtpCodeInput length={6} autoFocus />
       </Form.Item>
 
       {isUser === false && (

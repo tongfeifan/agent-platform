@@ -1,0 +1,56 @@
+.otp6-root {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+/* Real input used for iOS one-time-code AutoFill (keep "visible" enough for iOS keyboard). */
+.otp6-hidden-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0.01;
+}
+
+.otp6-hidden-input input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+}
+
+.otp6-cells {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  gap: 11px;
+}
+
+.otp6-cell {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: #fff;
+  font-size: 16px;
+  line-height: 1;
+  user-select: none;
+}
+
+.otp6-cell--active {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.2);
+}
+
+.otp6-cell--filled {
+  border-color: rgba(0, 0, 0, 0.25);
+}
