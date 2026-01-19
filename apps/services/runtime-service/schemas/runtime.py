@@ -58,6 +58,7 @@ class PublishedAgentAuthor(BaseSchema):
     """已发布智能体作者信息"""
 
     id: int
+    username: str
     nick_name: str
 
 

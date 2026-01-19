@@ -6,6 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { UserResponseEmail } from './userResponseEmail';
+import type { UserResponseAvatarUrl } from './userResponseAvatarUrl';
+import type { UserResponsePositioning } from './userResponsePositioning';
+import type { UserResponseBio } from './userResponseBio';
+import type { UserResponseExpertiseTags } from './userResponseExpertiseTags';
+import type { UserResponseExternalLinks } from './userResponseExternalLinks';
 
 /**
  * 用户响应 Schema
@@ -17,4 +22,9 @@ export interface UserResponse {
   id: number;
   created_at: string;
   updated_at: string;
+  avatar_url?: UserResponseAvatarUrl;
+  positioning?: UserResponsePositioning;
+  bio?: UserResponseBio;
+  expertise_tags?: UserResponseExpertiseTags;
+  external_links?: UserResponseExternalLinks;
 }

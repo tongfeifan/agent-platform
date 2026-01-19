@@ -7,7 +7,7 @@ from core.security import get_password_hash, verify_password
 from packages.common.models.user import User
 from packages.common.repositories.user_repository import UserRepository
 from packages.common.auth.user_mapping import get_or_create_user_by_cloudbase
-from schemas.user import UserRegister
+from schemas.user import UserRegister, UserProfileUpdate
 from services.base import BaseService
 
 
@@ -84,3 +84,14 @@ class UserService(BaseService[UserRepository]):
             phone_number=phone_number,
             nick_name=nick_name,
         )
+
+    def update_profile(self, user_id: int, profile_data: UserProfileUpdate) -> User:
+        """更新用户个人资料"""
+        update_data = profile_data.model_dump(exclude_unset=True)
+        updated_user = self.repository.update(user_id, **update_data)
+        if not updated_user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found",
+            )
+        return updated_user

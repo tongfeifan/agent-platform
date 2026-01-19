@@ -6,11 +6,15 @@
  * OpenAPI spec version: 0.1.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -18,6 +22,7 @@ import type {
 import type {
   GetUserByUsernameApiManagementUsersByUsernameGetParams,
   HTTPValidationError,
+  UserProfileUpdate,
   UserResponse
 } from '.././types';
 
@@ -102,6 +107,70 @@ export function useGetCurrentUserInfoApiManagementUsersMeGet<TData = Awaited<Ret
 
 
 /**
+ * 更新当前用户的个人资料
+ * @summary Update Current User Profile
+ */
+export const updateCurrentUserProfileApiManagementUsersMeProfilePut = (
+    userProfileUpdate: UserProfileUpdate,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<UserResponse>(
+      {url: `/api/management/users/me/profile`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: userProfileUpdate
+    },
+      options);
+    }
+  
+
+
+export const getUpdateCurrentUserProfileApiManagementUsersMeProfilePutMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCurrentUserProfileApiManagementUsersMeProfilePut>>, TError,{data: UserProfileUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCurrentUserProfileApiManagementUsersMeProfilePut>>, TError,{data: UserProfileUpdate}, TContext> => {
+
+const mutationKey = ['updateCurrentUserProfileApiManagementUsersMeProfilePut'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCurrentUserProfileApiManagementUsersMeProfilePut>>, {data: UserProfileUpdate}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateCurrentUserProfileApiManagementUsersMeProfilePut(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCurrentUserProfileApiManagementUsersMeProfilePutMutationResult = NonNullable<Awaited<ReturnType<typeof updateCurrentUserProfileApiManagementUsersMeProfilePut>>>
+    export type UpdateCurrentUserProfileApiManagementUsersMeProfilePutMutationBody = UserProfileUpdate
+    export type UpdateCurrentUserProfileApiManagementUsersMeProfilePutMutationError = ErrorType<HTTPValidationError>
+
+    /**
+ * @summary Update Current User Profile
+ */
+export const useUpdateCurrentUserProfileApiManagementUsersMeProfilePut = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCurrentUserProfileApiManagementUsersMeProfilePut>>, TError,{data: UserProfileUpdate}, TContext>, request?: SecondParameter<typeof customInstance>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateCurrentUserProfileApiManagementUsersMeProfilePut>>,
+        TError,
+        {data: UserProfileUpdate},
+        TContext
+      > => {
+
+      const mutationOptions = getUpdateCurrentUserProfileApiManagementUsersMeProfilePutMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    /**
  * 通过用户名查找用户
  * @summary Get User By Username
  */

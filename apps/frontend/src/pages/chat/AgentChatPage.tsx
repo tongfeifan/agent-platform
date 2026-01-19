@@ -7,7 +7,7 @@ import { ChatThreadSidebar } from '../../components/chat/ChatThreadSidebar';
 import { getGetAgentThreadsApiRuntimeAgentsAgentIdThreadsGetQueryKey, useGetPublishedAgentDetailApiRuntimeAgentsAgentIdGet } from '../../api/runtime/agents/agents';
 
 const { Content, Header, Sider } = Layout;
-const { Title } = Typography;
+const { Title, Text, Link } = Typography;
 const { useBreakpoint } = Grid;
 
 const AgentChatV3 = lazy(() => import('../../components/agent/AgentChatV3'));
@@ -27,6 +27,8 @@ export const AgentChatPage: React.FC = () => {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareText, setShareText] = useState('');
   const [threadListOpen, setThreadListOpen] = useState(false);
+  const authors = agent?.authors ?? [];
+  const visibleAuthors = isSmallScreen ? authors.slice(0, 1) : authors;
 
   // 核心逻辑：如果智能体未发布，则回退到 debug 模式进行测试
   const chatMode = agent?.status === 'published' ? 'published' : 'debug';
@@ -128,6 +130,10 @@ export const AgentChatPage: React.FC = () => {
     }
   };
 
+  const handleGoToAuthor = (username: string) => {
+    navigate(`/u/${encodeURIComponent(username)}`);
+  };
+
   return (
     <Layout style={{ height: '100vh', background: '#fff' }}>
       {messageContextHolder}
@@ -167,7 +173,41 @@ export const AgentChatPage: React.FC = () => {
               onClick={() => navigate('/')}
               style={{ fontSize: 16 }}
             />
-            <Title level={4} style={{ margin: 0 }}>{agent.name}</Title>
+            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+              <Title level={4} style={{ margin: 0, lineHeight: '22px' }}>
+                {agent.name}
+              </Title>
+              {authors.length > 0 && (
+                <Space size={4} wrap style={{ lineHeight: '16px' }}>
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    作者：
+                  </Text>
+                  {visibleAuthors.map((author, idx) => (
+                    <span key={author.id} style={{ display: 'inline-flex', alignItems: 'center' }}>
+                      <Link
+                        style={{ fontSize: 12 }}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleGoToAuthor(author.username);
+                        }}
+                      >
+                        {author.nick_name}
+                      </Link>
+                      {idx < visibleAuthors.length - 1 && (
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          {' / '}
+                        </Text>
+                      )}
+                    </span>
+                  ))}
+                  {isSmallScreen && authors.length > 1 && (
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      等
+                    </Text>
+                  )}
+                </Space>
+              )}
+            </div>
           </div>
           <div>
             <Tooltip title={agent.status === 'published' ? '一键分享' : '仅支持已发布智能体分享'}>

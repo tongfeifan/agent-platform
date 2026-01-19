@@ -11,5 +11,6 @@
  */
 export interface PublishedAgentAuthor {
   id: number;
+  username: string;
   nick_name: string;
 }

@@ -1,5 +1,5 @@
 import { Layout, Typography, Button, Dropdown, Avatar, Space, FloatButton } from 'antd';
-import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
+import { HomeOutlined, MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import type { MenuProps } from 'antd';
@@ -20,7 +20,22 @@ export const Sidebar = () => {
     navigate('/login');
   };
 
+  const handleGoToProfile = () => {
+    if (!user?.username) return;
+    navigate(`/u/${encodeURIComponent(user.username)}`);
+  };
+
   const userMenuItems: MenuProps['items'] = [
+    {
+      key: 'profile',
+      label: '个人主页',
+      icon: <HomeOutlined />,
+      disabled: !user?.username,
+      onClick: handleGoToProfile,
+    },
+    {
+      type: 'divider',
+    },
     {
       key: 'settings',
       label: '个人设置',
@@ -124,7 +139,7 @@ export const Sidebar = () => {
               background: '#fafafa',
             }}
           >
-            <Dropdown menu={{ items: userMenuItems }} placement="topLeft">
+            <Dropdown menu={{ items: userMenuItems }} placement="topLeft" trigger={['click']}>
               <div
                 style={{
                   cursor: 'pointer',
@@ -140,7 +155,7 @@ export const Sidebar = () => {
                 }}
               >
                 <Space size="small">
-                  <Avatar style={{ background: '#1890ff' }} size="small">
+                  <Avatar style={{ background: '#1890ff' }} size="small" src={user?.avatar_url}>
                     {user?.nick_name?.[0]?.toUpperCase() || user?.username?.[0]?.toUpperCase() || 'U'}
                   </Avatar>
                   <div>

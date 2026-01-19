@@ -2,7 +2,7 @@ import enum
 
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Table, Text
+from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Table, Text
 from sqlalchemy.orm import foreign, relationship
 
 from packages.common.models.base import Base, BaseModel
@@ -56,6 +56,13 @@ class Agent(BaseModel):
 
     # 配置字段 - 使用 JSON 存储完整配置（编辑态）
     config = Column(JSON, nullable=True)
+
+    # 个人主页字段
+    is_featured = Column(Boolean, default=False, nullable=False, server_default="0")
+    tags = Column(JSON, nullable=True)
+    example_questions = Column(JSON, nullable=True)
+    example_dialogue = Column(Text, nullable=True)
+    use_count = Column(Integer, default=0, nullable=False, server_default="0")
 
     # 关系
     workspace = relationship("Workspace", back_populates="agents")

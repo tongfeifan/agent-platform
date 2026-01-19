@@ -5,6 +5,7 @@
  * Agent Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { UserBriefResponseAvatarUrl } from './userBriefResponseAvatarUrl';
 
 /**
  * 用户简要信息（用于嵌套展示）
@@ -12,4 +13,5 @@
 export interface UserBriefResponse {
   id: number;
   nick_name: string;
+  avatar_url?: UserBriefResponseAvatarUrl;
 }

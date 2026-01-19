@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from core.security import verify_password
 from packages.common.models.user import User
-from schemas.user import UserLogin, UserRegister
+from schemas.user import UserLogin, UserProfileUpdate, UserRegister
 from services.user_service import UserService
 
 
@@ -149,6 +149,38 @@ class TestUserService:
         user = service.get_user_by_id(999)
 
         assert user is None
+
+    def test_update_profile_success(self, db_session: Session):
+        service = UserService(db_session)
+        user_data = UserRegister(
+            username="testuser",
+            email="test@example.com",
+            nick_name="Test User",
+            password="password123",
+        )
+        created_user = service.register_user(user_data)
+
+        updated_user = service.update_profile(
+            created_user.id,
+            UserProfileUpdate(
+                nick_name="Updated User",
+                bio="Hello world",
+                expertise_tags=["python", "fastapi"],
+            ),
+        )
+
+        assert updated_user.id == created_user.id
+        assert updated_user.nick_name == "Updated User"
+        assert updated_user.bio == "Hello world"
+        assert updated_user.expertise_tags == ["python", "fastapi"]
+
+    def test_update_profile_user_not_found(self, db_session: Session):
+        service = UserService(db_session)
+
+        with pytest.raises(HTTPException) as exc_info:
+            service.update_profile(999, UserProfileUpdate(nick_name="Nope"))
+
+        assert exc_info.value.status_code == status.HTTP_404_NOT_FOUND
 
     def test_get_or_create_user_by_cloudbase_uid_creates_user_with_phone(self, db_session: Session):
         service = UserService(db_session)

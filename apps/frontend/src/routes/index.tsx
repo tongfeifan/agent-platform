@@ -39,6 +39,11 @@ const AgentChatPage = lazy(async () => {
   return { default: mod.AgentChatPage };
 });
 
+const CreatorProfilePage = lazy(async () => {
+  const mod = await import('../pages/creator/CreatorProfilePage');
+  return { default: mod.CreatorProfilePage };
+});
+
 const RouteFallback = () => (
   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
     <Spin size="large" />
@@ -62,6 +67,8 @@ export const AppRoutes = () => {
       <Routes>
         {/* 根路径：首页（公开） */}
         <Route path="/" element={<HomePage />} />
+        {/* 创作者主页（公开） */}
+        <Route path="/u/:username" element={<CreatorProfilePage />} />
 
         {/* 认证路由 */}
         <Route path="/login" element={<LoginPage />} />

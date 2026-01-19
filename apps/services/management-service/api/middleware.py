@@ -37,6 +37,10 @@ def is_public_path(path: str) -> bool:
     if normalized_path.startswith("/static") or normalized_path.startswith("/docs"):
         return True
     
+    # 检查是否是公开 API 路径 (创作者主页等)
+    if normalized_path.startswith("/api/management/public"):
+        return True
+    
     return False
 
 

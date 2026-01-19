@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List, Dict
 
 from packages.common.schemas.base import BaseSchema
 
@@ -31,6 +31,13 @@ class UserResponse(UserBase):
     id: int
     created_at: datetime
     updated_at: datetime
+    
+    # 个人主页字段
+    avatar_url: Optional[str] = None
+    positioning: Optional[str] = None
+    bio: Optional[str] = None
+    expertise_tags: Optional[List[str]] = None
+    external_links: Optional[List[Dict[str, str]]] = None
 
     model_config = {"from_attributes": True}
 
@@ -40,6 +47,7 @@ class UserBriefResponse(BaseSchema):
 
     id: int
     nick_name: str
+    avatar_url: Optional[str] = None
 
     model_config = {"from_attributes": True}
 
@@ -50,3 +58,14 @@ class TokenResponse(BaseSchema):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+
+
+class UserProfileUpdate(BaseSchema):
+    """用户个人资料更新 Schema"""
+    
+    nick_name: Optional[str] = None
+    avatar_url: Optional[str] = None
+    positioning: Optional[str] = None
+    bio: Optional[str] = None
+    expertise_tags: Optional[List[str]] = None
+    external_links: Optional[List[Dict[str, str]]] = None
